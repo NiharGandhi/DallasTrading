@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Config } from "@measured/puck";
 import CountUp from "react-countup";
-import { getPartners, getNewsArticles, STRAPI_URL } from "../../services/strapiService";
+import { getPartners, getNewsArticles, getTeamMembers, STRAPI_URL } from "../../services/strapiService";
 import { Link } from "react-router-dom";
 
 // ─── Shared style helpers ──────────────────────────────────────────────────────
@@ -275,6 +275,92 @@ const ProductsPreviewBlock: React.FC<{ heading1: string; heading2: string; subti
   </div>
 );
 
+// ─── Block: Team Section (auto-loads from CMS) ───────────────────────────────
+
+const TeamSectionBlock: React.FC<{
+  heading1: string; heading2: string; subtitle: string; backgroundColor: string;
+}> = ({ heading1 = "Our", heading2 = "Team", subtitle = "Meet the people behind Dallas Trading", backgroundColor = "#ffffff" }) => {
+  const [team, setTeam] = useState<any[]>([]);
+  useEffect(() => { getTeamMembers().then(setTeam).catch(() => {}); }, []);
+  return (
+    <div style={section(backgroundColor, "60px")}>
+      {shadowHeading(heading1, heading2)}
+      {subtitle && <p style={{ textAlign: "center", color: "#666", marginBottom: 40, fontSize: 15 }}>{subtitle}</p>}
+      <div style={{ display: "flex", flexDirection: "column", gap: 32, maxWidth: 900, margin: "0 auto" }}>
+        {team.map((person) => (
+          <div key={person.id} style={{ display: "flex", gap: 32, alignItems: "flex-start", background: "white", borderRadius: 10, padding: 28, boxShadow: "0 2px 12px rgba(0,0,0,0.07)", flexWrap: "wrap" }}>
+            {person.image && (
+              <img src={person.image} alt={person.altTextForImg} style={{ width: 120, height: 140, objectFit: "cover", borderRadius: 6, flexShrink: 0 }} />
+            )}
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <h3 style={{ color: "#1a2a4a", fontSize: 20, fontWeight: 700, margin: "0 0 4px" }}>{person.name}</h3>
+              <p style={{ color: "#c8a84b", fontWeight: 600, fontSize: 14, margin: "0 0 12px" }}>{person.position}</p>
+              {person.bio && <p style={{ color: "#555", lineHeight: 1.7, fontSize: 14 }}>{person.bio}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── Block: Contact Form Section ──────────────────────────────────────────────
+
+const ContactFormBlock: React.FC<{
+  heading: string; subtext: string; backgroundColor: string;
+}> = ({ heading = "Send Us a Message", subtext = "For general enquiries please contact us using the form below.", backgroundColor = "#ffffff" }) => {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", company: "", message: "", answer: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [msg, setMsg] = useState("");
+
+  const handleSubmit = async () => {
+    if (!form.name || !form.email || !form.message) { setStatus("error"); setMsg("Please fill in Name, Email, and Message."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { setStatus("error"); setMsg("Please enter a valid email address."); return; }
+    if (form.answer !== "9") { setStatus("error"); setMsg("Incorrect answer to the equation. Please try again."); return; }
+    setStatus("sending");
+    try {
+      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5000";
+      const res = await fetch(`${apiUrl}/api/send-contact-form`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name, email: form.email, phone: form.phone, companyName: form.company, message: form.message, country: "Dubai" }),
+      });
+      if (res.ok) { setStatus("success"); setMsg("Thank you! We'll get back to you within 24 hours."); setForm({ name: "", email: "", phone: "", company: "", message: "", answer: "" }); }
+      else { setStatus("error"); setMsg("Failed to send. Please email us directly at info@dallastrading.net"); }
+    } catch { setStatus("error"); setMsg("Failed to send. Please email us directly at info@dallastrading.net"); }
+  };
+
+  const input = (placeholder: string, value: string, key: keyof typeof form, type = "text") => (
+    <input type={type} placeholder={placeholder} value={value} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+      style={{ width: "100%", padding: "12px 14px", border: "1px solid #ddd", borderRadius: 6, fontSize: 14, boxSizing: "border-box" as const, marginBottom: 14 }} />
+  );
+
+  return (
+    <div style={section(backgroundColor, "60px")}>
+      <div style={{ maxWidth: 600, margin: "0 auto" }}>
+        <h2 style={{ fontSize: 28, fontWeight: 700, color: "#1a2a4a", marginBottom: 8 }}>{heading}</h2>
+        {subtext && <p style={{ color: "#666", marginBottom: 28, fontSize: 15 }}>{subtext}</p>}
+        {msg && (
+          <div style={{ padding: "12px 16px", borderRadius: 6, marginBottom: 20, fontSize: 14, background: status === "success" ? "#d4edda" : "#f8d7da", color: status === "success" ? "#155724" : "#721c24", border: `1px solid ${status === "success" ? "#c3e6cb" : "#f5c6cb"}` }}>
+            {msg}
+          </div>
+        )}
+        {input("Name *", form.name, "name")}
+        {input("Email *", form.email, "email", "email")}
+        {input("Phone", form.phone, "phone", "tel")}
+        {input("Company Name", form.company, "company")}
+        <textarea placeholder="Message *" value={form.message} rows={5} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+          style={{ width: "100%", padding: "12px 14px", border: "1px solid #ddd", borderRadius: 6, fontSize: 14, boxSizing: "border-box", marginBottom: 14, resize: "vertical" }} />
+        <p style={{ fontSize: 13, color: "#555", marginBottom: 8 }}>To prove you are human, solve: 23 − 14 = ?</p>
+        {input("Your answer", form.answer, "answer", "number")}
+        <button onClick={handleSubmit} disabled={status === "sending"}
+          style={{ width: "100%", padding: "14px", background: "#1a2a4a", color: "white", border: "none", borderRadius: 6, fontSize: 16, fontWeight: 600, cursor: status === "sending" ? "not-allowed" : "pointer", opacity: status === "sending" ? 0.7 : 1 }}>
+          {status === "sending" ? "Sending…" : "Send Message"}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 // ─── Puck Config ──────────────────────────────────────────────────────────────
 
 export const puckConfig: Config = {
@@ -503,6 +589,29 @@ export const puckConfig: Config = {
       },
       defaultProps: { heading: "Get In Touch", subtext: "Contact our team today", buttonLabel: "Contact Us", buttonLink: "/contact-us", backgroundColor: "#1a2a4a", buttonColor: "#c8a84b" },
       render: CtaBlock as any,
+    },
+
+    TeamSection: {
+      label: "👥 Our Team (auto-loads from CMS)",
+      fields: {
+        heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
+        heading2: { type: "text", label: 'Heading Word 2 (e.g. "Team")' },
+        subtitle: { type: "text", label: "Subtitle" },
+        backgroundColor: { type: "text", label: "Background Color (hex)" },
+      },
+      defaultProps: { heading1: "Our", heading2: "Team", subtitle: "Meet the people behind Dallas Trading", backgroundColor: "#ffffff" },
+      render: TeamSectionBlock as any,
+    },
+
+    ContactForm: {
+      label: "✉️ Contact Form",
+      fields: {
+        heading: { type: "text", label: "Section Heading" },
+        subtext: { type: "text", label: "Intro text above the form" },
+        backgroundColor: { type: "text", label: "Background Color (hex)" },
+      },
+      defaultProps: { heading: "Send Us a Message", subtext: "For general enquiries please contact us using the form below.", backgroundColor: "#ffffff" },
+      render: ContactFormBlock as any,
     },
 
     Spacer: {

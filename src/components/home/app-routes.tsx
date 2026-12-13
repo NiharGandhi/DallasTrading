@@ -52,7 +52,7 @@ class AppRoutes extends Component {
     {
       id: 7,
       path: "/management",
-      element: <OurTeam />,
+      element: <DynamicPageWrapper defaultSlug="management" fallback={<OurTeam />} />,
     },
     {
       id: 8,
@@ -67,7 +67,7 @@ class AppRoutes extends Component {
     {
       id: 10,
       path: "/contact-us",
-      element: <ContactUs />,
+      element: <DynamicPageWrapper defaultSlug="contact-us" fallback={<ContactUs />} />,
     },
     {
       id: 11,
