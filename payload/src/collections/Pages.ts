@@ -4,6 +4,9 @@ export const Pages: CollectionConfig = {
   slug: 'pages',
   admin: {
     useAsTitle: 'title',
+    group: 'Content',
+    defaultColumns: ['title', 'slug', 'updatedAt'],
+    description: 'Website pages with editable content sections (Home, About, Contact, etc.).',
     livePreview: {
       url: ({ data }) =>
         `${process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net'}/${data.slug}?preview=true`,
@@ -11,29 +14,63 @@ export const Pages: CollectionConfig = {
   },
   access: { read: () => true },
   fields: [
-    { name: 'title', type: 'text', required: true },
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      admin: { description: 'Page name shown in the browser tab and admin list.' },
+    },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: '⚠️ Do not change this. It determines the page URL (e.g. "contact-us" → /contact-us).',
+      },
     },
-    { name: 'seoTitle', type: 'text', admin: { position: 'sidebar' } },
-    { name: 'seoDescription', type: 'textarea', admin: { position: 'sidebar' } },
+    {
+      name: 'seoTitle',
+      type: 'text',
+      label: 'SEO Title',
+      admin: {
+        position: 'sidebar',
+        description: 'Title shown in Google search results. Keep under 60 characters. Leave blank to use the page title.',
+      },
+    },
+    {
+      name: 'seoDescription',
+      type: 'textarea',
+      label: 'SEO Description',
+      admin: {
+        position: 'sidebar',
+        description: 'Short description shown under the page title in Google search results. Keep under 160 characters.',
+      },
+    },
     {
       name: 'sections',
       type: 'blocks',
+      label: 'Page Sections',
+      admin: {
+        description: 'Build this page by adding sections below. Click "+ Add Section" and choose the type of content you want to add.',
+      },
       blocks: [
         {
           slug: 'richTextBlock',
-          labels: { singular: 'Rich Text', plural: 'Rich Text Blocks' },
+          labels: { singular: 'Text Section', plural: 'Text Sections' },
           fields: [
-            { name: 'heading', type: 'text' },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Section Heading',
+              admin: { description: 'Optional heading shown above the text.' },
+            },
             {
               name: 'content',
               type: 'textarea',
-              admin: { description: 'Supports Markdown' },
+              label: 'Text Content',
+              admin: { description: 'The main body text for this section.' },
             },
           ],
         },
@@ -41,70 +78,184 @@ export const Pages: CollectionConfig = {
           slug: 'imageBlock',
           labels: { singular: 'Image', plural: 'Images' },
           fields: [
-            { name: 'image', type: 'upload', relationTo: 'media', required: true },
-            { name: 'caption', type: 'text' },
+            {
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              required: true,
+              label: 'Image',
+              admin: { description: 'Upload or choose an image to display.' },
+            },
+            {
+              name: 'caption',
+              type: 'text',
+              label: 'Caption (optional)',
+              admin: { description: 'Short description shown below the image.' },
+            },
           ],
         },
         {
           slug: 'cardGridBlock',
           labels: { singular: 'Card Grid', plural: 'Card Grids' },
           fields: [
-            { name: 'heading', type: 'text' },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Section Heading',
+              admin: { description: 'Heading shown above the grid of cards.' },
+            },
             {
               name: 'cards',
               type: 'array',
+              label: 'Cards',
+              admin: { description: 'Each card shows a title, text, and optional icon. Click "Add" to add more.' },
               fields: [
-                { name: 'title', type: 'text' },
-                { name: 'text', type: 'textarea' },
-                { name: 'icon', type: 'text', admin: { description: 'Emoji or icon name' } },
+                {
+                  name: 'title',
+                  type: 'text',
+                  label: 'Card Title',
+                },
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  label: 'Card Text',
+                },
+                {
+                  name: 'icon',
+                  type: 'text',
+                  label: 'Icon (optional)',
+                  admin: { description: 'An emoji works great here (e.g. ⚡, 🔧, ✅).' },
+                },
               ],
             },
           ],
         },
         {
           slug: 'statsBlock',
-          labels: { singular: 'Stats', plural: 'Stats Blocks' },
+          labels: { singular: 'Statistics', plural: 'Statistics Sections' },
           fields: [
-            { name: 'heading', type: 'text' },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Section Heading',
+              admin: { description: 'Heading above the statistics (e.g. "About Us").' },
+            },
             {
               name: 'stats',
               type: 'array',
+              label: 'Statistics',
+              admin: { description: 'Each stat shows a big number and a label beneath it (e.g. "35+" and "Years of Experience").' },
               fields: [
-                { name: 'number', type: 'text', required: true },
-                { name: 'label', type: 'text', required: true },
+                {
+                  name: 'number',
+                  type: 'text',
+                  required: true,
+                  label: 'Number / Value',
+                  admin: { description: 'The big number or figure (e.g. "35+", "5000", "4").' },
+                },
+                {
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                  label: 'Label',
+                  admin: { description: 'Description of the number (e.g. "Years of Experience").' },
+                },
               ],
             },
           ],
         },
         {
           slug: 'tributeBlock',
-          labels: { singular: 'Tribute', plural: 'Tributes' },
+          labels: { singular: 'Person Tribute / Profile', plural: 'Person Tributes' },
           fields: [
-            { name: 'heading', type: 'text', required: true },
-            { name: 'image', type: 'upload', relationTo: 'media' },
-            { name: 'imageAlt', type: 'text' },
+            {
+              name: 'heading',
+              type: 'text',
+              required: true,
+              label: 'Person\'s Name or Heading',
+              admin: { description: 'The name or title shown at the top (e.g. "Dr. Robert Ehrlich").' },
+            },
+            {
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Photo',
+              admin: { description: 'Portrait or profile photo of the person.' },
+            },
+            {
+              name: 'imageAlt',
+              type: 'text',
+              label: 'Photo Description (for accessibility)',
+              admin: { description: 'Describe the photo for screen readers (e.g. "Dr. Robert Ehrlich portrait").' },
+            },
             {
               name: 'paragraphs',
               type: 'array',
-              fields: [{ name: 'text', type: 'textarea', required: true }],
+              label: 'Paragraphs',
+              admin: { description: 'The tribute text, split into paragraphs. Click "Add" to add another paragraph.' },
+              fields: [
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  required: true,
+                  label: 'Paragraph Text',
+                },
+              ],
             },
           ],
         },
         {
           slug: 'officesBlock',
-          labels: { singular: 'Offices', plural: 'Offices Blocks' },
+          labels: { singular: 'Office Locations', plural: 'Office Locations' },
           fields: [
-            { name: 'heading', type: 'text' },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Section Heading',
+              admin: { description: 'Heading above the office listings (e.g. "Our Offices").' },
+            },
             {
               name: 'offices',
               type: 'array',
+              label: 'Offices',
+              admin: { description: 'Each office shows its name, address, phone, fax, email, and a map link.' },
               fields: [
-                { name: 'name', type: 'text', required: true },
-                { name: 'address', type: 'textarea', required: true },
-                { name: 'phone', type: 'text' },
-                { name: 'fax', type: 'text' },
-                { name: 'email', type: 'email' },
-                { name: 'mapUrl', type: 'text', admin: { description: 'Google Maps embed URL' } },
+                {
+                  name: 'name',
+                  type: 'text',
+                  required: true,
+                  label: 'Office Name',
+                  admin: { description: 'e.g. "Dubai", "Muscat, Oman"' },
+                },
+                {
+                  name: 'address',
+                  type: 'textarea',
+                  required: true,
+                  label: 'Full Address',
+                },
+                {
+                  name: 'phone',
+                  type: 'text',
+                  label: 'Phone Number',
+                  admin: { placeholder: '+971 4 XXX XXXX' },
+                },
+                {
+                  name: 'fax',
+                  type: 'text',
+                  label: 'Fax Number',
+                  admin: { placeholder: '+971 4 XXX XXXX' },
+                },
+                {
+                  name: 'email',
+                  type: 'email',
+                  label: 'Email Address',
+                },
+                {
+                  name: 'mapUrl',
+                  type: 'text',
+                  label: 'Google Maps Link',
+                  admin: { description: 'Paste the Google Maps embed URL for this office. Ask your developer if unsure.' },
+                },
               ],
             },
           ],
@@ -113,9 +264,24 @@ export const Pages: CollectionConfig = {
           slug: 'introBlock',
           labels: { singular: 'Intro Text', plural: 'Intro Texts' },
           fields: [
-            { name: 'heading', type: 'text' },
-            { name: 'subheading', type: 'text' },
-            { name: 'description', type: 'textarea' },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Main Heading',
+              admin: { description: 'Large heading shown at the top of the section.' },
+            },
+            {
+              name: 'subheading',
+              type: 'text',
+              label: 'Sub-heading',
+              admin: { description: 'Smaller text shown below the main heading.' },
+            },
+            {
+              name: 'description',
+              type: 'textarea',
+              label: 'Description Text',
+              admin: { description: 'Body text paragraph shown below the headings.' },
+            },
           ],
         },
       ],
