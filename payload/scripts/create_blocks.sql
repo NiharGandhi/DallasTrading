@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS pages_blocks_tribute_block (_order integer NOT NULL, _parent_id integer NOT NULL, _path text NOT NULL, id character varying NOT NULL, heading character varying, image_id integer, image_alt character varying, block_name character varying, CONSTRAINT pages_blocks_tribute_block_pkey PRIMARY KEY (id), CONSTRAINT pages_blocks_tribute_block_parent_id_fk FOREIGN KEY (_parent_id) REFERENCES pages(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS pages_blocks_tribute_block_order_idx ON pages_blocks_tribute_block (_order);
+CREATE INDEX IF NOT EXISTS pages_blocks_tribute_block_parent_id_idx ON pages_blocks_tribute_block (_parent_id);
+CREATE INDEX IF NOT EXISTS pages_blocks_tribute_block_path_idx ON pages_blocks_tribute_block (_path);
+CREATE TABLE IF NOT EXISTS pages_blocks_tribute_block_paragraphs (_order integer NOT NULL, _parent_id character varying NOT NULL, id character varying NOT NULL, text character varying, CONSTRAINT pages_blocks_tribute_block_paragraphs_pkey PRIMARY KEY (id), CONSTRAINT pages_blocks_tribute_block_paragraphs_parent_id_fk FOREIGN KEY (_parent_id) REFERENCES pages_blocks_tribute_block(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS pages_blocks_tribute_block_paragraphs_order_idx ON pages_blocks_tribute_block_paragraphs (_order);
+CREATE INDEX IF NOT EXISTS pages_blocks_tribute_block_paragraphs_parent_id_idx ON pages_blocks_tribute_block_paragraphs (_parent_id);
+CREATE TABLE IF NOT EXISTS pages_blocks_offices_block (_order integer NOT NULL, _parent_id integer NOT NULL, _path text NOT NULL, id character varying NOT NULL, heading character varying, block_name character varying, CONSTRAINT pages_blocks_offices_block_pkey PRIMARY KEY (id), CONSTRAINT pages_blocks_offices_block_parent_id_fk FOREIGN KEY (_parent_id) REFERENCES pages(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS pages_blocks_offices_block_order_idx ON pages_blocks_offices_block (_order);
+CREATE INDEX IF NOT EXISTS pages_blocks_offices_block_parent_id_idx ON pages_blocks_offices_block (_parent_id);
+CREATE INDEX IF NOT EXISTS pages_blocks_offices_block_path_idx ON pages_blocks_offices_block (_path);
+CREATE TABLE IF NOT EXISTS pages_blocks_offices_block_offices (_order integer NOT NULL, _parent_id character varying NOT NULL, id character varying NOT NULL, name character varying, address character varying, phone character varying, fax character varying, email character varying, map_url character varying, CONSTRAINT pages_blocks_offices_block_offices_pkey PRIMARY KEY (id), CONSTRAINT pages_blocks_offices_block_offices_parent_id_fk FOREIGN KEY (_parent_id) REFERENCES pages_blocks_offices_block(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS pages_blocks_offices_block_offices_order_idx ON pages_blocks_offices_block_offices (_order);
+CREATE INDEX IF NOT EXISTS pages_blocks_offices_block_offices_parent_id_idx ON pages_blocks_offices_block_offices (_parent_id);
+CREATE TABLE IF NOT EXISTS pages_blocks_intro_block (_order integer NOT NULL, _parent_id integer NOT NULL, _path text NOT NULL, id character varying NOT NULL, heading character varying, subheading character varying, description character varying, block_name character varying, CONSTRAINT pages_blocks_intro_block_pkey PRIMARY KEY (id), CONSTRAINT pages_blocks_intro_block_parent_id_fk FOREIGN KEY (_parent_id) REFERENCES pages(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS pages_blocks_intro_block_order_idx ON pages_blocks_intro_block (_order);
+CREATE INDEX IF NOT EXISTS pages_blocks_intro_block_parent_id_idx ON pages_blocks_intro_block (_parent_id);
+CREATE INDEX IF NOT EXISTS pages_blocks_intro_block_path_idx ON pages_blocks_intro_block (_path);
