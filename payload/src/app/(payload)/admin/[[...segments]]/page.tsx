@@ -11,6 +11,6 @@ export async function generateMetadata({ params, searchParams }: Args) {
   return generatePageMetadata({ config, params, searchParams })
 }
 
-export default async function Page({ params, searchParams }: Args) {
+export default function Page({ params, searchParams }: Args) {
   return RootPage({ config, importMap, params, searchParams })
 }
