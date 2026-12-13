@@ -64,7 +64,13 @@ class DynamicPage extends Component<IProps> {
       return <PuckRenderer data={page.puckLayout} />;
     }
 
-    // Still loading or has block sections — show standard chrome
+    // No CMS content yet — render the hardcoded fallback component with no
+    // outer chrome (the fallback components have their own BreadCrumb/heading)
+    if (!loading && fallback && !page?.sections?.length) {
+      return <>{fallback}</>;
+    }
+
+    // CMS sections exist — show standard chrome + sections
     return (
       <div className={styles.dynamicPage}>
         {!loading && page && (
@@ -88,9 +94,6 @@ class DynamicPage extends Component<IProps> {
           <div className={styles.content}>
             {page.sections.map((section, i) => this.renderSection(section, i))}
           </div>
-        ) : fallback ? (
-          // No CMS content yet — render the hardcoded fallback component
-          <>{fallback}</>
         ) : (
           <div className={styles.notFound}>
             <p>Page not found.</p>
