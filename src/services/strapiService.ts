@@ -274,6 +274,8 @@ export interface IPageSection {
   // image block fields
   url?: string;
   caption?: string;
+  // card grid block fields
+  cards?: { id: number; title?: string; text?: string; icon?: string }[];
 }
 
 export interface IPageData {

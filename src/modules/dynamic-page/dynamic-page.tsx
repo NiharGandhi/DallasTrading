@@ -9,6 +9,7 @@ import ShadowHeading from "../../components/common/headings/shadowHeading/shadow
 import CustomLoader from "../../components/common/loader/loader";
 import RichTextBlock from "./blocks/RichTextBlock";
 import ImageBlock from "./blocks/ImageBlock";
+import CardGridBlock from "./blocks/CardGridBlock";
 import styles from "./dynamic-page.module.scss";
 
 interface IProps {
@@ -42,6 +43,8 @@ class DynamicPage extends Component<IProps> {
         return <RichTextBlock key={index} heading={section.heading} content={section.content} />;
       case "shared.image-block":
         return <ImageBlock key={index} url={section.url} caption={section.caption} />;
+      case "shared.card-grid-block":
+        return <CardGridBlock key={index} heading={section.heading} cards={section.cards} />;
       default:
         return null;
     }

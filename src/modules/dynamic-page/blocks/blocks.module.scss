@@ -48,6 +48,54 @@
   }
 }
 
+// ── Card Grid Block ───────────────────────────────────────────────────────────
+
+.cardGridBlock {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  background: #f8f9fb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #e8edf3;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.cardIcon {
+  font-size: 1.75rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.cardTitle {
+  color: $secondaryColor;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.cardText {
+  color: #555;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
 // ── Image Block ───────────────────────────────────────────────────────────────
 
 .imageBlock {
