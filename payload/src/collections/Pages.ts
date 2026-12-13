@@ -76,6 +76,48 @@ export const Pages: CollectionConfig = {
             },
           ],
         },
+        {
+          slug: 'tributeBlock',
+          labels: { singular: 'Tribute', plural: 'Tributes' },
+          fields: [
+            { name: 'heading', type: 'text', required: true },
+            { name: 'image', type: 'upload', relationTo: 'media' },
+            { name: 'imageAlt', type: 'text' },
+            {
+              name: 'paragraphs',
+              type: 'array',
+              fields: [{ name: 'text', type: 'textarea', required: true }],
+            },
+          ],
+        },
+        {
+          slug: 'officesBlock',
+          labels: { singular: 'Offices', plural: 'Offices Blocks' },
+          fields: [
+            { name: 'heading', type: 'text' },
+            {
+              name: 'offices',
+              type: 'array',
+              fields: [
+                { name: 'name', type: 'text', required: true },
+                { name: 'address', type: 'textarea', required: true },
+                { name: 'phone', type: 'text' },
+                { name: 'fax', type: 'text' },
+                { name: 'email', type: 'email' },
+                { name: 'mapUrl', type: 'text', admin: { description: 'Google Maps embed URL' } },
+              ],
+            },
+          ],
+        },
+        {
+          slug: 'introBlock',
+          labels: { singular: 'Intro Text', plural: 'Intro Texts' },
+          fields: [
+            { name: 'heading', type: 'text' },
+            { name: 'subheading', type: 'text' },
+            { name: 'description', type: 'textarea' },
+          ],
+        },
       ],
     },
   ],
