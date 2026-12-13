@@ -242,6 +242,7 @@ export interface IPageData {
   seoTitle?: string;
   seoDescription?: string;
   sections: IPageSection[];
+  puckLayout?: any; // Visual editor layout (Puck JSON)
 }
 
 // Map Payload blockType (camelCase) → component key used by block renderers
@@ -267,6 +268,7 @@ export async function getPage(slug: string, preview = false): Promise<IPageData 
     title: a.title ?? "",
     seoTitle: a.seoTitle ?? "",
     seoDescription: a.seoDescription ?? "",
+    puckLayout: a.puckLayout ?? null,
     sections: (a.sections ?? []).map((s: any) => ({
       ...s,
       __component: BLOCK_TYPE_MAP[s.blockType] ?? s.blockType,

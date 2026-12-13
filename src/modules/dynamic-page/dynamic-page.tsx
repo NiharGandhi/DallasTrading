@@ -11,6 +11,7 @@ import RichTextBlock from "./blocks/RichTextBlock";
 import ImageBlock from "./blocks/ImageBlock";
 import CardGridBlock from "./blocks/CardGridBlock";
 import StatsBlock from "./blocks/StatsBlock";
+import PuckRenderer from "../page-editor/PuckRenderer";
 import styles from "./dynamic-page.module.scss";
 
 interface IProps {
@@ -73,7 +74,11 @@ class DynamicPage extends Component<IProps> {
         )}
         {loading ? (
           <div className={styles.loader}><CustomLoader /></div>
+        ) : page?.puckLayout ? (
+          // Page built with the visual editor — render via Puck
+          <PuckRenderer data={page.puckLayout} />
         ) : page ? (
+          // Page built with Payload blocks — render traditionally
           <div className={styles.content}>
             {page.sections.map((section, i) => this.renderSection(section, i))}
           </div>

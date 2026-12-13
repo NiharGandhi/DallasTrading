@@ -13,6 +13,7 @@ import OurProjects from "../../modules/our-projects/our-projects";
 import News from "../../modules/news/news";
 import NewsDetail from "../../modules/news-detail/news-detail";
 import DynamicPageWrapper from "../../modules/dynamic-page/dynamic-page-wrapper";
+import PageEditor from "../../modules/page-editor/PageEditor";
 
 interface ICustomRoute {
   id: number;
@@ -83,6 +84,8 @@ class AppRoutes extends Component {
       path: "/:slug",
       element: <DynamicPageWrapper />,
     },
+    { id: 14, path: "/editor", element: <PageEditor /> },
+    { id: 15, path: "/editor/:slug", element: <PageEditor /> },
   ];
   render(): ReactNode {
     return (

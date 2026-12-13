@@ -50,6 +50,15 @@ export const Pages: CollectionConfig = {
       },
     },
     {
+      name: 'puckLayout',
+      type: 'json',
+      label: 'Visual Editor Layout',
+      admin: {
+        description: 'This field is managed by the visual page editor. Do not edit manually.',
+        condition: () => false, // hide from Payload admin — edited via /editor
+      },
+    },
+    {
       name: 'sections',
       type: 'blocks',
       label: 'Page Sections',
