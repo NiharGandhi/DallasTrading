@@ -8,9 +8,9 @@ type Args = {
 }
 
 export async function generateMetadata({ params, searchParams }: Args) {
-  return generatePageMetadata({ configPromise, params, searchParams })
+  return generatePageMetadata({ config: configPromise, params, searchParams })
 }
 
 export default async function NotFound({ params, searchParams }: Args) {
-  return NotFoundPage({ configPromise, importMap, params, searchParams })
+  return NotFoundPage({ config: configPromise, importMap, params, searchParams })
 }
