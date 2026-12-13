@@ -1,4 +1,4 @@
-@import "../../utils/variables.scss";
+@import "../../style/index.scss";
 
 .dynamicPage {
   min-height: 60vh;
@@ -23,6 +23,6 @@
 .notFound {
   text-align: center;
   padding: 4rem 0;
-  color: $primaryTextColor;
+  color: #333;
   font-size: 1.1rem;
 }
