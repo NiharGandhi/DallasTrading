@@ -1,9 +1,16 @@
 /**
- * Strapi API client + response transformers.
+ * Payload CMS API client + response transformers.
  *
- * All data fetching from Strapi goes through this file.
- * Image keys (productsCategoryImages / productsImages / ourTeamImages) are
- * kept as-is for now — Milestone 4 will migrate all images into Strapi.
+ * Drop-in replacement for the previous Strapi client.
+ * All exported function signatures are identical — no changes needed
+ * in the components or Redux slices that import from this file.
+ *
+ * Payload REST API differences from Strapi:
+ *  - Response: { docs: [...] }  (not { data: [{ attributes: {...} }] })
+ *  - Images:   doc.image.url    (not doc.attributes.image.data.attributes.url)
+ *  - Blocks:   section.blockType (not section.__component)
+ *  - Filter:   where[slug][equals]=x  (not filters[slug][$eq]=x)
+ *  - Sort:     sort=order  (not sort=order:asc)
  */
 
 import { marked } from "marked";
@@ -19,62 +26,37 @@ import { INewsArticle } from "../utils/models/news.model";
 import { IOurTeamDetails } from "../utils/models/our-team.model";
 
 export const STRAPI_URL =
-  process.env.REACT_APP_STRAPI_URL || "http://localhost:1337";
+  process.env.REACT_APP_STRAPI_URL || "http://localhost:3002";
 
 // ── Base fetcher ──────────────────────────────────────────────────────────────
 
-async function strapiGet(endpoint: string, qs: string = ""): Promise<any[]> {
-  const url = `${STRAPI_URL}/api/${endpoint}?pagination[pageSize]=200${qs}`;
+async function payloadGet(endpoint: string, qs: string = ""): Promise<any[]> {
+  const url = `${STRAPI_URL}/api/${endpoint}?limit=200${qs}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Strapi GET ${endpoint} failed: ${res.status}`);
+  if (!res.ok) throw new Error(`Payload GET ${endpoint} failed: ${res.status}`);
   const json = await res.json();
-  return json.data;
+  return json.docs ?? [];
 }
 
-// ── Image-key lookup (title → imageKey) ──────────────────────────────────────
-// Legacy fallback: loaded once from JSON files if Strapi image field is null.
-// Once migrate-images.js has run, Strapi records have image media and these
-// are never used.
+// ── Image helper ──────────────────────────────────────────────────────────────
 
-let _catImageKeys: Record<string, string> | null = null;
-let _prodImageKeys: Record<string, string> | null = null;
-
-async function getCatImageKeys(): Promise<Record<string, string>> {
-  if (_catImageKeys) return _catImageKeys;
-  const data: { title: string; image: string }[] = await fetch(
-    "/data/products-category.json"
-  ).then((r) => r.json());
-  _catImageKeys = Object.fromEntries(data.map((d) => [d.title, d.image]));
-  return _catImageKeys;
-}
-
-async function getProdImageKeys(): Promise<Record<string, string>> {
-  if (_prodImageKeys) return _prodImageKeys;
-  const data: { title: string; image: string }[] = await fetch(
-    "/data/products.json"
-  ).then((r) => r.json());
-  _prodImageKeys = Object.fromEntries(data.map((d) => [d.title, d.image]));
-  return _prodImageKeys;
-}
-
-function strapiImageUrl(imageAttr: any): string | null {
-  return imageAttr?.data?.attributes?.url
-    ? `${STRAPI_URL}${imageAttr.data.attributes.url}`
-    : null;
+function imageUrl(imageField: any): string | null {
+  if (!imageField?.url) return null;
+  // Payload returns absolute URLs when serverURL is configured
+  return imageField.url.startsWith("http")
+    ? imageField.url
+    : `${STRAPI_URL}${imageField.url}`;
 }
 
 // ── Product Categories ────────────────────────────────────────────────────────
 
 export async function getProductCategories(): Promise<IProductsCategoryData[]> {
-  const [items, imageKeys] = await Promise.all([
-    strapiGet("product-categories", "&sort=order:asc&populate=image"),
-    getCatImageKeys(),
-  ]);
+  const items = await payloadGet("product-categories", "&sort=order");
   return items.map((c: any) => ({
-    id: c.attributes.slug,
-    image: strapiImageUrl(c.attributes.image) ?? imageKeys[c.attributes.title] ?? c.attributes.slug,
-    title: c.attributes.title,
-    info: c.attributes.info || "",
+    id: c.slug,
+    image: imageUrl(c.image) ?? c.slug,
+    title: c.title,
+    info: c.info || "",
   }));
 }
 
@@ -83,31 +65,27 @@ export async function getProductCategories(): Promise<IProductsCategoryData[]> {
 export async function getProductsByCategory(
   categorySlug: string
 ): Promise<{ data: IProductsData[]; productCategory: string }> {
-  const [items, imageKeys] = await Promise.all([
-    strapiGet(
-      "products",
-      `&populate=category,image&filters[category][slug][$eq]=${categorySlug}&sort=createdAt:asc`
-    ),
-    getProdImageKeys(),
-  ]);
+  const items = await payloadGet(
+    "products",
+    `&sort=createdAt&where[category.slug][equals]=${categorySlug}&depth=1`
+  );
 
   const categoryTitle =
     items.length > 0
-      ? items[0].attributes.category?.data?.attributes?.title ?? ""
+      ? (items[0].category?.title ?? "")
       : categorySlug
           .split("-")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
           .join(" ");
 
   const data: IProductsData[] = items.map((p: any) => ({
-    id: p.attributes.slug,
+    id: p.slug,
     productCategoryId: categorySlug,
-    productCategory:
-      p.attributes.category?.data?.attributes?.title ?? categoryTitle,
-    title: p.attributes.name,
+    productCategory: p.category?.title ?? categoryTitle,
+    title: p.name,
     info: "",
-    image: strapiImageUrl(p.attributes.image) ?? imageKeys[p.attributes.name] ?? p.attributes.slug,
-    company: p.attributes.company?.name ?? "",
+    image: imageUrl(p.image) ?? p.slug,
+    company: p.company?.name ?? "",
   }));
 
   return { data, productCategory: categoryTitle };
@@ -116,55 +94,48 @@ export async function getProductsByCategory(
 // ── All products (for search) ─────────────────────────────────────────────────
 
 export async function getAllProducts(): Promise<IProductsData[]> {
-  const [items, imageKeys] = await Promise.all([
-    strapiGet("products", "&populate=category,image&sort=createdAt:asc"),
-    getProdImageKeys(),
-  ]);
+  const items = await payloadGet("products", "&sort=createdAt&depth=1");
   return items.map((p: any) => ({
-    id: p.attributes.slug,
-    productCategoryId:
-      p.attributes.category?.data?.attributes?.slug ?? "",
-    productCategory:
-      p.attributes.category?.data?.attributes?.title ?? "",
-    title: p.attributes.name,
+    id: p.slug,
+    productCategoryId: p.category?.slug ?? "",
+    productCategory: p.category?.title ?? "",
+    title: p.name,
     info: "",
-    image: strapiImageUrl(p.attributes.image) ?? imageKeys[p.attributes.name] ?? p.attributes.slug,
-    company: p.attributes.company?.name ?? "",
+    image: imageUrl(p.image) ?? p.slug,
+    company: p.company?.name ?? "",
   }));
 }
 
 // ── Product Detail ────────────────────────────────────────────────────────────
 
 export async function getProductDetail(slug: string): Promise<IProductDetailData | null> {
-  const items = await strapiGet(
+  const items = await payloadGet(
     "products",
-    `&populate=category,image,downloadFile&filters[slug][$eq]=${slug}`
+    `&where[slug][equals]=${slug}&depth=1`
   );
   if (!items.length) return null;
   const p = items[0];
-  const a = p.attributes;
 
-  // Build the downloadFile URL — full Strapi URL so components can open it directly
-  const downloadFile: string =
-    a.downloadFile?.data?.attributes?.url
-      ? `${STRAPI_URL}${a.downloadFile.data.attributes.url}`
-      : "";
+  const downloadFile: string = p.downloadFile?.url
+    ? (p.downloadFile.url.startsWith("http")
+        ? p.downloadFile.url
+        : `${STRAPI_URL}${p.downloadFile.url}`)
+    : "";
 
   return {
-    id: a.slug,
-    image: strapiImageUrl(a.image) ?? a.slug,
-    productName: a.name,
-    categoryName:
-      a.category?.data?.attributes?.title ?? "",
-    Specification: a.specifications ?? [],
+    id: p.slug,
+    image: imageUrl(p.image) ?? p.slug,
+    productName: p.name,
+    categoryName: p.category?.title ?? "",
+    Specification: p.specifications ?? [],
     detail: [],
-    company: a.company ? [a.company.name ?? a.company] : [],
+    company: p.company?.name ? [p.company.name] : [],
     companyImg: [],
-    description: a.description ?? [],
-    detailDescription: a.detailDescription ?? [],
-    detailDescriptionAfterTable: a.detailDescriptionAfterTable ?? [],
-    productDetailTableData: a.productDetailTableData ?? [],
-    customerReviews: a.customerReviews ?? [],
+    description: p.description ?? [],
+    detailDescription: p.detailDescription ?? [],
+    detailDescriptionAfterTable: p.detailDescriptionAfterTable ?? [],
+    productDetailTableData: p.productDetailTableData ?? [],
+    customerReviews: p.customerReviews ?? [],
     downloadFile,
     viewManufacturersCatalogue: "",
     downloadFiles: {},
@@ -174,44 +145,32 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
 // ── News Articles ─────────────────────────────────────────────────────────────
 
 export async function getNewsArticles(): Promise<INewsArticle[]> {
-  const items = await strapiGet(
-    "news-articles",
-    "&populate=mainImage,images&sort=date:desc"
-  );
-  return items.map((n: any) => {
-    const a = n.attributes;
-    return {
-      id: a.slug ?? String(n.id),
-      title: a.title,
-      tagline: a.tagline ?? "",
-      date: a.date ?? "",
-      content: a.content ?? "",
-      images: (a.images?.data ?? []).map(
-        (img: any) => `${STRAPI_URL}${img.attributes.url}`
-      ),
-      mainImage: a.mainImage?.data
-        ? `${STRAPI_URL}${a.mainImage.data.attributes.url}`
-        : "",
-    };
-  });
+  const items = await payloadGet("news-articles", "&sort=-date&depth=1");
+  return items.map((n: any) => ({
+    id: n.slug ?? String(n.id),
+    title: n.title,
+    tagline: n.tagline ?? "",
+    date: n.date ?? "",
+    content: n.content ?? "",
+    images: (n.images ?? []).map((i: any) =>
+      imageUrl(i.image) ?? ""
+    ).filter(Boolean),
+    mainImage: imageUrl(n.mainImage) ?? "",
+  }));
 }
 
 // ── Team Members ──────────────────────────────────────────────────────────────
 
 export async function getTeamMembers(): Promise<IOurTeamDetails[]> {
-  const items = await strapiGet("team-members", "&populate=photo&sort=createdAt:asc");
-  return items.map((t: any, i: number) => {
-    const a = t.attributes;
-    const photoUrl = strapiImageUrl(a.photo) ?? "";
-    return {
-      id: i,
-      image: photoUrl,
-      altTextForImg: a.name,
-      name: a.name,
-      position: a.position ?? "",
-      bio: a.bio ?? "",
-    };
-  });
+  const items = await payloadGet("team-members", "&sort=order&depth=1");
+  return items.map((t: any, i: number) => ({
+    id: i,
+    image: imageUrl(t.photo) ?? "",
+    altTextForImg: t.name,
+    name: t.name,
+    position: t.position ?? "",
+    bio: t.bio ?? "",
+  }));
 }
 
 // ── Partners ──────────────────────────────────────────────────────────────────
@@ -223,13 +182,11 @@ export interface IPartner {
 }
 
 export async function getPartners(): Promise<IPartner[]> {
-  const items = await strapiGet("partners", "&populate=logo&sort=createdAt:asc");
+  const items = await payloadGet("partners", "&sort=order&depth=1");
   return items.map((p: any) => ({
     id: p.id,
-    name: p.attributes.name,
-    logoUrl: p.attributes.logo?.data?.attributes?.url
-      ? `${STRAPI_URL}${p.attributes.logo.data.attributes.url}`
-      : "",
+    name: p.name,
+    logoUrl: imageUrl(p.logo) ?? "",
   }));
 }
 
@@ -247,10 +204,9 @@ export interface ISiteSettings {
 }
 
 export async function getSiteSettings(): Promise<ISiteSettings | null> {
-  const res = await fetch(`${STRAPI_URL}/api/site-setting`);
+  const res = await fetch(`${STRAPI_URL}/api/globals/site-settings`);
   if (!res.ok) return null;
-  const json = await res.json();
-  const a = json.data?.attributes;
+  const a = await res.json();
   if (!a) return null;
   return {
     companyName: a.companyName ?? "",
@@ -271,11 +227,13 @@ export interface IPageSection {
   id: number;
   heading?: string;
   content?: string;
-  // image block fields
+  // image block
   url?: string;
   caption?: string;
-  // card grid block fields
+  // card grid block
   cards?: { id: number; title?: string; text?: string; icon?: string }[];
+  // stats block
+  stats?: { id: number; number: string; label: string }[];
 }
 
 export interface IPageData {
@@ -286,15 +244,24 @@ export interface IPageData {
   sections: IPageSection[];
 }
 
+// Map Payload blockType (camelCase) → component key used by block renderers
+const BLOCK_TYPE_MAP: Record<string, string> = {
+  richTextBlock: "sections.rich-text-block",
+  imageBlock: "sections.image-block",
+  cardGridBlock: "sections.card-grid-block",
+  statsBlock: "sections.stats-block",
+};
+
 export async function getPage(slug: string, preview = false): Promise<IPageData | null> {
-  const previewParam = preview ? "&publicationState=preview" : "";
+  const draftParam = preview ? "&draft=true" : "";
   const res = await fetch(
-    `${STRAPI_URL}/api/pages?filters[slug][$eq]=${slug}&populate[sections][populate]=image${previewParam}`
+    `${STRAPI_URL}/api/pages?where[slug][equals]=${slug}&depth=1${draftParam}`
   );
   if (!res.ok) return null;
   const json = await res.json();
-  if (!json.data?.length) return null;
-  const a = json.data[0].attributes;
+  const docs = json.docs ?? [];
+  if (!docs.length) return null;
+  const a = docs[0];
   return {
     slug: a.slug,
     title: a.title ?? "",
@@ -302,10 +269,9 @@ export async function getPage(slug: string, preview = false): Promise<IPageData 
     seoDescription: a.seoDescription ?? "",
     sections: (a.sections ?? []).map((s: any) => ({
       ...s,
+      __component: BLOCK_TYPE_MAP[s.blockType] ?? s.blockType,
       content: s.content ? (marked.parse(s.content) as string) : "",
-      url: s.image?.data?.attributes?.url
-        ? `${STRAPI_URL}${s.image.data.attributes.url}`
-        : s.url ?? undefined,
+      url: imageUrl(s.image) ?? s.url ?? undefined,
     })),
   };
 }
