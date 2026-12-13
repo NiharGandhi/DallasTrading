@@ -80,7 +80,7 @@ class AppRoutes extends Component {
     },
     {
       id: 13,
-      path: "/pages/:slug",
+      path: "/:slug",
       element: <DynamicPageWrapper />,
     },
   ];
