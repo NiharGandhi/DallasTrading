@@ -6,10 +6,10 @@ import { STRAPI_URL } from "./strapiService";
 async function buildContextFromStrapi(): Promise<string> {
   try {
     const [catsRes, prodsRes, teamRes, settingsRes] = await Promise.all([
-      fetch(`${STRAPI_URL}/api/product-categories?pagination[pageSize]=50`),
-      fetch(`${STRAPI_URL}/api/products?pagination[pageSize]=200&populate=category`),
-      fetch(`${STRAPI_URL}/api/team-members?pagination[pageSize]=20`),
-      fetch(`${STRAPI_URL}/api/site-setting`),
+      fetch(`${STRAPI_URL}/api/product-categories?limit=50`),
+      fetch(`${STRAPI_URL}/api/products?limit=200&depth=1`),
+      fetch(`${STRAPI_URL}/api/team-members?limit=20`),
+      fetch(`${STRAPI_URL}/api/globals/site-settings`),
     ]);
 
     const [cats, prods, team, settings] = await Promise.all([
@@ -19,26 +19,25 @@ async function buildContextFromStrapi(): Promise<string> {
       settingsRes.json(),
     ]);
 
-    const categoryList = (cats.data || [])
-      .map((c: any) => `- ${c.attributes.title}: ${c.attributes.info || ""}`)
+    const categoryList = (cats.docs || [])
+      .map((c: any) => `- ${c.title}: ${c.info || ""}`)
       .join("\n");
 
-    const productList = (prods.data || [])
+    const productList = (prods.docs || [])
       .map((p: any) => {
-        const cat = p.attributes.category?.data?.attributes?.title ?? "";
-        return `- ${p.attributes.name} (${cat})${p.attributes.company ? " — " + (p.attributes.company.name || p.attributes.company) : ""}`;
+        const cat = p.category?.title ?? "";
+        return `- ${p.name} (${cat})${p.company?.name ? " — " + p.company.name : ""}`;
       })
       .join("\n");
 
-    const teamList = (team.data || [])
-      .map((t: any) => `- ${t.attributes.name}, ${t.attributes.position}: ${t.attributes.bio || ""}`)
+    const teamList = (team.docs || [])
+      .map((t: any) => `- ${t.name}, ${t.position}: ${t.bio || ""}`)
       .join("\n");
 
-    const s = settings.data?.attributes ?? {};
-    const companyInfo = `Company: ${s.companyName || "Dallas Trading Co. LLC"}
-Tagline: ${s.tagline || ""}
-Dubai: ${s.dubaiPhone || ""} | Oman: ${s.omanPhone || ""} | Bahrain: ${s.bahrainPhone || ""}
-Email: ${s.email || "info@dallastrading.net"}`;
+    const s = settings ?? {};
+    const companyInfo = `Company: ${s.siteName || "Dallas Trading Co. LLC"}
+Dubai: +971 4 363 5500 | Oman: +968 2 459 3041 | Bahrain: +973 3398 8702
+Email: info@dallastrading.net`;
 
     return `COMPANY INFORMATION (live from CMS):
 ${companyInfo}
