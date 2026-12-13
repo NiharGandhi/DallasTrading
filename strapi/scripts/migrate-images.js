@@ -7,11 +7,12 @@
  *
  * Usage:
  *   STRAPI_URL=https://cms.dallastrading.net API_TOKEN=<token> node scripts/migrate-images.js
+ *
+ * Requires Node 18+ (uses built-in fetch + FormData + Blob).
  */
 
 const fs = require('fs');
 const path = require('path');
-const FormData = require('form-data');
 
 const STRAPI_URL = process.env.STRAPI_URL || 'http://localhost:1337';
 const API_TOKEN = process.env.API_TOKEN;
@@ -133,18 +134,18 @@ async function strapiPut(path, data) {
 }
 
 async function uploadImage(filePath, altText) {
+  const buffer = fs.readFileSync(filePath);
+  const ext = path.extname(filePath).toLowerCase();
+  const mimeMap = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp' };
+  const mime = mimeMap[ext] || 'application/octet-stream';
+
   const form = new FormData();
-  form.append('files', fs.createReadStream(filePath), {
-    filename: path.basename(filePath),
-  });
+  form.append('files', new Blob([buffer], { type: mime }), path.basename(filePath));
   form.append('fileInfo', JSON.stringify({ alternativeText: altText }));
 
   const res = await fetch(`${STRAPI_URL}/api/upload`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${API_TOKEN}`,
-      ...form.getHeaders(),
-    },
+    headers: { Authorization: `Bearer ${API_TOKEN}` },
     body: form,
   });
 
