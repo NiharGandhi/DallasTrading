@@ -192,6 +192,50 @@ async function uploadCategoryImages(token) {
   }
 }
 
+// ── Upload partner logos ──────────────────────────────────────────────────────
+
+const PARTNER_LOGOS_DIR = path.join(ROOT, 'src/store/our-companies/ourCompaniesImages')
+
+// partner name (as seeded) → logo filename
+const PARTNER_LOGO_MAP = {
+  '3M':               '3M.png',
+  'PCE':              'pce.png',
+  'Barton Engineering': 'barton.png',
+  'CMP':              null,           // no logo found
+  'Cembre':           null,
+  'Raychem':          'raychem-logo.png',
+  'Nexans':           null,
+  'Mesc':             'MESC.jpg',
+  'Ducab':            null,
+  'HellermannTyton':  null,
+  'MK Electric':      'mk-logo.jpg',
+  'Decoduct':         'decoduct.png',
+  'Breeze':           'breeze.png',
+}
+
+async function uploadPartnerLogos(token) {
+  console.log('\n🤝 Uploading partner logos...')
+  const partners = await getAll(token, 'partners')
+
+  for (const partner of partners) {
+    const filename = PARTNER_LOGO_MAP[partner.name]
+    if (!filename) {
+      console.log(`  skip ${partner.name} (no logo file)`)
+      continue
+    }
+    const imgPath = path.join(PARTNER_LOGOS_DIR, filename)
+    if (!fs.existsSync(imgPath)) {
+      console.log(`  skip ${filename} (not found)`)
+      continue
+    }
+    const doc = await uploadFile(token, imgPath, partner.name)
+    if (doc) {
+      await patch(token, 'partners', partner.id, { logo: doc.id })
+      console.log(`  ✓ ${partner.name} → ${filename}`)
+    }
+  }
+}
+
 // ── Upload team member photos ─────────────────────────────────────────────────
 
 const TEAM_IMAGES_DIR = path.join(ROOT, 'src/store/our-team/ourTeamImages')
@@ -331,6 +375,7 @@ async function main() {
     await uploadLogo(token)
     await uploadNewsImages(token)
     await uploadCategoryImages(token)
+    await uploadPartnerLogos(token)
     await uploadTeamImages(token)
     await uploadProductImages(token)
     console.log('\n✅ Image upload complete!\n')
