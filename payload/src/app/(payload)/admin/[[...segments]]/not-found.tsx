@@ -1,6 +1,6 @@
 import { NotFoundPage, generatePageMetadata } from '@payloadcms/next/views'
 import { importMap } from '../../importMap'
-import configPromisePromise from '@payload-configPromise'
+import configPromise from '@payload-config'
 
 type Args = {
   params: Promise<{ segments: string[] }>
