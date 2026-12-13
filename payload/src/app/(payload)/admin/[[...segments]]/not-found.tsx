@@ -1,6 +1,6 @@
 import { NotFoundPage, generatePageMetadata } from '@payloadcms/next/views'
 import { importMap } from '../../importMap'
-import config from '@payload-config'
+import configPromisePromise from '@payload-configPromise'
 
 type Args = {
   params: Promise<{ segments: string[] }>
@@ -8,9 +8,9 @@ type Args = {
 }
 
 export async function generateMetadata({ params, searchParams }: Args) {
-  return generatePageMetadata({ config, params, searchParams })
+  return generatePageMetadata({ configPromise, params, searchParams })
 }
 
 export default async function NotFound({ params, searchParams }: Args) {
-  return NotFoundPage({ config, importMap, params, searchParams })
+  return NotFoundPage({ configPromise, importMap, params, searchParams })
 }
