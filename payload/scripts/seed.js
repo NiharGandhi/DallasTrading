@@ -177,7 +177,9 @@ async function post(token, collection, body) {
   })
   const data = await res.json()
   if (!res.ok) {
-    console.warn(`  ⚠ ${collection}: ${JSON.stringify(data?.errors?.[0]?.message || data)}`)
+    const msg = data?.errors?.[0]?.message || data?.message || JSON.stringify(data)
+    console.warn(`  ⚠ ${collection} [${res.status}]: ${msg}`)
+    if (data?.errors) console.warn('  errors:', JSON.stringify(data.errors, null, 2))
     return null
   }
   return data.doc || data
