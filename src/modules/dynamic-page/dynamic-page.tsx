@@ -1,4 +1,5 @@
 import { Component, ReactNode } from "react";
+import React from "react";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import { fetchAsyncPage } from "../../store/pages/pagesSlice";
@@ -17,6 +18,7 @@ import styles from "./dynamic-page.module.scss";
 interface IProps {
   slug: string;
   preview?: boolean;
+  fallback?: React.ReactNode;
   page: IPageData | null;
   loading: boolean;
   fetchAsyncPage: (args: { slug: string; preview?: boolean }) => void;
@@ -55,33 +57,40 @@ class DynamicPage extends Component<IProps> {
   }
 
   render(): ReactNode {
-    const { page, loading } = this.props;
+    const { page, loading, fallback } = this.props;
 
+    // Puck-built page — render full-width with no chrome
+    if (!loading && page?.puckLayout) {
+      return <PuckRenderer data={page.puckLayout} />;
+    }
+
+    // Still loading or has block sections — show standard chrome
     return (
       <div className={styles.dynamicPage}>
-        <BreadCrumb
-          items={[
-            { moduleName: "Home", link: "/home" },
-            { moduleName: page?.title ?? "Page", link: "" },
-          ]}
-        />
-        {page && (
-          <ShadowHeading
-            headingText1={page.title.split(" ")[0]}
-            headingText2={page.title.split(" ").slice(1).join(" ")}
-            backShadowHeading={false}
-          />
+        {!loading && page && (
+          <>
+            <BreadCrumb
+              items={[
+                { moduleName: "Home", link: "/home" },
+                { moduleName: page.title ?? "Page", link: "" },
+              ]}
+            />
+            <ShadowHeading
+              headingText1={page.title.split(" ")[0]}
+              headingText2={page.title.split(" ").slice(1).join(" ")}
+              backShadowHeading={false}
+            />
+          </>
         )}
         {loading ? (
           <div className={styles.loader}><CustomLoader /></div>
-        ) : page?.puckLayout ? (
-          // Page built with the visual editor — render via Puck
-          <PuckRenderer data={page.puckLayout} />
-        ) : page ? (
-          // Page built with Payload blocks — render traditionally
+        ) : page?.sections?.length ? (
           <div className={styles.content}>
             {page.sections.map((section, i) => this.renderSection(section, i))}
           </div>
+        ) : fallback ? (
+          // No CMS content yet — render the hardcoded fallback component
+          <>{fallback}</>
         ) : (
           <div className={styles.notFound}>
             <p>Page not found.</p>

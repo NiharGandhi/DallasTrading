@@ -27,7 +27,7 @@ class AppRoutes extends Component {
   // all we need to do is to add one more element in this list
   routeList: Array<ICustomRoute> = [
     { id: 0, path: "", element: <Navigate to="home" replace /> },
-    { id: 1, path: "/home", element: <HomePage /> },
+    { id: 1, path: "/home", element: <DynamicPageWrapper defaultSlug="home" fallback={<HomePage />} /> },
     { id: 2, path: "/our-products", element: <ProductsCategoryList /> },
     {
       id: 3,
@@ -42,7 +42,7 @@ class AppRoutes extends Component {
     {
       id: 5,
       path: "/about",
-      element: <AboutPage />,
+      element: <DynamicPageWrapper defaultSlug="about-us" fallback={<AboutPage />} />,
     },
     {
       id: 6,

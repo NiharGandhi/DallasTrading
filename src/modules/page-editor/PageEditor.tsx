@@ -48,7 +48,7 @@ function LoginForm({ onLogin, error }: { onLogin: (email: string, pw: string) =>
   const [password, setPassword] = useState("");
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f4f6f8" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "#f4f6f8" }}>
       <div style={{ background: "white", borderRadius: 12, padding: "48px 40px", width: 380, boxShadow: "0 4px 24px rgba(0,0,0,0.12)" }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           <h1 style={{ fontSize: 24, fontWeight: 700, color: "#1a2a4a", margin: 0 }}>Dallas Trading</h1>
@@ -125,7 +125,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f4f6f8", padding: "40px 5%" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#f4f6f8", overflowY: "auto", padding: "40px 5%" }}>
       <div style={{ maxWidth: 700, margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
           <h1 style={{ fontSize: 28, fontWeight: 700, color: "#1a2a4a", margin: 0 }}>Page Editor</h1>
@@ -243,7 +243,7 @@ export default function PageEditor() {
   const statusLabel = { idle: "", saving: "Saving…", saved: "✓ Saved!", error: "⚠ Save failed" }[saveStatus];
 
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "white", display: "flex", flexDirection: "column" }}>
       {/* Top bar */}
       <div style={{ background: "#1a2a4a", color: "white", padding: "10px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, zIndex: 100 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
