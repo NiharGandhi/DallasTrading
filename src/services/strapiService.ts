@@ -138,7 +138,7 @@ export async function getAllProducts(): Promise<IProductsData[]> {
 export async function getProductDetail(slug: string): Promise<IProductDetailData | null> {
   const items = await strapiGet(
     "products",
-    `&populate=category,downloadFile&filters[slug][$eq]=${slug}`
+    `&populate=category,image,downloadFile&filters[slug][$eq]=${slug}`
   );
   if (!items.length) return null;
   const p = items[0];
@@ -152,7 +152,7 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
 
   return {
     id: a.slug,
-    image: a.slug,
+    image: strapiImageUrl(a.image) ?? a.slug,
     productName: a.name,
     categoryName:
       a.category?.data?.attributes?.title ?? "",
