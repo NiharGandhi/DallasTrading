@@ -1,11 +1,8 @@
 import { IStore } from "../../utils/models/store.model";
-import { productsImages } from "./productsImages/productsImages";
 
+// image field is now a Strapi media URL (or legacy webpack key as fallback)
 export const getProductsData = (state: IStore) =>
-  state.products.productsData.map((item) => ({
-    ...item,
-    image: productsImages[item.image],
-  }));
+  state.products.productsData;
 
 export const getProductCategoryName = (state: IStore) =>
   state.products.productCategory;

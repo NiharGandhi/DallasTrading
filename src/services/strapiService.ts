@@ -32,12 +32,12 @@ async function strapiGet(endpoint: string, qs: string = ""): Promise<any[]> {
 }
 
 // ── Image-key lookup (title → imageKey) ──────────────────────────────────────
-// Loaded once from the legacy JSON files (which remain as a static image registry
-// until Milestone 4 uploads all images into Strapi).
+// Legacy fallback: loaded once from JSON files if Strapi image field is null.
+// Once migrate-images.js has run, Strapi records have image media and these
+// are never used.
 
 let _catImageKeys: Record<string, string> | null = null;
 let _prodImageKeys: Record<string, string> | null = null;
-let _teamImageKeys: Record<string, string> | null = null;
 
 async function getCatImageKeys(): Promise<Record<string, string>> {
   if (_catImageKeys) return _catImageKeys;
@@ -57,25 +57,22 @@ async function getProdImageKeys(): Promise<Record<string, string>> {
   return _prodImageKeys;
 }
 
-async function getTeamImageKeys(): Promise<Record<string, string>> {
-  if (_teamImageKeys) return _teamImageKeys;
-  const data: { name: string; image: string }[] = await fetch(
-    "/data/our-team.json"
-  ).then((r) => r.json());
-  _teamImageKeys = Object.fromEntries(data.map((d) => [d.name, d.image]));
-  return _teamImageKeys;
+function strapiImageUrl(imageAttr: any): string | null {
+  return imageAttr?.data?.attributes?.url
+    ? `${STRAPI_URL}${imageAttr.data.attributes.url}`
+    : null;
 }
 
 // ── Product Categories ────────────────────────────────────────────────────────
 
 export async function getProductCategories(): Promise<IProductsCategoryData[]> {
   const [items, imageKeys] = await Promise.all([
-    strapiGet("product-categories", "&sort=createdAt:asc"),
+    strapiGet("product-categories", "&sort=order:asc&populate=image"),
     getCatImageKeys(),
   ]);
   return items.map((c: any) => ({
     id: c.attributes.slug,
-    image: imageKeys[c.attributes.title] || c.attributes.slug,
+    image: strapiImageUrl(c.attributes.image) ?? imageKeys[c.attributes.title] ?? c.attributes.slug,
     title: c.attributes.title,
     info: c.attributes.info || "",
   }));
@@ -89,7 +86,7 @@ export async function getProductsByCategory(
   const [items, imageKeys] = await Promise.all([
     strapiGet(
       "products",
-      `&populate=category&filters[category][slug][$eq]=${categorySlug}&sort=createdAt:asc`
+      `&populate=category,image&filters[category][slug][$eq]=${categorySlug}&sort=createdAt:asc`
     ),
     getProdImageKeys(),
   ]);
@@ -109,7 +106,7 @@ export async function getProductsByCategory(
       p.attributes.category?.data?.attributes?.title ?? categoryTitle,
     title: p.attributes.name,
     info: "",
-    image: imageKeys[p.attributes.name] || p.attributes.slug,
+    image: strapiImageUrl(p.attributes.image) ?? imageKeys[p.attributes.name] ?? p.attributes.slug,
     company: p.attributes.company?.name ?? "",
   }));
 
@@ -120,7 +117,7 @@ export async function getProductsByCategory(
 
 export async function getAllProducts(): Promise<IProductsData[]> {
   const [items, imageKeys] = await Promise.all([
-    strapiGet("products", "&populate=category&sort=createdAt:asc"),
+    strapiGet("products", "&populate=category,image&sort=createdAt:asc"),
     getProdImageKeys(),
   ]);
   return items.map((p: any) => ({
@@ -131,7 +128,7 @@ export async function getAllProducts(): Promise<IProductsData[]> {
       p.attributes.category?.data?.attributes?.title ?? "",
     title: p.attributes.name,
     info: "",
-    image: imageKeys[p.attributes.name] || p.attributes.slug,
+    image: strapiImageUrl(p.attributes.image) ?? imageKeys[p.attributes.name] ?? p.attributes.slug,
     company: p.attributes.company?.name ?? "",
   }));
 }
@@ -202,16 +199,10 @@ export async function getNewsArticles(): Promise<INewsArticle[]> {
 // ── Team Members ──────────────────────────────────────────────────────────────
 
 export async function getTeamMembers(): Promise<IOurTeamDetails[]> {
-  const [items, imageKeys] = await Promise.all([
-    strapiGet("team-members", "&populate=photo&sort=createdAt:asc"),
-    getTeamImageKeys(),
-  ]);
+  const items = await strapiGet("team-members", "&populate=photo&sort=createdAt:asc");
   return items.map((t: any, i: number) => {
     const a = t.attributes;
-    // Use Strapi photo URL if available; otherwise fall back to local image key
-    const photoUrl = a.photo?.data?.attributes?.url
-      ? `${STRAPI_URL}${a.photo.data.attributes.url}`
-      : imageKeys[a.name] ?? "";
+    const photoUrl = strapiImageUrl(a.photo) ?? "";
     return {
       id: i,
       image: photoUrl,
