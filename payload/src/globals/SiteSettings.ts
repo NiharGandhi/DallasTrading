@@ -76,7 +76,10 @@ export const SiteSettings: GlobalConfig = {
       name: 'navigationLinks',
       type: 'array',
       label: 'Navigation Menu Links',
-      admin: { description: 'Links shown in the main navigation menu. Order matters — drag to reorder.' },
+      admin: {
+        description: 'Links shown in the main navigation menu. Order matters — drag to reorder.',
+        components: { RowLabel: '/components/RowLabels#NavLinkRowLabel' },
+      },
       fields: [
         {
           name: 'label',

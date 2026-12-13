@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -68,9 +69,10 @@ export const Pages: CollectionConfig = {
             },
             {
               name: 'content',
-              type: 'textarea',
+              type: 'richText',
               label: 'Text Content',
-              admin: { description: 'The main body text for this section.' },
+              editor: lexicalEditor({}),
+              admin: { description: 'Use the toolbar to add bold, italic, headings, bullet lists, and links.' },
             },
           ],
         },
@@ -108,7 +110,10 @@ export const Pages: CollectionConfig = {
               name: 'cards',
               type: 'array',
               label: 'Cards',
-              admin: { description: 'Each card shows a title, text, and optional icon. Click "Add" to add more.' },
+              admin: {
+                description: 'Each card shows a title, text, and optional icon. Click "Add" to add more.',
+                components: { RowLabel: '/components/RowLabels#CardRowLabel' },
+              },
               fields: [
                 {
                   name: 'title',
@@ -144,7 +149,10 @@ export const Pages: CollectionConfig = {
               name: 'stats',
               type: 'array',
               label: 'Statistics',
-              admin: { description: 'Each stat shows a big number and a label beneath it (e.g. "35+" and "Years of Experience").' },
+              admin: {
+                description: 'Each stat shows a big number and a label beneath it (e.g. "35+" and "Years of Experience").',
+                components: { RowLabel: '/components/RowLabels#StatRowLabel' },
+              },
               fields: [
                 {
                   name: 'number',
@@ -192,7 +200,10 @@ export const Pages: CollectionConfig = {
               name: 'paragraphs',
               type: 'array',
               label: 'Paragraphs',
-              admin: { description: 'The tribute text, split into paragraphs. Click "Add" to add another paragraph.' },
+              admin: {
+                description: 'The tribute text, split into paragraphs. Click "Add" to add another paragraph.',
+                components: { RowLabel: '/components/RowLabels#ParagraphRowLabel' },
+              },
               fields: [
                 {
                   name: 'text',
@@ -218,7 +229,10 @@ export const Pages: CollectionConfig = {
               name: 'offices',
               type: 'array',
               label: 'Offices',
-              admin: { description: 'Each office shows its name, address, phone, fax, email, and a map link.' },
+              admin: {
+                description: 'Each office shows its name, address, phone, fax, email, and a map link.',
+                components: { RowLabel: '/components/RowLabels#OfficeRowLabel' },
+              },
               fields: [
                 {
                   name: 'name',

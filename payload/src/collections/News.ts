@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const News: CollectionConfig = {
   slug: 'news-articles',
@@ -43,9 +44,10 @@ export const News: CollectionConfig = {
     },
     {
       name: 'content',
-      type: 'textarea',
+      type: 'richText',
       label: 'Full Article Content',
-      admin: { description: 'The full text of the article. Each paragraph on a new line.' },
+      editor: lexicalEditor({}),
+      admin: { description: 'Write the full article here. Use the toolbar to add bold, headings, bullet lists, and links.' },
     },
     {
       name: 'mainImage',
@@ -58,7 +60,12 @@ export const News: CollectionConfig = {
       name: 'images',
       type: 'array',
       label: 'Additional Images',
-      admin: { description: 'Extra photos shown in the article gallery. Click "Add" to upload more.' },
+      admin: {
+        description: 'Extra photos shown in the article gallery. Click "Add" to upload more.',
+        components: {
+          RowLabel: '/components/RowLabels#ImageRowLabel',
+        },
+      },
       fields: [
         {
           name: 'image',
