@@ -59,10 +59,12 @@ export default buildConfig({
   serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3002',
   cors: [
     process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net',
+    'https://www.dallastrading.net',
     'http://localhost:3000',
   ],
   csrf: [
     process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net',
+    'https://www.dallastrading.net',
     'http://localhost:3000',
   ],
 })
