@@ -12,11 +12,13 @@ import {
 } from "../../store/our-team/ourTeamActions";
 import { fetchAsyncOurTeamDetailsData } from "../../store/our-team/ourTeamSlice";
 import CustomLoader from "../../components/common/loader/loader";
+import { setSeoMeta } from "../../utils/seo";
 
 class OurTeam extends Component<IOurTeamProps, IOurTeamStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
     this.props.fetchAsyncOurTeamDetailsData();
+    setSeoMeta("Management | Dallas Trading Co. LLC", "Meet the leadership team behind Dallas Trading Co. LLC — experienced professionals driving excellence across the GCC.");
   }
   render(): ReactNode {
     return (

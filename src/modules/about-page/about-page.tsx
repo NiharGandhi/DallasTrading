@@ -8,6 +8,7 @@ import BreadCrumb from "../../components/common/breadCrumb/breadCrumb";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import { fetchAsyncPage } from "../../store/pages/pagesSlice";
+import { setSeoMeta } from "../../utils/seo";
 
 const ABOUT_FALLBACK = [
   {
@@ -34,6 +35,14 @@ class AboutPage extends Component<IAboutPageProps, IAboutPageStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
     this.props.fetchAsyncPage("about-us");
+    setSeoMeta("About Us | Dallas Trading Co. LLC", "Learn about Dallas Group of Companies — a trusted name in trading and distribution of high-quality electrical products across the GCC since 1995.");
+  }
+
+  componentDidUpdate(prevProps: Readonly<IAboutPageProps>): void {
+    const { page } = this.props;
+    if (page && page !== prevProps.page) {
+      setSeoMeta(page.seoTitle, page.seoDescription);
+    }
   }
 
   render(): ReactNode {

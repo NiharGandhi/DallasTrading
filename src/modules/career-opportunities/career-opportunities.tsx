@@ -10,6 +10,7 @@ import dallas_group_po_box_img from "./dallas_group_po_box.png";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import { fetchAsyncPage } from "../../store/pages/pagesSlice";
+import { setSeoMeta } from "../../utils/seo";
 
 class CareerOpportunities extends Component<
   ICareerOpportunitiesProps,
@@ -18,6 +19,14 @@ class CareerOpportunities extends Component<
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
     this.props.fetchAsyncPage("career-opportunities");
+    setSeoMeta("Career Opportunities | Dallas Trading Co. LLC", "Join Dallas Trading Co. LLC — explore career opportunities in electrical product sales and distribution across the GCC.");
+  }
+
+  componentDidUpdate(prevProps: Readonly<ICareerOpportunitiesProps>): void {
+    const { page } = this.props;
+    if (page && page !== prevProps.page) {
+      setSeoMeta(page.seoTitle, page.seoDescription);
+    }
   }
 
   render(): ReactNode {

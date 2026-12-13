@@ -12,6 +12,7 @@ import { fetchAsyncProductsCategoryData } from "../../store/products-category/pr
 import { IStore } from "../../utils/models/store.model";
 import { getProductsCategoryLoader } from "../../store/products-category/productsCategoryActions";
 import CustomLoader from "../../components/common/loader/loader";
+import { setSeoMeta } from "../../utils/seo";
 
 class ProductsCategoryList extends Component<
   IProductsCategoryListProps,
@@ -19,6 +20,7 @@ class ProductsCategoryList extends Component<
 > {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSeoMeta("Products | Dallas Trading Co. LLC", "Browse our full range of electrical products and industrial solutions — cables, switchgear, plugs, sockets, and more.");
     this.props.fetchAsyncProductsCategoryData();
   }
   render(): ReactNode {

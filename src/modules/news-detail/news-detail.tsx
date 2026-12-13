@@ -9,6 +9,7 @@ import { IStore } from "../../utils/models/store.model";
 import { getNewsData } from "../../store/news/newsActions";
 import { fetchAsyncNewsData } from "../../store/news/newsSlice";
 import withRouter from "../../components/common/withRouterComponent/withRouter";
+import { setSeoMeta } from "../../utils/seo";
 
 class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
   private imageInterval: NodeJS.Timeout | null = null;
@@ -37,13 +38,17 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
   }
 
   componentDidUpdate(prevProps: Readonly<INewsDetailProps>): void {
-    // Check if the news ID in the URL has changed
     const prevNewsId = prevProps.router.params.newsId;
     const currentNewsId = this.props.router.params.newsId;
 
     if (prevNewsId !== currentNewsId) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       this.setState({ newsId: currentNewsId, currentImageIndex: 0 });
+    }
+
+    const currentNews = this.props.allNews.find((n) => n.id === currentNewsId);
+    if (currentNews && prevNewsId !== currentNewsId) {
+      setSeoMeta(`${currentNews.title} | Dallas Trading News`, currentNews.tagline);
     }
   }
 

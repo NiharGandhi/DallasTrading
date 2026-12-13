@@ -9,10 +9,12 @@ import {
 import ShadowHeading from "../../components/common/headings/shadowHeading/shadowHeading";
 import BreadCrumb from "../../components/common/breadCrumb/breadCrumb";
 import { VerifiedUserRounded, WorkspacePremiumRounded } from "@mui/icons-material";
+import { setSeoMeta } from "../../utils/seo";
 
 class Certificates extends Component<ICertificatesProps, ICertificatesStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSeoMeta("Certificates | Dallas Trading Co. LLC", "Dallas Trading Co. LLC holds ISO 9001:2015 certifications for UAE and Oman operations.");
   }
 
   render(): ReactNode {

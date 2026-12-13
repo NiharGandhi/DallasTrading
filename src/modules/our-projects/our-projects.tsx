@@ -6,6 +6,7 @@ import {
   IOurProjectsStates,
 } from "./our-projects.constants";
 import BreadCrumb from "../../components/common/breadCrumb/breadCrumb";
+import { setSeoMeta } from "../../utils/seo";
 import Al_Habtoor_city from "./../../images/Al Habtoor city.jpg";
 import Dubai_Fountain_project from "./../../images/Dubai Fountain project.jpg";
 import Future_museum from "./../../images/Future museum.jpg";
@@ -17,6 +18,7 @@ import jumeirah_park_villas_project1 from "./../../images/jumeirah park villas-p
 class OurProjects extends Component<IOurProjectsProps, IOurProjectsStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSeoMeta("Our Projects | Dallas Trading Co. LLC", "Explore landmark projects powered by Dallas Trading Co. LLC — from Al Habtoor City to The Atlantis Royal.");
   }
   projectsData = [
     {

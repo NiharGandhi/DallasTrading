@@ -8,10 +8,12 @@ import BreadCrumb from "../../components/common/breadCrumb/breadCrumb";
 import { IStore } from "../../utils/models/store.model";
 import { getNewsData } from "../../store/news/newsActions";
 import { fetchAsyncNewsData } from "../../store/news/newsSlice";
+import { setSeoMeta } from "../../utils/seo";
 
 class News extends Component<INewsProps, INewsStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSeoMeta("News | Dallas Trading Co. LLC", "Latest news and updates from Dallas Trading Co. LLC — industry events, awards, and partnerships across the GCC.");
     if (!this.props.newsData || this.props.newsData.length === 0) {
       this.props.fetchAsyncNewsData();
     }

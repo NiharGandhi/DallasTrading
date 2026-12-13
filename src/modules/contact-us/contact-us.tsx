@@ -12,6 +12,7 @@ import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import { getContactUsData } from "../../store/contact-us/contactUsSlice";
 import CustomLoader from "../../components/common/loader/loader";
+import { setSeoMeta } from "../../utils/seo";
 
 class ContactUs extends Component<IContactUsProps, IContactUsStates> {
   constructor(props: IContactUsProps) {
@@ -33,6 +34,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
   }
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSeoMeta("Contact Us | Dallas Trading Co. LLC", "Get in touch with Dallas Trading Co. LLC — offices in Dubai, Oman, and Bahrain. We're here to help with all your electrical product needs.");
   }
   componentDidUpdate(
     prevProps: Readonly<IContactUsProps>,
