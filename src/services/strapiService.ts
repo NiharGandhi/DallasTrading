@@ -271,6 +271,9 @@ export interface IPageSection {
   id: number;
   heading?: string;
   content?: string;
+  // image block fields
+  url?: string;
+  caption?: string;
 }
 
 export interface IPageData {
@@ -281,9 +284,10 @@ export interface IPageData {
   sections: IPageSection[];
 }
 
-export async function getPage(slug: string): Promise<IPageData | null> {
+export async function getPage(slug: string, preview = false): Promise<IPageData | null> {
+  const previewParam = preview ? "&publicationState=preview" : "";
   const res = await fetch(
-    `${STRAPI_URL}/api/pages?filters[slug][$eq]=${slug}&populate=sections`
+    `${STRAPI_URL}/api/pages?filters[slug][$eq]=${slug}&populate[sections][populate]=image${previewParam}`
   );
   if (!res.ok) return null;
   const json = await res.json();
@@ -297,6 +301,9 @@ export async function getPage(slug: string): Promise<IPageData | null> {
     sections: (a.sections ?? []).map((s: any) => ({
       ...s,
       content: s.content ? (marked.parse(s.content) as string) : "",
+      url: s.image?.data?.attributes?.url
+        ? `${STRAPI_URL}${s.image.data.attributes.url}`
+        : s.url ?? undefined,
     })),
   };
 }

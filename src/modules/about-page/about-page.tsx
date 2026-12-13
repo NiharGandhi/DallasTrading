@@ -34,7 +34,7 @@ const CARD_CLASSES = ["storyCard", "valuesCard", "approachCard", "commitmentCard
 class AboutPage extends Component<IAboutPageProps, IAboutPageStates> {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
-    this.props.fetchAsyncPage("about-us");
+    this.props.fetchAsyncPage({ slug: "about-us" });
     setSeoMeta("About Us | Dallas Trading Co. LLC", "Learn about Dallas Group of Companies — a trusted name in trading and distribution of high-quality electrical products across the GCC since 1995.");
   }
 

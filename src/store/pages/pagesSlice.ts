@@ -3,9 +3,10 @@ import { IPageData, getPage } from "../../services/strapiService";
 
 export const fetchAsyncPage = createAsyncThunk(
   "pages/fetchAsyncPage",
-  async (slug: string) => {
-    const page = await getPage(slug);
-    return { slug, page };
+  async ({ slug, preview = false }: { slug: string; preview?: boolean }) => {
+    const page = await getPage(slug, preview);
+    const key = preview ? `${slug}__preview` : slug;
+    return { slug: key, page };
   }
 );
 
@@ -20,10 +21,10 @@ const pagesSlice = createSlice({
   reducers: {},
   extraReducers(builder) {
     builder
-      .addCase(fetchAsyncPage.pending, (state, { meta }) => ({
-        ...state,
-        loading: { ...state.loading, [meta.arg]: true },
-      }))
+      .addCase(fetchAsyncPage.pending, (state, { meta }) => {
+        const key = meta.arg.preview ? `${meta.arg.slug}__preview` : meta.arg.slug;
+        return { ...state, loading: { ...state.loading, [key]: true } };
+      })
       .addCase(fetchAsyncPage.fulfilled, (state, { payload }) => ({
         ...state,
         loading: { ...state.loading, [payload.slug]: false },

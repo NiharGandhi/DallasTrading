@@ -1,0 +1,28 @@
+@import "../../utils/variables.scss";
+
+.dynamicPage {
+  min-height: 60vh;
+  padding-bottom: 4rem;
+}
+
+.content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 0;
+}
+
+.notFound {
+  text-align: center;
+  padding: 4rem 0;
+  color: $primaryTextColor;
+  font-size: 1.1rem;
+}

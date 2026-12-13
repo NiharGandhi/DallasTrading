@@ -18,7 +18,7 @@ class CareerOpportunities extends Component<
 > {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
-    this.props.fetchAsyncPage("career-opportunities");
+    this.props.fetchAsyncPage({ slug: "career-opportunities" });
     setSeoMeta("Career Opportunities | Dallas Trading Co. LLC", "Join Dallas Trading Co. LLC — explore career opportunities in electrical product sales and distribution across the GCC.");
   }
 
