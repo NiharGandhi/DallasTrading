@@ -52,10 +52,9 @@ export const Pages: CollectionConfig = {
     {
       name: 'puckLayout',
       type: 'json',
-      label: 'Visual Editor Layout',
+      label: 'Visual Editor Layout (do not edit manually)',
       admin: {
-        description: 'This field is managed by the visual page editor. Do not edit manually.',
-        condition: () => false, // hide from Payload admin — edited via /editor
+        description: 'Managed by the visual page editor at /editor. Do not edit this field directly.',
       },
     },
     {
