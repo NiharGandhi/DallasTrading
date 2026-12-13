@@ -57,7 +57,7 @@ class ProducCard extends React.Component<
             component="img"
             image={image}
             className={styles.cardImg}
-            alt="green iguana"
+            alt={title}
           />
           <CardContent>
             <Typography
