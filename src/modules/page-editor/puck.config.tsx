@@ -8,12 +8,15 @@ import FaxIcon from "@mui/icons-material/Fax";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import { Select, MenuItem, TextField } from "@mui/material";
 
-// ─── Original styled components (reused for pixel-perfect styling) ────────────
+// ─── Home page blocks — exact replicas with editable props ───────────────────
 
-import AchievementCarousal from "../home-page/achievements-carousal/achievements-carousal";
-import OurProducts from "../home-page/our-products/our-products";
-import Tribute from "../home-page/tribute/tribute";
-import AboutUs from "../home-page/about-us/about-us";
+import HeroCarouselBlock, { HeroSlide } from "./blocks/HeroCarouselBlock";
+import ProductsPreviewBlock, { ProductCard } from "./blocks/ProductsPreviewBlock";
+import TributeSectionBlock, { TributeParagraph } from "./blocks/TributeSectionBlock";
+import StatsSectionBlock, { StatItem } from "./blocks/StatsSectionBlock";
+
+// ─── Other pages — reuse original components ─────────────────────────────────
+
 import OurPartners from "../home-page/our-partners/our-partners";
 import RecentNews from "../home-page/recent-news/recent-news";
 import SideImageCard from "../../components/common/cards/sideImageCard/sideImageCard";
@@ -24,32 +27,6 @@ import { fetchAsyncOurTeamDetailsData } from "../../store/our-team/ourTeamSlice"
 
 import ourTeamStyles from "../our-team-page/our-team.module.scss";
 import contactStyles from "../contact-us/contact-us.module.scss";
-
-// ─── Block: Hero Carousel — uses the real carousel component ─────────────────
-
-const HeroCarouselBlock: React.FC<{ slides: any[]; height: string; overlayOpacity: number }> = () => (
-  <AchievementCarousal />
-);
-
-// ─── Block: Products Preview — uses the real products grid ───────────────────
-
-const ProductsPreviewBlock: React.FC<{ heading1: string; heading2: string; subtitle: string; buttonLabel: string; backgroundColor: string }> = () => (
-  <OurProducts />
-);
-
-// ─── Block: Tribute Section — uses the real tribute component ────────────────
-
-type TributeParagraph = { text: string };
-const TributeSectionBlock: React.FC<{ heading: string; photoUrl: string; photoAlt: string; paragraphs: TributeParagraph[]; backgroundColor: string; textColor: string }> = () => (
-  <Tribute />
-);
-
-// ─── Block: Stats / About Us — uses the real about-us section ────────────────
-
-type StatItem = { count: number; suffix: string; label: string };
-const StatsSectionBlock: React.FC<{ heading: string; stats: StatItem[]; backgroundColor: string; textColor: string }> = () => (
-  <AboutUs />
-);
 
 // ─── Block: Partners — uses the real partners section (Redux-connected) ───────
 
@@ -335,51 +312,60 @@ export const puckConfig: Config = {
       fields: {
         slides: {
           type: "array",
-          label: "Slides (Note: carousel uses built-in slides with bundled images)",
+          label: "Slides",
           arrayFields: {
-            image: { type: "text", label: "Image URL" },
-            title: { type: "text", label: "Main Headline" },
-            subtitle: { type: "text", label: "Subtitle" },
-            extraText: { type: "text", label: "Extra Text" },
+            rank: { type: "text", label: "Big Number / Badge (e.g. '23', '1st', leave blank for none)" },
+            company: { type: "text", label: "Main Heading Text" },
+            info: { type: "text", label: "Subtitle / Info Line" },
+            extraText: { type: "text", label: "Extra Text (smaller, with accent bar)" },
+            imageUrl: { type: "text", label: "Image URL (paste from Payload Media)" },
           },
-          defaultItemProps: { image: "", title: "Your Headline Here", subtitle: "Your subtitle", extraText: "" },
+          defaultItemProps: { rank: "", company: "Electrical Products & Industrial Solutions", info: "for Commercial Projects", extraText: "30+ Years of Excellence", imageUrl: "" },
         },
-        height: { type: "text", label: "Height (e.g. 500px)" },
-        overlayOpacity: { type: "number", label: "Overlay Opacity %" },
       },
-      defaultProps: { slides: [], height: "500px", overlayOpacity: 50 },
-      render: HeroCarouselBlock as any,
+      defaultProps: {
+        slides: [
+          { rank: "", company: "Electrical Products & Industrial Solutions", info: "for Commercial Projects — Powering UAE's Infrastructure Since 1995", extraText: "30+ Years of Excellence in Electrical Industrial Solutions", imageUrl: "" },
+          { rank: "23", company: "High Caliber Professionals", info: "delivering techno-commercial excellence across the region.", extraText: "Trusted by 1,000+ Customers Across 10+ Countries", imageUrl: "" },
+          { rank: "1st", company: "ISO 9001:2008 Certified", info: "Electrical Trading Company in U.A.E", extraText: "Quality Assured Products from 150+ Global Suppliers", imageUrl: "" },
+        ],
+      },
+      render: (props: any) => <HeroCarouselBlock slides={props.slides} />,
     },
 
     StatsSection: {
       label: "📊 Statistics / About Us",
       fields: {
         heading: { type: "text", label: "Section Heading" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
-        textColor: { type: "text", label: "Text Color (hex)" },
         stats: {
           type: "array",
-          label: "Stats",
+          label: "Stats (shows 2 per row — add 4 for the standard layout)",
           arrayFields: {
-            count: { type: "number", label: "Number" },
-            suffix: { type: "text", label: "Suffix (e.g. +)" },
-            label: { type: "text", label: "Label" },
+            count: { type: "number", label: "Number (e.g. 1000)" },
+            suffix: { type: "text", label: "Suffix (e.g. +, %)" },
+            label: { type: "text", label: "Label (e.g. Customers Served)" },
           },
           defaultItemProps: { count: 100, suffix: "+", label: "New Stat" },
         },
       },
-      defaultProps: { heading: "About Us", backgroundColor: "#1a2a4a", textColor: "#ffffff", stats: [] },
-      render: StatsSectionBlock as any,
+      defaultProps: {
+        heading: "About Us",
+        stats: [
+          { count: 1000, suffix: "+", label: "Customers Served" },
+          { count: 10, suffix: "+", label: "Countries in Operation" },
+          { count: 200, suffix: "+", label: "Products Catalogue" },
+          { count: 150, suffix: "+", label: "Suppliers Across Globe" },
+        ],
+      },
+      render: (props: any) => <StatsSectionBlock heading={props.heading} stats={props.stats} />,
     },
 
     TributeSection: {
       label: "🕊 Person Tribute / Profile",
       fields: {
         heading: { type: "text", label: "Heading" },
-        photoUrl: { type: "text", label: "Photo URL" },
-        photoAlt: { type: "text", label: "Photo Description" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
-        textColor: { type: "text", label: "Text Color (hex)" },
+        photoUrl: { type: "text", label: "Photo URL (paste from Payload Media)" },
+        photoAlt: { type: "text", label: "Photo Description (accessibility)" },
         paragraphs: {
           type: "array",
           label: "Paragraphs",
@@ -387,8 +373,17 @@ export const puckConfig: Config = {
           defaultItemProps: { text: "Add your paragraph text here." },
         },
       },
-      defaultProps: { heading: "A Tribute of Respect", photoUrl: "", photoAlt: "", backgroundColor: "#f4f1ec", textColor: "#333333", paragraphs: [] },
-      render: TributeSectionBlock as any,
+      defaultProps: {
+        heading: "A TRIBUTE OF RESPECT",
+        photoUrl: "",
+        photoAlt: "Dr. Robert Ehrlich",
+        paragraphs: [
+          { text: "We deeply mourn the passing of Dr. Robert Ehrlich." },
+          { text: "Our heartfelt condolences to his family and everyone at PCE. May they find strength and courage during this difficult time." },
+          { text: "We honour his significant contributions to PCE and the electrical industry, recognising the lasting legacy of his work and leadership." },
+        ],
+      },
+      render: (props: any) => <TributeSectionBlock heading={props.heading} photoUrl={props.photoUrl} photoAlt={props.photoAlt} paragraphs={props.paragraphs} />,
     },
 
     TextSection: {
@@ -493,14 +488,29 @@ export const puckConfig: Config = {
     ProductsPreview: {
       label: "🔌 Products Preview",
       fields: {
-        heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
-        heading2: { type: "text", label: 'Heading Word 2 (e.g. "Products")' },
-        subtitle: { type: "text", label: "Subtitle" },
         buttonLabel: { type: "text", label: "Button Label" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        products: {
+          type: "array",
+          label: "Product Cards (add 4 for the standard 2×2 layout)",
+          arrayFields: {
+            imageUrl: { type: "text", label: "Image URL (paste from Payload Media)" },
+            altText: { type: "text", label: "Image description" },
+            info: { type: "textarea", label: "Card description text" },
+            linkId: { type: "text", label: "Product category ID (e.g. industrial_plugs_and_sockets)" },
+          },
+          defaultItemProps: { imageUrl: "", altText: "", info: "Product description here.", linkId: "" },
+        },
       },
-      defaultProps: { heading1: "Our", heading2: "Products", subtitle: "Browse our complete range", buttonLabel: "View All Products", backgroundColor: "#ffffff" },
-      render: ProductsPreviewBlock as any,
+      defaultProps: {
+        buttonLabel: "View All Products",
+        products: [
+          { imageUrl: "", altText: "Industrial Plugs & Sockets", info: "Industrial Plugs & Sockets provide a connection to the electrical mains rated at higher voltages and currents than household Plugs & Sockets.", linkId: "industrial_plugs_and_sockets" },
+          { imageUrl: "", altText: "Cable Termination Kit", info: "3M™ Wire Pulling Lubricants are designed for specific applications such as cable pulling, moisture and corrosion protection.", linkId: "cable_jointing_kit" },
+          { imageUrl: "", altText: "Flexible Conduit Accessories", info: "Rigid metal conduit is a thick-walled threaded tubing, usually made of coated steel, stainless steel or aluminum.", linkId: "flexiblerigid_conduit_and_accessories" },
+          { imageUrl: "", altText: "Resin Jointing Kits", info: "Resin-filled joints Type TSJ-SC for armoured and unarmoured power and control cables up to 1kV.", linkId: "Resin_Jointing_Kits" },
+        ],
+      },
+      render: (props: any) => <ProductsPreviewBlock buttonLabel={props.buttonLabel} products={props.products} />,
     },
 
     CallToAction: {
