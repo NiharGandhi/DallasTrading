@@ -192,6 +192,42 @@ async function uploadCategoryImages(token) {
   }
 }
 
+// ── Upload team member photos ─────────────────────────────────────────────────
+
+const TEAM_IMAGES_DIR = path.join(ROOT, 'src/store/our-team/ourTeamImages')
+
+// team member name → photo filename
+const TEAM_IMAGE_MAP = {
+  'Prakash Ahuja': 'Prakash_Ahuja.png',
+  'Ibrahim Somji': 'Ibrahim_Somji.jpeg',
+  'Jay Ahuja':     'Jay-Ahuja.jpg',
+  'Vijay Ahuja':   'Vijay-Ahuja.jpg',
+  'Amjad Ali':     'Amjad-Ali.jpg',
+}
+
+async function uploadTeamImages(token) {
+  console.log('\n👥 Uploading team member photos...')
+  const members = await getAll(token, 'team-members')
+
+  for (const member of members) {
+    const filename = TEAM_IMAGE_MAP[member.name]
+    if (!filename) {
+      console.log(`  skip ${member.name} (no image mapping)`)
+      continue
+    }
+    const imgPath = path.join(TEAM_IMAGES_DIR, filename)
+    if (!fs.existsSync(imgPath)) {
+      console.log(`  skip ${filename} (file not found)`)
+      continue
+    }
+    const doc = await uploadFile(token, imgPath, member.name)
+    if (doc) {
+      await patch(token, 'team-members', member.id, { photo: doc.id })
+      console.log(`  ✓ ${member.name} → ${filename}`)
+    }
+  }
+}
+
 // ── Upload product images ─────────────────────────────────────────────────────
 
 // product slug → image filename in src/store/products/productsImages/
@@ -295,6 +331,7 @@ async function main() {
     await uploadLogo(token)
     await uploadNewsImages(token)
     await uploadCategoryImages(token)
+    await uploadTeamImages(token)
     await uploadProductImages(token)
     console.log('\n✅ Image upload complete!\n')
   } catch (err) {
