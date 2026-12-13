@@ -8,7 +8,7 @@ type Args = {
 }
 
 export async function generateMetadata({ params, searchParams }: Args) {
-  return generatePageMetadata({ config, importMap, params, searchParams })
+  return generatePageMetadata({ config, params, searchParams })
 }
 
 export default async function Page({ params, searchParams }: Args) {
