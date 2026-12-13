@@ -96,6 +96,44 @@
   margin: 0;
 }
 
+// ── Stats Block ───────────────────────────────────────────────────────────────
+
+.statsBlock {
+  background: $secondaryColor;
+  padding: 2.5rem;
+  border-radius: 20px;
+  color: white;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.statNumber {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: $primaryColor;
+  line-height: 1;
+}
+
+.statLabel {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 // ── Image Block ───────────────────────────────────────────────────────────────
 
 .imageBlock {

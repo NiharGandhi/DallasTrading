@@ -10,6 +10,7 @@ import CustomLoader from "../../components/common/loader/loader";
 import RichTextBlock from "./blocks/RichTextBlock";
 import ImageBlock from "./blocks/ImageBlock";
 import CardGridBlock from "./blocks/CardGridBlock";
+import StatsBlock from "./blocks/StatsBlock";
 import styles from "./dynamic-page.module.scss";
 
 interface IProps {
@@ -39,12 +40,14 @@ class DynamicPage extends Component<IProps> {
 
   renderSection(section: any, index: number) {
     switch (section.__component) {
-      case "shared.rich-text-section":
+      case "sections.rich-text-block":
         return <RichTextBlock key={index} heading={section.heading} content={section.content} />;
-      case "shared.image-block":
+      case "sections.image-block":
         return <ImageBlock key={index} url={section.url} caption={section.caption} />;
-      case "shared.card-grid-block":
+      case "sections.card-grid-block":
         return <CardGridBlock key={index} heading={section.heading} cards={section.cards} />;
+      case "sections.stats-block":
+        return <StatsBlock key={index} heading={section.heading} stats={(section as any).stats} />;
       default:
         return null;
     }
