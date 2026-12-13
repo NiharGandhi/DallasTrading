@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import type { Config } from "@measured/puck";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
-import { Link } from "react-router-dom";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
+import FaxIcon from "@mui/icons-material/Fax";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import { Select, MenuItem, TextField } from "@mui/material";
 
 // ─── Original styled components (reused for pixel-perfect styling) ────────────
 
@@ -170,12 +174,6 @@ const ImageBannerBlock: React.FC<{
 
 type Office = { name: string; address: string; phone: string; fax: string; email: string; mapUrl: string };
 
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
-import FaxIcon from "@mui/icons-material/Fax";
-import MailOutlineIcon from "@mui/icons-material/MailOutline";
-import { Select, MenuItem } from "@mui/material";
-
 const OfficesSectionBlock: React.FC<{
   heading: string;
   offices: Office[];
@@ -248,8 +246,6 @@ const OfficesSectionBlock: React.FC<{
 };
 
 // ─── Block: Contact Form — uses Contact Us styling ───────────────────────────
-
-import { TextField } from "@mui/material";
 
 const ContactFormBlock: React.FC<{
   heading: string;
