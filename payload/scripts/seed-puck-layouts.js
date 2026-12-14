@@ -25,14 +25,14 @@ const block = (type, props) => ({ type, props: { id: uid(type), ...props } });
 // ─── Page layouts ─────────────────────────────────────────────────────────────
 
 // ─── Paste URLs from upload-home-media.js output here ─────────────────────────
-const CAROUSEL_IMG_1 = ''; // carousel1.jpg
-const CAROUSEL_IMG_2 = ''; // carousel2.webp
-const CAROUSEL_IMG_3 = ''; // carousel3.jpg
-const TRIBUTE_PHOTO  = ''; // dr_robert_ehrlich.jpeg
-const PRODUCT_IMG_1  = ''; // industrial_plugs_and_sockets.png
-const PRODUCT_IMG_2  = ''; // flexible-conduit-accessories.png
-const PRODUCT_IMG_3  = ''; // cable-termination-kit.png
-const PRODUCT_IMG_4  = ''; // TSJ-SC.jpeg
+const CAROUSEL_IMG_1 = "https://cms.dallastrading.net/api/media/file/carousel1.jpg";
+const CAROUSEL_IMG_2 = "https://cms.dallastrading.net/api/media/file/carousel2.webp";
+const CAROUSEL_IMG_3 = "https://cms.dallastrading.net/api/media/file/carousel3.jpg";
+const TRIBUTE_PHOTO  = "https://cms.dallastrading.net/api/media/file/dr_robert_ehrlich.jpeg";
+const PRODUCT_IMG_1  = "https://cms.dallastrading.net/api/media/file/industrial_plugs_and_sockets.png";
+const PRODUCT_IMG_2  = "https://cms.dallastrading.net/api/media/file/flexible-conduit-accessories.png";
+const PRODUCT_IMG_3  = "https://cms.dallastrading.net/api/media/file/cable-termination-kit.png";
+const PRODUCT_IMG_4  = "https://cms.dallastrading.net/api/media/file/TSJ-SC.jpeg";
 
 const layouts = {
 
