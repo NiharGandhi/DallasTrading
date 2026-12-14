@@ -10,7 +10,6 @@
 
 const path = require('path');
 const fs   = require('fs');
-const FormData = require('form-data');
 
 const BASE_URL = process.env.PAYLOAD_URL     || 'http://localhost:3002';
 const EMAIL    = process.env.PAYLOAD_EMAIL   || 'admin@dallastrading.net';
@@ -23,7 +22,7 @@ const IMAGES = [
   { key: 'carousel1',    file: 'src/images/carousel1.jpg' },
   { key: 'carousel2',    file: 'src/images/carousel2.webp' },
   { key: 'carousel3',    file: 'src/images/carousel3.jpg' },
-  { key: 'tribute',      file: 'src/modules/home-page/tribute/dr_robert_ehrlich.jpeg' },
+  { key: 'tribute',      file: 'src/modules/tribute/dr_robert_ehrlich.jpeg' },
   { key: 'product1',     file: 'src/images/industrial_plugs_and_sockets.png' },
   { key: 'product2',     file: 'src/images/flexible-conduit-accessories.png' },
   { key: 'product3',     file: 'src/images/cable-termination-kit.png' },
@@ -70,12 +69,14 @@ async function main() {
 
     // Upload
     process.stdout.write(`  Uploading ${key} (${filename})... `);
+    const fileBuffer = fs.readFileSync(fullPath);
+    const blob = new Blob([fileBuffer]);
     const form = new FormData();
-    form.append('file', fs.createReadStream(fullPath), filename);
+    form.append('file', blob, filename);
 
     const uploadRes = await fetch(`${BASE_URL}/api/media`, {
       method: 'POST',
-      headers: { Authorization: `JWT ${token}`, ...form.getHeaders() },
+      headers: { Authorization: `JWT ${token}` },
       body: form,
     });
 
