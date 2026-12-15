@@ -66,13 +66,13 @@ const layouts = {
         ],
       }),
 
-      block('ProductsPreview', {
-        buttonLabel: 'View All Products',
-        products: [
-          { imageUrl: PRODUCT_IMG_1, altText: 'Industrial Plugs & Sockets', info: 'Industrial Plugs & Sockets provide a connection to the electrical mains rated at higher voltages and currents than household Plugs & Sockets.', linkId: 'industrial_plugs_and_sockets' },
-          { imageUrl: PRODUCT_IMG_3, altText: 'Cable Termination Kit', info: '3M™ Wire Pulling Lubricants are designed for specific applications such as cable pulling, moisture and corrosion protection.', linkId: 'cable_jointing_kit' },
-          { imageUrl: PRODUCT_IMG_2, altText: 'Flexible Conduit Accessories', info: 'Rigid metal conduit is a thick-walled threaded tubing, usually made of coated steel, stainless steel or aluminum.', linkId: 'flexiblerigid_conduit_and_accessories' },
-          { imageUrl: PRODUCT_IMG_4, altText: 'Resin Jointing Kits', info: 'Resin-filled joints Type TSJ-SC for armoured and unarmoured power and control cables up to 1kV.', linkId: 'Resin_Jointing_Kits' },
+      block('StatsSection', {
+        heading: 'About Us',
+        stats: [
+          { count: 1000, suffix: '+', label: 'Customers Served' },
+          { count: 10,   suffix: '+', label: 'Countries in Operation' },
+          { count: 200,  suffix: '+', label: 'Products Catalogue' },
+          { count: 150,  suffix: '+', label: 'Suppliers Across Globe' },
         ],
       }),
 
@@ -87,13 +87,13 @@ const layouts = {
         ],
       }),
 
-      block('StatsSection', {
-        heading: 'About Us',
-        stats: [
-          { count: 1000, suffix: '+', label: 'Customers Served' },
-          { count: 10,   suffix: '+', label: 'Countries in Operation' },
-          { count: 200,  suffix: '+', label: 'Products Catalogue' },
-          { count: 150,  suffix: '+', label: 'Suppliers Across Globe' },
+      block('ProductsPreview', {
+        buttonLabel: 'View All Products',
+        products: [
+          { imageUrl: PRODUCT_IMG_1, altText: 'Industrial Plugs & Sockets', info: 'Industrial Plugs & Sockets provide a connection to the electrical mains rated at higher voltages and currents than household Plugs & Sockets.', linkId: 'industrial_plugs_and_sockets' },
+          { imageUrl: PRODUCT_IMG_3, altText: 'Cable Termination Kit', info: '3M™ Wire Pulling Lubricants are designed for specific applications such as cable pulling, moisture and corrosion protection.', linkId: 'cable_jointing_kit' },
+          { imageUrl: PRODUCT_IMG_2, altText: 'Flexible Conduit Accessories', info: 'Rigid metal conduit is a thick-walled threaded tubing, usually made of coated steel, stainless steel or aluminum.', linkId: 'flexiblerigid_conduit_and_accessories' },
+          { imageUrl: PRODUCT_IMG_4, altText: 'Resin Jointing Kits', info: 'Resin-filled joints Type TSJ-SC for armoured and unarmoured power and control cables up to 1kV.', linkId: 'Resin_Jointing_Kits' },
         ],
       }),
 
@@ -294,10 +294,14 @@ async function main() {
       continue;
     }
 
-    if (page.puckLayout) {
+    const force = process.argv.includes('--force');
+    if (page.puckLayout && !force) {
       console.log(`  [SKIP] Page "${slug}" already has a puckLayout — not overwriting.`);
-      console.log(`         Delete puckLayout in Payload admin first if you want to re-seed.`);
+      console.log(`         Run with --force to overwrite: node seed-puck-layouts.js --force`);
       continue;
+    }
+    if (page.puckLayout && force) {
+      console.log(`  [FORCE] Overwriting existing puckLayout for "${slug}"...`);
     }
 
     process.stdout.write(`  Seeding "${slug}"... `);

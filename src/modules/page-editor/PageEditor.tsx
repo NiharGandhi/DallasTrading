@@ -274,10 +274,82 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 
 // ─── Main Editor ──────────────────────────────────────────────────────────────
 
+// ─── Puck theme override (dark sidebar + brand red accent) ───────────────────
+
+const PUCK_THEME_CSS = `
+  /* Brand accent: replace azure with Dallas red */
+  :root {
+    --puck-color-azure-04: #ee3342;
+    --puck-color-azure-05: #ee3342;
+    --puck-color-azure-06: #ee3342;
+    --puck-color-azure-07: rgba(238,51,66,0.6);
+    --puck-color-azure-08: rgba(238,51,66,0.3);
+    --puck-color-azure-09: rgba(238,51,66,0.18);
+    --puck-color-azure-10: rgba(238,51,66,0.1);
+    --puck-color-azure-11: rgba(238,51,66,0.06);
+    --puck-color-azure-12: rgba(238,51,66,0.03);
+  }
+  /* Dark left sidebar */
+  [class*="_Sidebar--left"] {
+    background: #0f1c35 !important;
+    border-inline-end: 1px solid rgba(255,255,255,0.08) !important;
+  }
+  [class*="_Sidebar--left"] [class*="_SidebarSection-title"] {
+    background: transparent !important;
+    color: rgba(255,255,255,0.35) !important;
+    border-bottom-color: rgba(255,255,255,0.07) !important;
+    border-top-color: rgba(255,255,255,0.07) !important;
+    letter-spacing: 0.06em;
+  }
+  [class*="_Sidebar--left"] [class*="_SidebarSection-content"] {
+    background: transparent !important;
+  }
+  [class*="_Sidebar--left"] [class*="_SidebarSection"] {
+    color: rgba(255,255,255,0.75) !important;
+  }
+  [class*="_Sidebar--left"] [class*="_ComponentList-title"] {
+    color: rgba(255,255,255,0.4) !important;
+  }
+  [class*="_Sidebar--left"] [class*="_ComponentList-title"]:hover {
+    background: rgba(255,255,255,0.08) !important;
+    color: rgba(255,255,255,0.7) !important;
+  }
+  /* Component drag items in left sidebar */
+  [class*="_Sidebar--left"] [class*="_DrawerItem-draggable"] {
+    background: rgba(255,255,255,0.04) !important;
+    border-color: rgba(255,255,255,0.08) !important;
+    color: rgba(255,255,255,0.75) !important;
+    border-radius: 6px !important;
+  }
+  [class*="_Sidebar--left"] [class*="_DrawerItem-draggable"]:hover {
+    background: rgba(238,51,66,0.14) !important;
+    border-color: rgba(238,51,66,0.3) !important;
+    color: #fff !important;
+  }
+  [class*="_Sidebar--left"] [class*="_DrawerItem-drag"] {
+    color: rgba(255,255,255,0.25) !important;
+  }
+  /* Canvas area: clean light grey */
+  [class*="_PuckCanvas"] {
+    background: #f0f2f5 !important;
+  }
+`;
+
 export default function PageEditor() {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
   const { token, checking, error, login, logout } = useAuth();
+
+  // Inject dark-sidebar theme when editor is active
+  useEffect(() => {
+    const el = document.getElementById("dt-puck-theme");
+    if (el) return;
+    const style = document.createElement("style");
+    style.id = "dt-puck-theme";
+    style.textContent = PUCK_THEME_CSS;
+    document.head.appendChild(style);
+    return () => { document.getElementById("dt-puck-theme")?.remove(); };
+  }, []);
   const [pageId, setPageId] = useState<number | null>(null);
   const [pageTitle, setPageTitle] = useState("");
   const [puckData, setPuckData] = useState<any>(null);
