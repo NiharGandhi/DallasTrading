@@ -14,6 +14,13 @@ import HeroCarouselBlock, { HeroSlide } from "./blocks/HeroCarouselBlock";
 import ProductsPreviewBlock, { ProductCard } from "./blocks/ProductsPreviewBlock";
 import TributeSectionBlock, { TributeParagraph } from "./blocks/TributeSectionBlock";
 import StatsSectionBlock, { StatItem } from "./blocks/StatsSectionBlock";
+import {
+  HeadingBlock,
+  ParagraphBlock,
+  ButtonBlock,
+  DividerBlock,
+  SectionBlock,
+} from "./blocks/SimpleBlocks";
 
 // ─── Other pages — reuse original components ─────────────────────────────────
 
@@ -551,13 +558,272 @@ export const puckConfig: Config = {
     },
 
     Spacer: {
-      label: "⬜ Spacer / Divider",
+      label: "⬜ Spacer",
       fields: {
         height: { type: "number", label: "Height in pixels" },
         backgroundColor: { type: "text", label: "Color (use 'transparent' for invisible)" },
       },
       defaultProps: { height: 40, backgroundColor: "transparent" },
       render: SpacerBlock as any,
+    },
+
+    // ── Simple content blocks ──────────────────────────────────────────────────
+
+    Heading: {
+      label: "T Heading",
+      fields: {
+        text: { type: "text", label: "Text" },
+        level: {
+          type: "select",
+          label: "Level",
+          options: [
+            { label: "H1 — Page Title", value: "h1" },
+            { label: "H2 — Section Title", value: "h2" },
+            { label: "H3 — Sub-section", value: "h3" },
+            { label: "H4 — Small Heading", value: "h4" },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "Alignment",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+          ],
+        },
+        color: {
+          type: "select",
+          label: "Color",
+          options: [
+            { label: "Dark Blue", value: "dark" },
+            { label: "Red (Brand)", value: "red" },
+            { label: "White", value: "white" },
+            { label: "Custom", value: "custom" },
+          ],
+        },
+        customColor: { type: "text", label: "Custom Color (hex)" },
+        size: { type: "text", label: "Font Size (rem, e.g. 2.5)" },
+        fontWeight: {
+          type: "select",
+          label: "Weight",
+          options: [
+            { label: "Normal (400)", value: "400" },
+            { label: "Semi-bold (600)", value: "600" },
+            { label: "Bold (700)", value: "700" },
+            { label: "Extra Bold (800)", value: "800" },
+          ],
+        },
+        paddingTop: { type: "text", label: "Padding Top (rem)" },
+        paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
+      },
+      defaultProps: {
+        text: "Your Heading Here",
+        level: "h2",
+        align: "center",
+        color: "dark",
+        customColor: "#1a2a4a",
+        size: "2.5",
+        fontWeight: "700",
+        paddingTop: "2",
+        paddingBottom: "1",
+      },
+      render: (props: any) => <HeadingBlock {...props} />,
+    },
+
+    Paragraph: {
+      label: "¶ Paragraph",
+      fields: {
+        text: { type: "textarea", label: "Text" },
+        align: {
+          type: "radio",
+          label: "Alignment",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+            { label: "Justify", value: "justify" },
+          ],
+        },
+        color: {
+          type: "select",
+          label: "Color",
+          options: [
+            { label: "Dark", value: "dark" },
+            { label: "Muted (grey)", value: "muted" },
+            { label: "White", value: "white" },
+            { label: "Red (Brand)", value: "red" },
+            { label: "Custom", value: "custom" },
+          ],
+        },
+        customColor: { type: "text", label: "Custom Color (hex)" },
+        size: {
+          type: "select",
+          label: "Font Size",
+          options: [
+            { label: "Small", value: "small" },
+            { label: "Normal", value: "normal" },
+            { label: "Large", value: "large" },
+          ],
+        },
+        maxWidth: { type: "text", label: "Max Width (px, leave blank for full)" },
+        paddingTop: { type: "text", label: "Padding Top (rem)" },
+        paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
+        paddingLeft: { type: "text", label: "Padding Left (vw)" },
+        paddingRight: { type: "text", label: "Padding Right (vw)" },
+      },
+      defaultProps: {
+        text: "Add your paragraph text here. Keep it clear and concise.",
+        align: "left",
+        color: "muted",
+        customColor: "#333",
+        size: "normal",
+        maxWidth: "800",
+        paddingTop: "0",
+        paddingBottom: "1",
+        paddingLeft: "6",
+        paddingRight: "6",
+      },
+      render: (props: any) => <ParagraphBlock {...props} />,
+    },
+
+    Button: {
+      label: "⬛ Button",
+      fields: {
+        label: { type: "text", label: "Button Label" },
+        link: { type: "text", label: "Link (URL or /path)" },
+        variant: {
+          type: "select",
+          label: "Style",
+          options: [
+            { label: "Primary (Red Fill)", value: "primary" },
+            { label: "Secondary (Blue Fill)", value: "secondary" },
+            { label: "Outline Red", value: "outline-red" },
+            { label: "Outline Blue", value: "outline-blue" },
+          ],
+        },
+        size: {
+          type: "select",
+          label: "Size",
+          options: [
+            { label: "Small", value: "small" },
+            { label: "Medium", value: "medium" },
+            { label: "Large", value: "large" },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "Alignment",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+          ],
+        },
+        openInNewTab: {
+          type: "radio",
+          label: "Open In",
+          options: [
+            { label: "Same Tab", value: false },
+            { label: "New Tab", value: true },
+          ],
+        },
+        paddingTop: { type: "text", label: "Padding Top (rem)" },
+        paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
+      },
+      defaultProps: {
+        label: "Learn More",
+        link: "/home",
+        variant: "primary",
+        size: "medium",
+        align: "center",
+        openInNewTab: false,
+        paddingTop: "1",
+        paddingBottom: "1",
+      },
+      render: (props: any) => <ButtonBlock {...props} />,
+    },
+
+    Divider: {
+      label: "— Divider",
+      fields: {
+        style: {
+          type: "select",
+          label: "Style",
+          options: [
+            { label: "Gradient Line", value: "gradient" },
+            { label: "Solid Line", value: "line" },
+            { label: "Dots", value: "dots" },
+            { label: "None (space only)", value: "none" },
+          ],
+        },
+        color: {
+          type: "select",
+          label: "Color",
+          options: [
+            { label: "Red (Brand)", value: "red" },
+            { label: "Blue (Brand)", value: "blue" },
+            { label: "Light Grey", value: "light" },
+            { label: "Custom", value: "custom" },
+          ],
+        },
+        customColor: { type: "text", label: "Custom Color (hex)" },
+        width: { type: "text", label: "Width (px)" },
+        paddingTop: { type: "text", label: "Padding Top (rem)" },
+        paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
+      },
+      defaultProps: {
+        style: "gradient",
+        color: "red",
+        customColor: "#ee3342",
+        width: "120",
+        paddingTop: "1",
+        paddingBottom: "1",
+      },
+      render: (props: any) => <DividerBlock {...props} />,
+    },
+
+    Section: {
+      label: "▬ Section / Color Band",
+      fields: {
+        backgroundColor: { type: "text", label: "Background Color (hex or name)" },
+        heading: { type: "text", label: "Heading (optional)" },
+        body: { type: "textarea", label: "Body Text (optional)" },
+        textAlign: {
+          type: "radio",
+          label: "Text Alignment",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+          ],
+        },
+        textColor: {
+          type: "select",
+          label: "Text Color",
+          options: [
+            { label: "Dark", value: "dark" },
+            { label: "White", value: "white" },
+            { label: "Muted", value: "muted" },
+          ],
+        },
+        paddingTop: { type: "text", label: "Padding Top (rem)" },
+        paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
+        paddingLeft: { type: "text", label: "Padding Left (vw)" },
+        paddingRight: { type: "text", label: "Padding Right (vw)" },
+      },
+      defaultProps: {
+        backgroundColor: "#f8f9fa",
+        heading: "",
+        body: "",
+        textAlign: "left",
+        textColor: "dark",
+        paddingTop: "4",
+        paddingBottom: "4",
+        paddingLeft: "6",
+        paddingRight: "6",
+      },
+      render: (props: any) => <SectionBlock {...props} />,
     },
   },
 };
