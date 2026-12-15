@@ -277,62 +277,169 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 // ─── Puck theme override (dark sidebar + brand red accent) ───────────────────
 
 const PUCK_THEME_CSS = `
-  /* Brand accent: replace azure with Dallas red */
-  :root {
-    --puck-color-azure-04: #ee3342;
-    --puck-color-azure-05: #ee3342;
-    --puck-color-azure-06: #ee3342;
-    --puck-color-azure-07: rgba(238,51,66,0.6);
-    --puck-color-azure-08: rgba(238,51,66,0.3);
-    --puck-color-azure-09: rgba(238,51,66,0.18);
-    --puck-color-azure-10: rgba(238,51,66,0.1);
-    --puck-color-azure-11: rgba(238,51,66,0.06);
-    --puck-color-azure-12: rgba(238,51,66,0.03);
-  }
-  /* Dark left sidebar */
-  [class*="_Sidebar--left"] {
-    background: #0f1c35 !important;
-    border-inline-end: 1px solid rgba(255,255,255,0.08) !important;
-  }
-  [class*="_Sidebar--left"] [class*="_SidebarSection-title"] {
-    background: transparent !important;
-    color: rgba(255,255,255,0.35) !important;
-    border-bottom-color: rgba(255,255,255,0.07) !important;
-    border-top-color: rgba(255,255,255,0.07) !important;
-    letter-spacing: 0.06em;
-  }
-  [class*="_Sidebar--left"] [class*="_SidebarSection-content"] {
-    background: transparent !important;
-  }
-  [class*="_Sidebar--left"] [class*="_SidebarSection"] {
-    color: rgba(255,255,255,0.75) !important;
-  }
-  [class*="_Sidebar--left"] [class*="_ComponentList-title"] {
-    color: rgba(255,255,255,0.4) !important;
-  }
-  [class*="_Sidebar--left"] [class*="_ComponentList-title"]:hover {
-    background: rgba(255,255,255,0.08) !important;
-    color: rgba(255,255,255,0.7) !important;
-  }
-  /* Component drag items in left sidebar */
-  [class*="_Sidebar--left"] [class*="_DrawerItem-draggable"] {
-    background: rgba(255,255,255,0.04) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    color: rgba(255,255,255,0.75) !important;
-    border-radius: 6px !important;
-  }
-  [class*="_Sidebar--left"] [class*="_DrawerItem-draggable"]:hover {
-    background: rgba(238,51,66,0.14) !important;
-    border-color: rgba(238,51,66,0.3) !important;
-    color: #fff !important;
-  }
-  [class*="_Sidebar--left"] [class*="_DrawerItem-drag"] {
-    color: rgba(255,255,255,0.25) !important;
-  }
-  /* Canvas area: clean light grey */
-  [class*="_PuckCanvas"] {
-    background: #f0f2f5 !important;
-  }
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dallas Trading – Puck Editor Skin
+   Dark sidebar · Brand red accent · Polished panels
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Brand accent: replace Puck azure blue → Dallas red ────────────── */
+:root {
+  --puck-color-azure-01: #4a0010;
+  --puck-color-azure-02: #6a0820;
+  --puck-color-azure-03: #a81030;
+  --puck-color-azure-04: #ee3342;
+  --puck-color-azure-05: #ee3342;
+  --puck-color-azure-06: #ee3342;
+  --puck-color-azure-07: rgba(238,51,66,0.55);
+  --puck-color-azure-08: rgba(238,51,66,0.25);
+  --puck-color-azure-09: rgba(238,51,66,0.16);
+  --puck-color-azure-10: rgba(238,51,66,0.10);
+  --puck-color-azure-11: rgba(238,51,66,0.06);
+  --puck-color-azure-12: rgba(238,51,66,0.03);
+}
+
+/* ── 2. Left sidebar — dark navy ──────────────────────────────────────── */
+[class*="_Sidebar--left"] {
+  background: #0c1627 !important;
+  border-inline-end: 1px solid rgba(255,255,255,0.06) !important;
+}
+
+/* Section titles ("Components", "Outline") */
+[class*="_Sidebar--left"] [class*="SidebarSection-title"] {
+  background: rgba(255,255,255,0.03) !important;
+  color: rgba(255,255,255,0.3) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+  border-top: 1px solid rgba(255,255,255,0.06) !important;
+  text-transform: uppercase !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  font-weight: 600 !important;
+}
+[class*="_Sidebar--left"] [class*="SidebarSection-content"] {
+  background: transparent !important;
+}
+[class*="_Sidebar--left"] [class*="SidebarSection"] {
+  color: rgba(255,255,255,0.7) !important;
+}
+[class*="_Sidebar--left"] [class*="SidebarSection-heading"] {
+  color: rgba(255,255,255,0.3) !important;
+}
+
+/* ComponentList section header */
+[class*="_Sidebar--left"] [class*="ComponentList-title"] {
+  color: rgba(255,255,255,0.35) !important;
+  font-weight: 600 !important;
+}
+[class*="_Sidebar--left"] [class*="ComponentList-title"]:hover {
+  background: rgba(255,255,255,0.06) !important;
+  color: rgba(255,255,255,0.65) !important;
+}
+[class*="_Sidebar--left"] [class*="ComponentList-titleIcon"] {
+  color: rgba(255,255,255,0.2) !important;
+}
+
+/* Draggable component cards */
+[class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
+  background: rgba(255,255,255,0.03) !important;
+  border: 1px solid rgba(255,255,255,0.06) !important;
+  color: rgba(255,255,255,0.72) !important;
+  border-radius: 8px !important;
+  transition: all 0.15s ease !important;
+}
+[class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover {
+  background: rgba(238,51,66,0.12) !important;
+  border-color: rgba(238,51,66,0.25) !important;
+  color: #fff !important;
+  transform: translateX(2px);
+}
+[class*="_Sidebar--left"] [class*="DrawerItem-name"] {
+  font-weight: 500 !important;
+}
+
+/* Sidebar scroll & drag handle */
+[class*="_Sidebar--left"] [class*="Drawer-draggable"] {
+  color: rgba(255,255,255,0.2) !important;
+}
+
+/* Breadcrumbs in left sidebar */
+[class*="_Sidebar--left"] [class*="SidebarSection-breadcrumb"] {
+  color: rgba(255,255,255,0.5) !important;
+}
+[class*="_Sidebar--left"] [class*="SidebarSection-breadcrumbLabel"] {
+  color: rgba(238,51,66,0.8) !important;
+}
+
+/* ── 3. Right sidebar — clean white with subtle improvements ──────────── */
+[class*="_Sidebar--right"] {
+  background: #fafbfc !important;
+  border-inline-start: 1px solid #e8eaed !important;
+}
+[class*="_Sidebar--right"] [class*="SidebarSection-title"] {
+  background: #fff !important;
+  border-bottom: 1px solid #eee !important;
+  font-weight: 700 !important;
+  color: #1a1a2e !important;
+  font-size: 13px !important;
+}
+[class*="_Sidebar--right"] [class*="SidebarSection-breadcrumbLabel"] {
+  color: #ee3342 !important;
+}
+
+/* ── 4. Canvas area ───────────────────────────────────────────────────── */
+[class*="_PuckCanvas"] {
+  background: #eef0f4 !important;
+}
+
+/* Canvas controls bar (zoom, responsive) */
+[class*="_PuckCanvas-controls"] {
+  background: rgba(255,255,255,0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid #e8eaed !important;
+}
+
+/* ── 5. Action bar on selected components ─────────────────────────────── */
+[class*="_ActionBar_"] {
+  background: #0c1627 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
+}
+
+/* ── 6. Field inputs in right panel ───────────────────────────────────── */
+[class*="_Sidebar--right"] input[type="text"],
+[class*="_Sidebar--right"] input[type="number"],
+[class*="_Sidebar--right"] textarea,
+[class*="_Sidebar--right"] select {
+  border-radius: 6px !important;
+  border: 1.5px solid #e0e2e6 !important;
+  transition: border-color 0.15s ease !important;
+}
+[class*="_Sidebar--right"] input:focus,
+[class*="_Sidebar--right"] textarea:focus,
+[class*="_Sidebar--right"] select:focus {
+  border-color: #ee3342 !important;
+  box-shadow: 0 0 0 3px rgba(238,51,66,0.08) !important;
+  outline: none !important;
+}
+
+/* ── 7. Scrollbar styling ─────────────────────────────────────────────── */
+[class*="_Sidebar--left"]::-webkit-scrollbar,
+[class*="_Sidebar--left"] *::-webkit-scrollbar {
+  width: 4px;
+}
+[class*="_Sidebar--left"]::-webkit-scrollbar-track,
+[class*="_Sidebar--left"] *::-webkit-scrollbar-track {
+  background: transparent;
+}
+[class*="_Sidebar--left"]::-webkit-scrollbar-thumb,
+[class*="_Sidebar--left"] *::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+
+/* ── 8. Loading overlay ───────────────────────────────────────────────── */
+[class*="SidebarSection-loadingOverlay"] {
+  background: rgba(12,22,39,0.6) !important;
+}
 `;
 
 export default function PageEditor() {

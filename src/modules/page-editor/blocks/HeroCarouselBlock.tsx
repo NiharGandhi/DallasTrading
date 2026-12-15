@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import styles from "./HeroCarouselBlock.module.scss";
@@ -14,6 +15,35 @@ export type HeroSlide = {
 interface Props {
   slides: HeroSlide[];
 }
+
+// ── Blinds mask animation (matches original DisplayImage) ───────────────────
+
+const hiddenMask =
+  "repeating-linear-gradient(to right, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 40px, rgba(0,0,0,1) 40px, rgba(0,0,0,1) 40px)";
+const visibleMask =
+  "repeating-linear-gradient(to right, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 0px, rgba(0,0,0,1) 0px, rgba(0,0,0,1) 40px)";
+
+function SlideImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <motion.img
+      className={styles.imageSide}
+      src={src}
+      alt={alt}
+      initial={false}
+      animate={
+        loaded
+          ? { WebkitMaskImage: visibleMask, maskImage: visibleMask }
+          : { WebkitMaskImage: hiddenMask, maskImage: hiddenMask }
+      }
+      transition={{ duration: 0.5 }}
+      onLoad={() => setLoaded(true)}
+    />
+  );
+}
+
+// ── Main component ──────────────────────────────────────────────────────────
 
 export default function HeroCarouselBlock({ slides = [] }: Props) {
   const [current, setCurrent] = useState(0);
@@ -41,7 +71,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
     return (
       <div className={styles.parent}>
         <div className={styles.card} style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 300, color: "#aaa", fontSize: 16 }}>
-          Add slides using the right panel →
+          Add slides using the right panel &rarr;
         </div>
       </div>
     );
@@ -52,7 +82,13 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
   return (
     <div className={styles.parent}>
       <div className={styles.card}>
-        <div className={styles.slide} key={current}>
+        <motion.div
+          className={styles.slide}
+          key={current}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+        >
           {/* Text side */}
           <div className={styles.textSide}>
             {slide.rank && <h1 className={styles.rank}>{slide.rank}</h1>}
@@ -60,23 +96,36 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
             <h4 className={styles.info}>{slide.info}</h4>
             {slide.extraText && <h5 className={styles.extraText}>{slide.extraText}</h5>}
             <div className={styles.ctaButtons}>
-              <a href="/contact-us" className={styles.primaryCta}>Get a Quote</a>
-              <a href="/DALLAS CATALOGUE & COMPANY PROFILE.pdf" download className={styles.secondaryCta}>
+              <button
+                className={styles.primaryCta}
+                onClick={() => { window.location.href = "/contact-us"; }}
+              >
+                Get a Quote
+              </button>
+              <button
+                className={styles.secondaryCta}
+                onClick={() => {
+                  const a = document.createElement("a");
+                  a.href = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
+                  a.download = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
+                  a.click();
+                }}
+              >
                 Download Catalogue
-              </a>
+              </button>
             </div>
           </div>
 
-          {/* Image side */}
+          {/* Image side — blinds mask reveal */}
           <div className={styles.imageWrapper}>
             {slide.imageUrl ? (
-              <img src={slide.imageUrl} alt={slide.company} className={styles.imageSide} />
+              <SlideImage src={slide.imageUrl} alt={slide.company} />
             ) : (
-              <div className={styles.imagePlaceholder}>No image set — paste URL in right panel</div>
+              <div className={styles.imagePlaceholder}>No image set &mdash; paste URL in right panel</div>
             )}
             <div className={styles.imageOverlay} />
           </div>
-        </div>
+        </motion.div>
 
         {/* Arrows */}
         <button
