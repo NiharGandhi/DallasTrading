@@ -4,7 +4,7 @@ import { productsImages } from "../products/productsImages/productsImages";
 export const getSearchResultsFilterData = (state: IStore) =>
   state.searchResults.searchResultsFilterData.map((data) => ({
     ...data,
-    image: productsImages[data.image],
+    image: data.image,
   }));
 
 export const getSearchResultsLoader = (state: IStore) =>

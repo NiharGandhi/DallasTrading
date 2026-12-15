@@ -14,6 +14,7 @@
  */
 
 import { marked } from "marked";
+import { productsImages } from "../store/products/productsImages/productsImages";
 
 import {
   IProductsCategoryData,
@@ -24,6 +25,43 @@ import {
 } from "../utils/models/product-detail.model";
 import { INewsArticle } from "../utils/models/news.model";
 import { IOurTeamDetails } from "../utils/models/our-team.model";
+
+// Maps Payload product slugs → productsImages keys for products without
+// an image uploaded to Payload Media.
+const SLUG_TO_IMAGE_KEY: Record<string, string> = {
+  armoured_cables:                 'Armoured_Cables',
+  control_cables:                  'Control_Cables',
+  multi_conductor:                 'Multi_Conductor',
+  rubber_cable:                    'Rubber_Cable',
+  resin_filled:                    'TSJ_SC',
+  A1A2_Cable_Gland:                'A1A2_Cable_Gland',
+  A1A2_Cable_Glands:               'A1A2_Cable_Glands',
+  BW_Cable_Gland:                  'BW_Cable_Gland',
+  BW_Cable_Glands:                 'BW_Cable_Glands',
+  CW_Cable_Gland:                  'CW_Cable_Gland',
+  E1W_Cable_Gland:                 'E1W_Cable_Gland',
+  cable_ladder:                    'Cable_Ladder',
+  cable_tray:                      'Cable_Tray',
+  flexible_conduit:                'Flexible_Conduit_And_Accessories',
+  rigid_conduit:                   'Rigid_Conduit_And_Accessories',
+  pvc_conduits_product:            'PVC_Conduits',
+  switchgear_accessories_product:  'Switchgear_Accessories',
+  switchgear_assembly_product:     'Switchgear_Assembly',
+  industrial_fans_product:         'Industrial_Fans',
+  laser_marking_machine_product:   'Laser_Marking_Machine',
+  wiring_devices_product:          'Wiring_Devices',
+  gi_boxes_product:                'GI_Switch_And_Socket_Boxes',
+  scotch_electrical_tapes:         'Scotch_33_Tape',
+  scotch_mastics:                  'Scotch_T2228_Rubber_Mastic_Tape',
+  pce_industrial_plugs:            'Industrial_Plug_And_Socket',
+  high_voltage_connectors_product: 'DS4_High_Current_Connectors',
+  cable_ties_product:              'Nylon_Cable_Tie',
+};
+
+function fallbackImage(slug: string): string {
+  const key = SLUG_TO_IMAGE_KEY[slug];
+  return key ? (productsImages[key] ?? '') : '';
+}
 
 export const STRAPI_URL =
   process.env.REACT_APP_STRAPI_URL || "http://localhost:3002";
@@ -84,7 +122,7 @@ export async function getProductsByCategory(
     productCategory: p.category?.title ?? categoryTitle,
     title: p.name,
     info: "",
-    image: imageUrl(p.image) ?? p.slug,
+    image: imageUrl(p.image) ?? fallbackImage(p.slug),
     company: p.company?.name ?? "",
   }));
 
@@ -101,7 +139,7 @@ export async function getAllProducts(): Promise<IProductsData[]> {
     productCategory: p.category?.title ?? "",
     title: p.name,
     info: "",
-    image: imageUrl(p.image) ?? p.slug,
+    image: imageUrl(p.image) ?? fallbackImage(p.slug),
     company: p.company?.name ?? "",
   }));
 }
