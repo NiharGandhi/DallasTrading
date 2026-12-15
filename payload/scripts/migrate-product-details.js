@@ -23,6 +23,38 @@ const PASSWORD = process.env.PAYLOAD_PASSWORD|| 'Admin123456';
 const ROOT         = path.resolve(__dirname, '../../');
 const DETAILS_FILE = path.join(ROOT, 'public/data/product-details.json');
 
+// ─── Slug mapping (product-details.json id → Payload slug) ───────────────────
+// Where the two files use different naming conventions.
+const SLUG_MAP = {
+  'Cable_Ladder':                   'cable_ladder',
+  'Cable_Tray':                     'cable_tray',
+  'Flexible_Conduit_And_Accessories': 'flexible_conduit',
+  'Rigid_Conduit_And_Accessories':  'rigid_conduit',
+  'PVC_Conduits':                   'pvc_conduits_product',
+  'Switchgear_Accessories':         'switchgear_accessories_product',
+  'Switchgear_Assembly':            'switchgear_assembly_product',
+  'Industrial_Fans':                'industrial_fans_product',
+  'Laser_Marking_Machine':          'laser_marking_machine_product',
+  'Wiring_Devices':                 'wiring_devices_product',
+  'GI_Switch_And_Socket_Boxes':     'gi_boxes_product',
+  'Nylon_Cable_Tie':                'cable_ties_product',
+  'Industrial_Plug_And_Socket':     'pce_industrial_plugs',
+  'DS4_High_Current_Connectors':    'high_voltage_connectors_product',
+  'DX_Metal_Decontactor':           'high_voltage_connectors_product',
+  'Single_Pole_Power_Connectors':   'high_voltage_connectors_product',
+  'Scotch_22_Heavy_Duty_Tape':      'scotch_electrical_tapes',
+  'Scotch_33_Tape':                 'scotch_electrical_tapes',
+  'Scotch_35_Tape':                 'scotch_electrical_tapes',
+  'Scotch_Super_88_All_Weather_Tape': 'scotch_electrical_tapes',
+  'Scotch_T2228_Rubber_Mastic_Tape':  'scotch_mastics',
+  'Scotch_Vinyl_Mastic_Tape':       'scotch_mastics',
+  'Scotchfil_Insulation_Putty':     'scotch_mastics',
+  // The following exist in product-details.json but have no matching Payload product
+  // Panel_Wire, PVC_Flexible_Wire, Building_Wire, 3M_*, Cold_Shrink_*, Heat_Shrink_*,
+  // LV_3M_*, PF_High_Current_*, Arteor, Belanko, Ceiling_Rose, Mallia, Plexo, Synergy,
+  // PCS_Phase_Identification_Tape, Switchgear_Accessories1, CW_Cable_Glands, E1W_Cable_Glands
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function mapSpecifications(rawSpecs) {
@@ -102,7 +134,7 @@ async function main() {
 
   // 3. For each detail entry, find matching product by slug and PATCH
   for (const detail of details) {
-    const slug = detail.id;
+    const slug = SLUG_MAP[detail.id] || detail.id;
     const product = products.find(p => p.slug === slug);
 
     if (!product) {
