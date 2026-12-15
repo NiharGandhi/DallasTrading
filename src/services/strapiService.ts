@@ -106,6 +106,73 @@ export async function getAllProducts(): Promise<IProductsData[]> {
   }));
 }
 
+// ── Product Detail helpers ────────────────────────────────────────────────────
+
+/**
+ * Converts Payload's specifications array [{extraSpec:[{text}], specification:[{text}]}]
+ * back to the original format [{extraSpec:string[], specification:string[]}].
+ */
+function transformSpecifications(specs: any[]): any[] {
+  return (specs ?? []).map((s: any) => ({
+    extraSpecTitle: s.extraSpecTitle,
+    extraSpec: (s.extraSpec ?? []).map((e: any) => e.text ?? e),
+    specification: (s.specification ?? []).map((e: any) => e.text ?? e),
+  }));
+}
+
+/**
+ * Converts Payload's structured description fields (applicationDescription,
+ * constructionDetails, technicalData) back to the original description array
+ * format the accordion component expects:
+ * [{"*Application":"...", "*Construction":{key:val,...}, "*TechnicalData":{key:val,...}}]
+ */
+function transformDescription(
+  applicationDescription: string,
+  constructionDetails: any[],
+  technicalData: any[]
+): any[] {
+  if (!applicationDescription && !constructionDetails?.length && !technicalData?.length) return [];
+  const desc: any = {};
+  if (applicationDescription) desc['*Application'] = applicationDescription;
+  if (constructionDetails?.length) {
+    desc['*Construction'] = {};
+    for (const row of constructionDetails) {
+      if (row.key) desc['*Construction'][row.key] = row.value ?? '';
+    }
+  }
+  if (technicalData?.length) {
+    desc['*TechnicalData'] = {};
+    for (const row of technicalData) {
+      if (row.key) desc['*TechnicalData'][row.key] = row.value ?? '';
+    }
+  }
+  return Object.keys(desc).length ? [desc] : [];
+}
+
+/**
+ * The productDetailTableData field in Payload is stored as an array of
+ * {label, value} rows where the first row (label='__headers__') contains a
+ * JSON-encoded array of column keys and subsequent rows contain JSON-encoded
+ * value arrays. This reconstructs the original row-object format the frontend
+ * table component expects: [{size:"A220S", threadSizeC1:"20", ...}, ...]
+ */
+function transformTableData(rows: any[]): any[] {
+  if (!rows?.length) return [];
+  const headerRow = rows.find((r: any) => r.label === '__headers__');
+  if (!headerRow) return rows;
+  let headers: string[];
+  try { headers = JSON.parse(headerRow.value); } catch { return []; }
+  return rows
+    .filter((r: any) => r.label !== '__headers__')
+    .map((r: any) => {
+      let vals: any[];
+      try { vals = JSON.parse(r.value); } catch { return {}; }
+      const obj: any = {};
+      headers.forEach((h: string, i: number) => { obj[h] = vals[i] ?? ''; });
+      return obj;
+    });
+}
+
 // ── Product Detail ────────────────────────────────────────────────────────────
 
 export async function getProductDetail(slug: string): Promise<IProductDetailData | null> {
@@ -127,14 +194,14 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
     image: imageUrl(p.image) ?? p.slug,
     productName: p.name,
     categoryName: p.category?.title ?? "",
-    Specification: p.specifications ?? [],
+    Specification: transformSpecifications(p.specifications),
     detail: [],
     company: p.company?.name ? [p.company.name] : [],
     companyImg: [],
-    description: p.description ?? [],
+    description: transformDescription(p.applicationDescription, p.constructionDetails, p.technicalData),
     detailDescription: p.detailDescription ?? [],
     detailDescriptionAfterTable: p.detailDescriptionAfterTable ?? [],
-    productDetailTableData: p.productDetailTableData ?? [],
+    productDetailTableData: transformTableData(p.productDetailTableData ?? []),
     customerReviews: p.customerReviews ?? [],
     downloadFile,
     viewManufacturersCatalogue: "",
