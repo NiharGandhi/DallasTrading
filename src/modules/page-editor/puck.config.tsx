@@ -310,7 +310,7 @@ export const puckConfig: Config = {
       title: { type: "text", label: "Page Title" },
     },
     defaultProps: { title: "New Page" },
-    render: ({ children, title }: any) => <div data-page-title={title}>{children}</div>,
+    render: ({ children, title }: any) => <div data-page-title={title} style={{ width: "100%", overflowX: "hidden" }}>{children}</div>,
   },
 
   components: {

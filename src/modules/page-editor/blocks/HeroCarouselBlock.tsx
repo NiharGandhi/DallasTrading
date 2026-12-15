@@ -68,11 +68,14 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
           </div>
 
           {/* Image side */}
-          {slide.imageUrl ? (
-            <img src={slide.imageUrl} alt={slide.company} className={styles.imageSide} />
-          ) : (
-            <div className={styles.imagePlaceholder}>No image set</div>
-          )}
+          <div className={styles.imageWrapper}>
+            {slide.imageUrl ? (
+              <img src={slide.imageUrl} alt={slide.company} className={styles.imageSide} />
+            ) : (
+              <div className={styles.imagePlaceholder}>No image set — paste URL in right panel</div>
+            )}
+            <div className={styles.imageOverlay} />
+          </div>
         </div>
 
         {/* Arrows */}
