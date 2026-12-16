@@ -1,3 +1,4 @@
+import { resend } from './email'
 import { buildConfig } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -18,10 +19,12 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 export default buildConfig({
+  email: resend,
   admin: {
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(__dirname),
+      importMapFile: path.resolve(__dirname, "app/(payload)/importMap.js"),
     },
     livePreview: {
       breakpoints: [
