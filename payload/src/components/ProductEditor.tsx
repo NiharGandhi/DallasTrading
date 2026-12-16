@@ -1,11 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import SharedProductContent, { mediaIds } from '../../../src/modules/product-details/ProductContent'
+import { useRef, useState } from 'react'
 import { useDocumentEvents, useField, useForm, useFormFields } from '@payloadcms/ui'
 import { reduceFieldsToValues } from 'payload/shared'
 import { PhotoLibrary, useResource } from './CategoryEditor'
 import styles from './CategoryEditor.module.css'
 import css from './ProductEditor.module.css'
+
+// Next compiles the shared source with its own React runtime (19 vs 18 on the site).
+const ProductContent = SharedProductContent as unknown as React.ComponentType<Parameters<typeof SharedProductContent>[0]>
 
 type Props = { path: string; readOnly?: boolean }
 type Photo = { id: number; url: string; updatedAt: string }
@@ -41,6 +45,10 @@ export function Preview({ website }: {website: string}) {
   const version = mostRecentUpdate?.entitySlug === 'media' ? mostRecentUpdate.updatedAt : ''
   const { data: photo } = useResource<Photo>(p.image ? 'media/' + idOf(p.image) + '?depth=0&v=' + encodeURIComponent(version) : '')
   const { data: category } = useResource<Category>(p.category ? 'product-categories/' + idOf(p.category) + '?depth=0' : '')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const ids = mediaIds({ ...p, name: p.name })
+  const { data: files } = useResource<{docs: Photo[]}>(ids.length ?
+    'media?pagination=false&depth=0&where[id][in]=' + ids.join(',') + '&v=' + encodeURIComponent(version) : '')
   const multi = p.originalData?.description?.length > 1
   const specs = (p.specifications || []).flatMap((s: any) => [...(s.extraSpec || []), ...(s.specification || [])])
   const src = photo?.url ? new URL(photo.url, window.location.origin) : null
@@ -52,6 +60,8 @@ export function Preview({ website }: {website: string}) {
       {src ? <img src={src.href} alt="" /> : <div className={styles.empty}>Choose a product photo</div>}
       <strong>{p.name || 'Product name'}</strong>
       <p>{p.company?.name}</p>
+      <p>{p.summary}</p>
+      {!p.useBuilder && <>
       {specs.map((line: any, i: number) => <p key={i}>{line.text}</p>)}
       {!multi && <p>{p.applicationDescription}</p>}
       {multi && p.originalData.description.map((section: any, i: number) =>
@@ -60,8 +70,15 @@ export function Preview({ website }: {website: string}) {
       {!multi && [...(p.constructionDetails || []), ...(p.technicalData || [])].map((row,i) =>
         <p key={i}><b>{row.key}</b> {row.value}</p>)}
       <p>{text(p.detailDescriptionAfterTable?.root)}</p>
+      </>}
       {p.downloadFile && <p>↓ PDF datasheet</p>}
     </div>
+    <button className={styles.library} type="button" onClick={() => dialog.current?.showModal()}>Preview product page</button>
+    <small>{p.content?.length || 0} sections · Preview includes unsaved changes</small>
+    <dialog ref={dialog} className={css.full} aria-label="Product page preview">
+      <button type="button" onClick={() => dialog.current?.close()}>Close preview</button>
+      <ProductContent product={{ ...p, name: p.name, category }} base={typeof window === 'undefined' ? '' : window.location.origin} media={files?.docs} />
+    </dialog>
     <button className={styles.library} type="button" onClick={() => show(true)}>Choose from Media Library</button>
     {open && <PhotoLibrary onClose={() => show(false)} choose={photo => {
       dispatchFields({ type: 'UPDATE', path: 'image', value: photo.id })

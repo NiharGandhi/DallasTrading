@@ -28,6 +28,7 @@ export const getProductDetails = (state: IStore) => {
 };
 
 export const getProductDetailName = (state: IStore) => ({
+  page: state.productDetail.productDetailData.page,
   productName: state.productDetail.productDetailData.productName,
   productCategoryName: state.productDetail.productDetailData.categoryName,
 });

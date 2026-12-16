@@ -6,3 +6,12 @@
 .choices img { width: 54px; height: 54px; object-fit: contain; background: white; border-radius: 5px; }
 .cells details { grid-column: 1/-1; padding-left: .75rem; }
 .panel textarea { display: block; width: 100%; margin-top: .4rem; background: var(--theme-input-bg); color: inherit; border: 1px solid var(--theme-elevation-250); border-radius: 4px; padding: .7rem; font: inherit; resize: vertical; }
+.sheet { border: 0; min-width: 0; padding: 0; margin: 1rem 0; }
+.sheet div { overflow: auto; max-height: 480px; }
+.sheet input { min-width: 145px; width: 100%; padding: .65rem; background: var(--theme-input-bg); color: inherit; border: 1px solid var(--theme-elevation-200); font: inherit; }
+.sheet tbody tr:first-child input { font-weight: bold; }
+.sheet button { white-space: nowrap; color: inherit; border-radius: 4px; background: var(--theme-elevation-100); border: 0; cursor: pointer; padding: .5rem; margin: .3rem .4rem .3rem 0; }
+.sheet button:hover { background: var(--theme-elevation-200); }
+.full { width: min(95vw,1320px); max-height: 90vh; background: white; padding: 2rem; border: none; border-radius: 10px; }
+.full::backdrop { background: #00182fb3; }
+.full > button { position: sticky; top: 0; z-index: 1; margin: 0 0 1rem auto; display: block; background: #003c75; color: white; padding: .7rem; border: none; cursor: pointer; }

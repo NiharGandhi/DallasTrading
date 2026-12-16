@@ -82,7 +82,7 @@ class ProducCard extends React.Component<
                 {company}
               </Typography>
             ) : null}
-            <Typography variant="body2" color="#AEA9BA">
+            <Typography variant="body2" color="#526173" sx={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
               {info}
             </Typography>
           </CardContent>

@@ -1,0 +1,31 @@
+.page { color: #344458; font: 16px/1.55 Lato, Arial, sans-serif; overflow-wrap: anywhere; container-type: inline-size; }
+.top { display: flex; gap: 5%; align-items: flex-start; }
+.intro { min-width: 0; flex: 1; }
+.page h2, .page h3 { color: #003c75; line-height: 1.25; margin: 0 0 .6em; }
+.page h2 { font-size: 1.8em; }
+.page small { color: #516579; font-size: .95em; }
+.page p { margin: .65em 0; white-space: pre-line; }
+.page ul, .page ol { padding-left: 1.5em; }
+.page ul { list-style: disc; }
+.page img { max-width: 100%; object-fit: contain; }
+.main { width: 38%; max-height: 50vh; }
+.section { margin: 1.25em 0; min-width: 0; }
+.section figure { margin: 0; }
+.brand img { max-width: 130px; max-height: 80px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 1em; }
+.section details { padding: 1em; border: 1px solid #dce3ec; border-radius: 5px; }
+.section summary { cursor: pointer; color: #003c75; font-weight: 700; }
+.scroll { overflow: auto; }
+.scroll table { border-collapse: collapse; width: 100%; font-size: .9em; }
+.scroll td, .scroll th { min-width: 7em; padding: .7em; border: 1px solid #dde4ea; text-align: center; white-space: pre-line; }
+.scroll th { background: #003c75; color: white; }
+.scroll tr:nth-child(even) { background: #f5f8fb; }
+.page .download { display: inline-block; padding: .7em 1.15em; background: #ed3344; color: white; border-radius: 5px; text-decoration: none; }
+@container (max-width: 680px) {
+  .top { flex-direction: column; }
+  .intro { width: 100%; }
+  .main { width: 100%; max-height: 260px; margin-bottom: 1em; }
+}
+.logo { display: inline-block; vertical-align: middle; margin: 1em 1em 0 0; }
+.logo figure { margin: 0; }
+.intro small { display: block; }

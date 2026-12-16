@@ -1,3 +1,4 @@
+import { productContent } from './productContent'
 import { randomUUID } from 'node:crypto'
 import type { CollectionConfig } from 'payload'
 
@@ -9,6 +10,7 @@ export const Products: CollectionConfig = {
   defaultSort: 'catalogueOrder',
   hooks: {
     beforeValidate: [async ({ data, operation, req }) => {
+      if (operation === 'create' && data) data.useBuilder = true
       if (operation !== 'create' || !data?.name || data.slug) return data
       const base = data.name.normalize('NFKD').toLowerCase().replace(/&/g, ' and ')
         .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'product'
@@ -76,6 +78,13 @@ export const Products: CollectionConfig = {
       label: 'Product Datasheet (PDF)',
       admin: { description: 'Upload a PDF datasheet that visitors can download.' },
     },
+    { name: 'useBuilder', type: 'checkbox', admin: { hidden: true } },
+    { name: 'summary', type: 'textarea', label: 'Short description', admin: { rows: 3 } },
+    productContent,
+    // Keep the source fields for migration and rollback without exposing two editors.
+    { type: 'collapsible', label: 'Previous catalogue content', admin: {
+      condition: data => !data?.useBuilder && !!data?.id, initCollapsed: true,
+    }, fields: [
     { name: 'originalData', type: 'json', admin: { components: { Field: '/components/ProductEditor#ImportedSections' } } },
     // ── Product Detail Page Content ──────────────────────────────────────────
     {
@@ -147,6 +156,7 @@ export const Products: CollectionConfig = {
       label: 'Description After Table',
       admin: { description: 'Text displayed below the specification table.' },
     },
+    ] },
     {
       name: 'customerReviews',
       type: 'array',

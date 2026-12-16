@@ -1,4 +1,5 @@
 export interface IProductDetailData {
+  page?: import('../../modules/product-details/ProductContent').ProductPage;
   id: string;
   image: string;
   productName: string;

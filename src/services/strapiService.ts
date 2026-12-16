@@ -98,6 +98,10 @@ export async function getProductCategories(): Promise<IProductsCategoryData[]> {
   }));
 }
 
+// Product lists do not need full block trees, diagrams or rich-text tables.
+const listingFields = ['slug','name','category','image','company','summary']
+  .map(field => '&select[' + field + ']=true').join('')
+
 // ── Products ──────────────────────────────────────────────────────────────────
 
 export async function getProductsByCategory(
@@ -105,7 +109,7 @@ export async function getProductsByCategory(
 ): Promise<{ data: IProductsData[]; productCategory: string }> {
   const items = await payloadGet(
     "products",
-    `&sort=catalogueOrder&where[archived][equals]=false&where[category.slug][equals]=${categorySlug}&depth=1`
+    `&sort=catalogueOrder&where[archived][equals]=false&where[category.slug][equals]=${encodeURIComponent(categorySlug)}&depth=1${listingFields}`
   );
 
   const categoryTitle =
@@ -121,7 +125,7 @@ export async function getProductsByCategory(
     productCategoryId: categorySlug,
     productCategory: p.category?.title ?? categoryTitle,
     title: p.name,
-    info: "",
+    info: p.summary ?? "",
     image: imageUrl(p.image) ?? fallbackImage(p.slug),
     company: p.company?.name ?? "",
   }));
@@ -132,13 +136,13 @@ export async function getProductsByCategory(
 // ── All products (for search) ─────────────────────────────────────────────────
 
 export async function getAllProducts(): Promise<IProductsData[]> {
-  const items = await payloadGet("products", "&sort=catalogueOrder&where[archived][equals]=false&depth=1");
+  const items = await payloadGet("products", "&sort=catalogueOrder&where[archived][equals]=false&depth=1" + listingFields);
   return items.map((p: any) => ({
     id: p.slug,
     productCategoryId: p.category?.slug ?? "",
     productCategory: p.category?.title ?? "",
     title: p.name,
-    info: "",
+    info: p.summary ?? "",
     image: imageUrl(p.image) ?? fallbackImage(p.slug),
     company: p.company?.name ?? "",
   }));
@@ -258,6 +262,10 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
   };
 
   return {
+    page: p.useBuilder ? {
+      name: p.name, summary: p.summary, content: p.content, category: p.category,
+      company: p.company, image: p.image, downloadFile: p.downloadFile,
+    } : undefined,
     id: original.id ?? p.slug,
     image: imageUrl(p.image) ?? fallbackImage(p.slug),
     productName: p.name,

@@ -8,6 +8,7 @@ export interface IProductDetailsProps {
   };
   loader: boolean;
   product: {
+    page?: import('./ProductContent').ProductPage;
     productName: string;
     productCategoryName: string;
   };
