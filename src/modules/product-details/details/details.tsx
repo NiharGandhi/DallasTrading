@@ -88,7 +88,9 @@ class Details extends Component<IDetailsProps, IDetailsStates> {
                               margin: 0,
                               marginLeft: "-1.8em",
                             }}
-                            dangerouslySetInnerHTML={{ __html: entry[1] }}
+                            dangerouslySetInnerHTML={{
+                              __html: String(entry[1]).replace(/<(?!\/?(?:ul|li|strong)>|br ?\/>)/gi, "&lt;"),
+                            }}
                           ></p>
                         );
                       if (entry[0].charAt(0) === "%")

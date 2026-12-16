@@ -7,7 +7,7 @@ async function buildContextFromStrapi(): Promise<string> {
   try {
     const [catsRes, prodsRes, teamRes, settingsRes] = await Promise.all([
       fetch(`${STRAPI_URL}/api/product-categories?limit=50`),
-      fetch(`${STRAPI_URL}/api/products?limit=200&depth=1`),
+      fetch(`${STRAPI_URL}/api/products?limit=200&depth=1&sort=catalogueOrder&where[archived][equals]=false`),
       fetch(`${STRAPI_URL}/api/team-members?limit=20`),
       fetch(`${STRAPI_URL}/api/globals/site-settings`),
     ]);

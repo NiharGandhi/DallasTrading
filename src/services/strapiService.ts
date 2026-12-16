@@ -105,7 +105,7 @@ export async function getProductsByCategory(
 ): Promise<{ data: IProductsData[]; productCategory: string }> {
   const items = await payloadGet(
     "products",
-    `&sort=createdAt&where[category.slug][equals]=${categorySlug}&depth=1`
+    `&sort=catalogueOrder&where[archived][equals]=false&where[category.slug][equals]=${categorySlug}&depth=1`
   );
 
   const categoryTitle =
@@ -132,7 +132,7 @@ export async function getProductsByCategory(
 // ── All products (for search) ─────────────────────────────────────────────────
 
 export async function getAllProducts(): Promise<IProductsData[]> {
-  const items = await payloadGet("products", "&sort=createdAt&depth=1");
+  const items = await payloadGet("products", "&sort=catalogueOrder&where[archived][equals]=false&depth=1");
   return items.map((p: any) => ({
     id: p.slug,
     productCategoryId: p.category?.slug ?? "",
@@ -175,13 +175,13 @@ function transformDescription(
   if (constructionDetails?.length) {
     desc['*Construction'] = {};
     for (const row of constructionDetails) {
-      if (row.key) desc['*Construction'][row.key] = row.value ?? '';
+      if (row.key != null) desc['*Construction'][row.key] = row.value ?? '';
     }
   }
   if (technicalData?.length) {
     desc['*TechnicalData'] = {};
     for (const row of technicalData) {
-      if (row.key) desc['*TechnicalData'][row.key] = row.value ?? '';
+      if (row.key != null) desc['*TechnicalData'][row.key] = row.value ?? '';
     }
   }
   return Object.keys(desc).length ? [desc] : [];
@@ -216,7 +216,7 @@ function transformTableData(rows: any[]): any[] {
 export async function getProductDetail(slug: string): Promise<IProductDetailData | null> {
   const items = await payloadGet(
     "products",
-    `&where[slug][equals]=${slug}&depth=1`
+    `&where[archived][equals]=false&where[slug][equals]=${encodeURIComponent(slug)}&depth=1`
   );
   if (!items.length) return null;
   const p = items[0];
@@ -228,6 +228,15 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
     : "";
 
   const original = p.originalData ?? {};
+  const description = transformDescription(p.applicationDescription, p.constructionDetails, p.technicalData);
+  // Repeated headings belong to distinct sections and cannot be flattened.
+  if (original.description?.length === 1) {
+    const section = { ...original.description[0] };
+    for (const key of ["*Application", "*Construction", "*TechnicalData"]) {
+      if (!description[0]?.[key]) delete section[key];
+    }
+    description[0] = { ...section, ...description[0] };
+  }
   const sections = (value: any, fallback: any) =>
     (Array.isArray(value) ? value : fallback ?? []).map((section: any) => ({
       ...section,
@@ -238,12 +247,15 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
     id: original.id ?? p.slug,
     image: imageUrl(p.image) ?? fallbackImage(p.slug),
     productName: p.name,
-    categoryName: p.category?.title ?? "",
-    Specification: transformSpecifications(p.specifications),
+    categoryName: p.category?.title?.replace("Kit/ Termination", "Kit / Termination") ?? "",
+    Specification: transformSpecifications(p.specifications).map((spec, i) => ({
+      ...spec, extraSpecTitle: spec.extraSpecTitle ?? original.specificationTitles?.[i] ?? "",
+    })),
     detail: original.detail ?? [],
-    company: p.company?.name ? [p.company.name] : [],
+    company: original.listingBrand === p.company?.name && original.company?.length
+      ? original.company : p.company?.name ? [p.company.name] : [],
     companyImg: [],
-    description: transformDescription(p.applicationDescription, p.constructionDetails, p.technicalData),
+    description: original.description?.length > 1 ? original.description : description,
     detailDescription: sections(p.detailDescription, original.detailDescription),
     detailDescriptionAfterTable: sections(p.detailDescriptionAfterTable, original.detailDescriptionAfterTable),
     productDetailTableData: transformTableData(p.productDetailTableData ?? []),

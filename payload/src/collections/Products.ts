@@ -5,12 +5,14 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Products',
-    defaultColumns: ['name', 'category', 'company', 'updatedAt'],
+    defaultColumns: ['name', 'category', 'company', 'archived', 'catalogueOrder'],
     description: 'Manage individual products shown on the Products page.',
   },
-  access: { read: () => true },
+  access: { read: ({ req }) => req.user ? true : { archived: { equals: false } } },
   fields: [
-    { name: 'originalData', type: 'json', label: 'Original catalogue supplements', admin: { position: 'sidebar', description: 'Additional diagrams, descriptions and catalogue links from the original website.' } },
+    { name: 'archived', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', description: 'Hide from public listings, search and product pages.' } },
+    { name: 'catalogueOrder', type: 'number', defaultValue: 1000, admin: { position: 'sidebar' } },
+    { name: 'originalData', type: 'json', label: 'Original catalogue supplements', admin: { position: 'sidebar', description: 'Original description sections, diagrams, manufacturer names and catalogue links. Multi-section descriptions are edited here.' } },
     {
       name: 'name',
       type: 'text',

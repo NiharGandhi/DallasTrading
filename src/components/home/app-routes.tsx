@@ -93,8 +93,13 @@ class AppRoutes extends Component {
         <Route path="/products" element={<Navigate replace to="/our-products" />} />
         <Route path="/our-products/industrial-cable-glands" element={<Navigate replace to="/our-products/industrial_cable_glands" />} />
         <Route path="/our-products/industrial-cable-glands/a1a2-cable-gland" element={<Navigate replace to="/our-products/industrial_cable_glands/A1A2_Cable_Gland" />} />
-        <Route path="/our-products/pvc_conduits/PVC_Conduits" element={<Navigate replace to="/our-products/pvc_conduits/pvc_conduits_product" />} />
-        <Route path="/our-products/industrial_fans/Industrial_Fans" element={<Navigate replace to="/our-products/industrial_fans/industrial_fans_product" />} />
+        <Route path="/our-products/pvc_conduits/pvc_conduits_product" element={<Navigate replace to="/our-products/pvc_conduits/PVC_Conduits" />} />
+        <Route path="/our-products/industrial_fans/industrial_fans_product" element={<Navigate replace to="/our-products/industrial_fans/Industrial_Fans" />} />
+        <Route path="/our-products/industrial_cable_glands/E1W_Cable_Gland_Elite" element={<Navigate replace to="/our-products/industrial_cable_glands/E1W_Cable_Gland" />} />
+        <Route path="/our-products/industrial_cable_glands/CW_Cable_Gland_Elite" element={<Navigate replace to="/our-products/industrial_cable_glands/CW_Cable_Gland" />} />
+        <Route path="/our-products/industrial_cable_glands/BW_Cable_Glands_Hex" element={<Navigate replace to="/our-products/industrial_cable_glands/BW_Cable_Glands" />} />
+        <Route path="/our-products/industrial_cable_glands/BW_Cable_Gland_Elite" element={<Navigate replace to="/our-products/industrial_cable_glands/BW_Cable_Gland" />} />
+        <Route path="/our-products/industrial_cable_glands/A1A2_Cable_Glands_Hex" element={<Navigate replace to="/our-products/industrial_cable_glands/A1A2_Cable_Glands" />} />
         {/* iterate over the list of routes */}
         {this.routeList.map((route) => (
           <Route key={route.id} path={route.path} element={route.element} />
