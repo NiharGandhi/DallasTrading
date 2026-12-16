@@ -1,7 +1,5 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useCategories } from "./CategoryPicker";
-import Aos from "aos";
-import "aos/dist/aos.css";
 import { useNavigate } from "react-router-dom";
 import ShadowHeading from "../../../components/common/headings/shadowHeading/shadowHeading";
 import styles from "./ProductsPreviewBlock.module.scss";
@@ -33,10 +31,6 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
     return [{ ...card, imageUrl: category.image, altText: category.title, info: category.info }];
   });
 
-  useEffect(() => {
-    Aos.init();
-  }, []);
-
   return (
     <div className={styles.ourProducts}>
       <div className={styles.heading}>
@@ -51,13 +45,8 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
       <div className={styles.products}>
         {cards.map((product, i) => (
           <div
-            key={i}
+            key={product.linkId + i}
             className={styles.card}
-            data-aos="zoom-in-up"
-            data-aos-delay="20"
-            data-aos-offset="100"
-            data-aos-duration="1000"
-            data-aos-once="true"
             onClick={() => navigate(`/our-products/${product.linkId}`)}
           >
             {product.imageUrl && (

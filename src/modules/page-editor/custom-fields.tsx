@@ -1,4 +1,5 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { STRAPI_URL } from "../../services/strapiService";
 
 const CMS_URL = STRAPI_URL;
@@ -49,17 +50,44 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
   const [search, setSearch] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const fetchImages = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${CMS_URL}/api/media?limit=100&sort=-createdAt`);
-      const data = await res.json();
-      setImages(data.docs || []);
-    } catch { setImages([]); }
-    setLoading(false);
-  }, []);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [error, setError] = useState("");
 
-  const handleOpen = () => { setOpen(true); fetchImages(); };
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", close);
+    setLoading(true);
+    setError("");
+    const timer = window.setTimeout(async () => {
+      const query = new URLSearchParams({
+        limit: "24", page: String(page), sort: "-createdAt", depth: "0",
+        "where[mimeType][like]": "image/",
+      });
+      if (search.trim()) {
+        query.set("where[or][0][filename][like]", search.trim());
+        query.set("where[or][1][alt][like]", search.trim());
+      }
+      try {
+        const res = await fetch(CMS_URL + "/api/media?" + query, { signal: controller.signal });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!controller.signal.aborted) {
+          setImages(data.docs || []);
+          setPages(data.totalPages || 1);
+        }
+      } catch {
+        if (!controller.signal.aborted) { setImages([]); setError("Cannot load the Media Library. Close and retry."); }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => { controller.abort(); clearTimeout(timer); document.removeEventListener("keydown", close); };
+  }, [open, search, page]);
+
+  const handleOpen = () => { setSearch(""); setPage(1); setOpen(true); };
 
   const getUrl = (img: any) => {
     if (!img) return "";
@@ -86,22 +114,18 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
         const url = getUrl(data.doc);
         onChange(url);
         setOpen(false);
-      }
-    } catch {}
+      } else throw new Error();
+    } catch { setError("Upload failed. Check the image and your editor login, then try again."); }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";
   };
-
-  const filtered = search
-    ? images.filter((img) => (img.filename || img.alt || "").toLowerCase().includes(search.toLowerCase()))
-    : images;
 
   return (
     <div>
       {/* Preview */}
       {value && (
         <div style={{ marginBottom: 8, position: "relative", borderRadius: 8, overflow: "hidden", border: "1px solid #e5e7eb" }}>
-          <img src={value} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />
+          <img src={value} alt="" style={{ width: "100%", height: 120, objectFit: "contain", display: "block" }} />
           <button
             onClick={() => onChange("")}
             style={{ position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,0.6)", color: "#fff", border: "none", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", fontSize: 12, lineHeight: "22px", textAlign: "center" }}
@@ -117,11 +141,11 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
         onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#ee3342"; e.currentTarget.style.color = "#ee3342"; }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#d1d5db"; e.currentTarget.style.color = "#6b7280"; }}
       >
-        {value ? "Change Image" : "Choose Image"}
+        Browse Media Library
       </button>
 
       {/* Modal */}
-      {open && (
+      {open && createPortal(
         <div style={{ position: "fixed", inset: 0, zIndex: 99999, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setOpen(false)}>
           <div style={{ background: "#fff", borderRadius: 12, width: 600, maxWidth: "90vw", maxHeight: "80vh", display: "flex", flexDirection: "column", boxShadow: "0 24px 64px rgba(0,0,0,0.2)" }} onClick={(e) => e.stopPropagation()}>
             {/* Header */}
@@ -146,24 +170,30 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
                 type="text"
                 placeholder="Search images..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 style={{ width: "100%", padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: 6, fontSize: 13, boxSizing: "border-box" }}
               />
             </div>
 
+            {error && <p role="alert" style={{color:"#a00",padding:"0 20px"}}>{error}</p>}
+            <div style={{display:"flex",justifyContent:"space-between",padding:"8px 20px",color:"#334155"}}>
+              <button type="button" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <span>Page {page} of {pages}</span>
+              <button type="button" disabled={loading || page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            </div>
             {/* Grid */}
             <div style={{ flex: 1, overflowY: "auto", padding: "8px 20px 20px" }}>
               {loading ? (
                 <div style={{ textAlign: "center", padding: 40, color: "#9ca3af" }}>Loading...</div>
-              ) : filtered.length === 0 ? (
+              ) : images.length === 0 ? (
                 <div style={{ textAlign: "center", padding: 40, color: "#9ca3af" }}>No images found</div>
               ) : (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
-                  {filtered.map((img) => {
+                  {images.map((img) => {
                     const url = getUrl(img);
                     const isSelected = value === url;
                     return (
-                      <div
+                      <button type="button" title={img.alt || img.filename}
                         key={img.id}
                         onClick={() => { onChange(url); setOpen(false); }}
                         style={{
@@ -173,18 +203,18 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
                           transition: "all 0.15s",
                         }}
                       >
-                        <img src={url} alt={img.alt || img.filename || ""} style={{ width: "100%", height: 90, objectFit: "cover", display: "block" }} />
+                        <img src={url} alt={img.alt || img.filename || ""} style={{ width: "100%", height: 90, objectFit: "contain", display: "block" }} />
                         <div style={{ padding: "4px 6px", fontSize: 10, color: "#6b7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {img.filename || img.alt || "Image"}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               )}
             </div>
           </div>
-        </div>
+        </div>, document.body
       )}
     </div>
   );

@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useDocumentInfo, useField, useFormFields } from '@payloadcms/ui'
+import { useEffect, useRef, useState } from 'react'
+import { useDocumentInfo, useDocumentEvents, useField, useForm, useFormFields } from '@payloadcms/ui'
 import styles from './CategoryEditor.module.css'
 
-type Photo = { url: string; alt?: string }
+type Photo = { id: number; filename: string; url: string; alt?: string; updatedAt?: string }
 type Category = { id: number; title: string; order: number }
 type Product = { id: number; name: string; image?: Photo; archived: boolean; company?: { name?: string } }
 
@@ -13,7 +13,7 @@ function useResource<T>(path: string): {data?: T; failed?: boolean} {
   useEffect(() => {
     if (!path) return
     const controller = new AbortController()
-    fetch('/api/' + path, { signal: controller.signal })
+    fetch('/api/' + path, { cache: 'no-store', signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error()
         return response.json()
@@ -30,16 +30,29 @@ export function CardPreview({ website }: { website: string }) {
   const title = useFormFields(([fields]) => fields.title?.value) as string
   const info = useFormFields(([fields]) => fields.info?.value) as string
   const media = useFormFields(([fields]) => fields.image?.value) as number | Photo | null
-  const { data, failed } = useResource<Photo>(media && typeof media !== 'object' ? 'media/' + media : '')
-  const image = typeof media === 'object' ? media : data
+  const { mostRecentUpdate } = useDocumentEvents()
+  const { dispatchFields, setModified } = useForm()
+  const [open, setOpen] = useState(false)
+  const mediaID = typeof media === 'object' ? media?.id : media
+  const version = mostRecentUpdate?.entitySlug === 'media' ? mostRecentUpdate.updatedAt : ''
+  const { data: image, failed } = useResource<Photo>(mediaID ?
+    'media/' + mediaID + '?depth=0&v=' + encodeURIComponent(version) : '')
+  const src = image?.url ? new URL(image.url, window.location.origin) : null
+  if (src && image?.updatedAt) src.searchParams.set('v', image.updatedAt)
   return <aside className={styles.preview}>
     <h3>Live card preview</h3>
     <div className={styles.card}>
-      {image?.url ? <img src={image.url} alt={image.alt || title || ''} /> :
+      {src ? <img key={src.href} src={src.href} alt={image?.alt || title || ''} /> :
         <div className={styles.empty}>{failed ? 'Photo unavailable' : media ? 'Loading photo…' : 'Choose a photo to preview it here'}</div>}
       <strong>{title || 'Category name'}</strong>
       {info && <p>{info}</p>}
     </div>
+    <button type="button" className={styles.library} onClick={() => setOpen(true)}>Choose from Media Library</button>
+    {open && <PhotoLibrary onClose={() => setOpen(false)} choose={photo => {
+      dispatchFields({ type: 'UPDATE', path: 'image', value: photo.id })
+      setModified(true)
+      setOpen(false)
+    }} />}
     <small>Save to update the website. Changing the name keeps the same link.</small>
     {id && initialData?.slug && <a target="_blank" rel="noopener noreferrer"
       href={new URL('/our-products/' + encodeURIComponent(initialData.slug), website).href}>
@@ -98,4 +111,39 @@ export function CategoryProducts() {
     <a href="/admin/collections/products/create" target="_blank" rel="noopener noreferrer">Add a product ↗</a>
     <small>Choose this category in the new product form.</small>
   </section>
+}
+
+function PhotoLibrary({ choose, onClose }: { choose: (photo: Photo) => void; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const query = new URLSearchParams({
+    'where[mimeType][like]': 'image/', limit: '24', sort: '-createdAt', page: String(page), depth: '0',
+  })
+  if (search.trim()) {
+    query.set('where[or][0][filename][like]', search.trim())
+    query.set('where[or][1][alt][like]', search.trim())
+  }
+  const { data, failed } = useResource<{docs: Photo[]; totalPages: number}>('media?' + query)
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+  return <dialog ref={dialog} className={styles.dialog} onCancel={onClose} aria-label="Media Library"
+    onKeyDown={event => { if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault() }}>
+    <header><h2>Media Library</h2><button type="button" onClick={onClose}>Close</button></header>
+    <input type="search" aria-label="Search images" placeholder="Search by filename or description"
+      value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} />
+    {!data ? <p>{failed ? 'Unable to load images. Please retry.' : 'Loading images…'}</p> :
+      !data.docs.length ? <p>No matching photos.</p> :
+      <div className={styles.photos}>{data.docs.map(photo =>
+        <button type="button" key={photo.id} onClick={() => choose(photo)} title={photo.filename}>
+          <img src={photo.url} alt="" loading="lazy" />
+          <span>{photo.alt || photo.filename}</span>
+        </button>)}</div>}
+    <footer>
+      <button type="button" disabled={page === 1 || !data} onClick={() => setPage(page-1)}>Previous</button>
+      <span>Page {page} of {data?.totalPages || 1}</span>
+      <button type="button" disabled={!data || page >= data.totalPages} onClick={() => setPage(page+1)}>Next</button>
+    </footer>
+  </dialog>
 }

@@ -12,7 +12,7 @@ import { ColorField, ImageField, RichTextField } from "./custom-fields";
 // ─── Home page blocks — exact replicas with editable props ───────────────────
 
 import HeroCarouselBlock, { HeroSlide } from "./blocks/HeroCarouselBlock";
-import { CategoryPicker } from "./blocks/CategoryPicker";
+import { ProductCardsField } from "./blocks/ProductCardsField";
 import ProductsPreviewBlock from "./blocks/ProductsPreviewBlock";
 import TributeSectionBlock, { TributeParagraph } from "./blocks/TributeSectionBlock";
 import StatsSectionBlock, { StatItem } from "./blocks/StatsSectionBlock";
@@ -527,19 +527,8 @@ export const puckConfig: Config = {
       fields: {
         buttonLabel: { type: "text", label: "Button Label" },
         products: {
-          type: "array",
-          label: "Product Cards (add 4 for the standard 2×2 layout)",
-          arrayFields: {
-            linkId: { type: "custom", render: ({ value, onChange }: any) => <CategoryPicker value={value} onChange={onChange} /> },
-            source: { type: "radio", label: "Card content", options: [
-              { label: "Use category", value: "category" },
-              { label: "Custom", value: "custom" },
-            ] },
-            imageUrl: { type: "custom", label: "Custom image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
-            altText: { type: "text", label: "Custom title" },
-            info: { type: "textarea", label: "Custom description" },
-          },
-          defaultItemProps: { source: "category", imageUrl: "", altText: "", info: "", linkId: "" },
+          type: "custom",
+          render: ({ value, onChange }: any) => <ProductCardsField value={value} onChange={onChange} />,
         },
       },
       defaultProps: {

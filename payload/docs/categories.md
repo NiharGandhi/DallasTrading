@@ -5,7 +5,7 @@ Open **Products → Product Categories**. Choose the category by name or thumbna
 ![Example category form with photo, position selector and live preview](./category-editor.png)
 
 1. Enter the category name and a short description. The card preview changes as you type.
-2. Upload a photo or choose an existing image. Use a clear product photo with space around it.
+2. Upload a photo or click **Choose from Media Library** under the preview and search by filename or description. Use a clear product photo with space around it.
 3. Choose **First category** or the category that should appear immediately before this one.
 4. Click **Save**. Use **View saved category** to check the public page. The link stays the same when you rename a category.
 
@@ -13,7 +13,7 @@ The product gallery shows public products first. Select **Show archived products
 
 ## Homepage cards
 
-In the visual editor, open **Products Preview**. Choose a category by name. **Use category** follows the saved photo, title and description. Existing cards without a source setting use this mode. Choose **Custom** to use separate homepage content. The selected category still determines the link. Save the homepage after changing its layout or selections.
+In the visual editor, open **Products Preview** and expand a named card. Choose a category by name. The card follows its saved photo, title and description by default. Use **Browse Media Library** to override the homepage photo or **Customize this homepage card** to edit the text too. Clear the checkbox to follow the category again. Use Up and Down to reposition the homepage cards independently of the Products page. The selected category still determines the link. Save the homepage after changing its layout or selections.
 
 ## Deployment
 
