@@ -22,6 +22,15 @@ import {
   DividerBlock,
   SectionBlock,
 } from "./blocks/SimpleBlocks";
+import {
+  ContactPageBlock,
+  TeamPageBlock,
+  AboutPageBlock,
+  CertificatesPageBlock,
+  ProjectsPageBlock,
+  CareersPageBlock,
+  NewsPageBlock,
+} from "./blocks/PageBlocks";
 
 // ─── Other pages — reuse original components ─────────────────────────────────
 
@@ -322,6 +331,10 @@ export const puckConfig: Config = {
     "Data Sections": {
       components: ["PartnersSection", "RecentNewsSection", "TeamSection", "OfficesSection", "ContactForm"],
       title: "Data Sections",
+    },
+    "Full Pages": {
+      components: ["ContactPage", "TeamPage", "AboutPage", "CertificatesPage", "ProjectsPage", "CareersPage", "NewsPage"],
+      title: "Full Pages",
     },
     "Content": {
       components: ["Heading", "Paragraph", "Button", "Divider", "Section"],
@@ -840,6 +853,57 @@ export const puckConfig: Config = {
         paddingRight: "6",
       },
       render: (props: any) => <SectionBlock {...props} />,
+    },
+
+    // ── Full page blocks — render original components exactly as on live site ──
+
+    ContactPage: {
+      label: "Contact Us Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <ContactPageBlock />,
+    },
+
+    TeamPage: {
+      label: "Management / Team Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <TeamPageBlock />,
+    },
+
+    AboutPage: {
+      label: "About Us Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <AboutPageBlock />,
+    },
+
+    CertificatesPage: {
+      label: "Certificates Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <CertificatesPageBlock />,
+    },
+
+    ProjectsPage: {
+      label: "Our Projects Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <ProjectsPageBlock />,
+    },
+
+    CareersPage: {
+      label: "Career Opportunities Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <CareersPageBlock />,
+    },
+
+    NewsPage: {
+      label: "News Page",
+      fields: {},
+      defaultProps: {},
+      render: () => <NewsPageBlock />,
     },
   },
 };

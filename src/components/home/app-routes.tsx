@@ -42,37 +42,37 @@ class AppRoutes extends Component {
     {
       id: 5,
       path: "/about",
-      element: <AboutPage />,
+      element: <DynamicPageWrapper defaultSlug="about-us" fallback={<AboutPage />} />,
     },
     {
       id: 6,
       path: "/certificates",
-      element: <Certificates />,
+      element: <DynamicPageWrapper defaultSlug="certificates" fallback={<Certificates />} />,
     },
     {
       id: 7,
       path: "/management",
-      element: <OurTeam />,
+      element: <DynamicPageWrapper defaultSlug="management" fallback={<OurTeam />} />,
     },
     {
       id: 8,
       path: "/our-projects",
-      element: <OurProjects />,
+      element: <DynamicPageWrapper defaultSlug="our-projects" fallback={<OurProjects />} />,
     },
     {
       id: 9,
       path: "/career-opportunities",
-      element: <CareerOpportunities />,
+      element: <DynamicPageWrapper defaultSlug="career-opportunities" fallback={<CareerOpportunities />} />,
     },
     {
       id: 10,
       path: "/contact-us",
-      element: <ContactUs />,
+      element: <DynamicPageWrapper defaultSlug="contact-us" fallback={<ContactUs />} />,
     },
     {
       id: 11,
       path: "/news",
-      element: <News />,
+      element: <DynamicPageWrapper defaultSlug="news" fallback={<News />} />,
     },
     {
       id: 12,
