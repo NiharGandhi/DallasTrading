@@ -282,11 +282,13 @@ const PUCK_THEME_CSS = `
    Professional dark theme · Brand red accent · Webflow-grade polish
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── 1. Brand accent: replace Puck azure blue → Dallas red ────────────── */
+/* ── 1. Brand accent ─────────────────────────────────────────────────── */
 :root {
-  --puck-color-azure-01: #4a0010;
-  --puck-color-azure-02: #6a0820;
-  --puck-color-azure-03: #a81030;
+  /* Keep azure-01..03 as dark neutrals (used for button active/hover bg) */
+  --puck-color-azure-01: #111827;
+  --puck-color-azure-02: #1f2937;
+  --puck-color-azure-03: #374151;
+  /* 04-06 = accent (red for outlines, active text, focus rings) */
   --puck-color-azure-04: #ee3342;
   --puck-color-azure-05: #ee3342;
   --puck-color-azure-06: #ee3342;
@@ -315,28 +317,28 @@ const PUCK_THEME_CSS = `
   -moz-osx-font-smoothing: grayscale !important;
 }
 
-/* ── 2. Left sidebar — deep dark ─────────────────────────────────────── */
+/* ── 2. Left sidebar — dark charcoal ─────────────────────────────────── */
 [class*="_Sidebar--left"] {
-  background: #0b1120 !important;
-  border-inline-end: 1px solid rgba(255,255,255,0.05) !important;
-  box-shadow: 2px 0 20px rgba(0,0,0,0.3) !important;
+  background: #1a1a1e !important;
+  border-inline-end: 1px solid rgba(255,255,255,0.06) !important;
+  box-shadow: none !important;
 }
 
 /* Section titles ("Components", "Outline") */
 [class*="_Sidebar--left"] [class*="SidebarSection-title"] {
-  background: rgba(255,255,255,0.02) !important;
-  color: rgba(255,255,255,0.35) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+  background: transparent !important;
+  color: rgba(255,255,255,0.4) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
   border-top: none !important;
   text-transform: uppercase !important;
   font-size: 10px !important;
-  letter-spacing: 0.12em !important;
-  font-weight: 700 !important;
-  padding: 10px 16px !important;
+  letter-spacing: 0.1em !important;
+  font-weight: 600 !important;
+  padding: 12px 14px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-content"] {
   background: transparent !important;
-  padding: 8px !important;
+  padding: 4px 6px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection"] {
   color: rgba(255,255,255,0.7) !important;
@@ -346,20 +348,18 @@ const PUCK_THEME_CSS = `
   color: rgba(255,255,255,0.3) !important;
 }
 
-/* ComponentList section header */
+/* ComponentList category headers */
 [class*="_Sidebar--left"] [class*="ComponentList-title"] {
-  color: rgba(255,255,255,0.4) !important;
-  font-weight: 700 !important;
+  color: rgba(255,255,255,0.3) !important;
+  font-weight: 600 !important;
   font-size: 10px !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
-  padding: 8px 10px !important;
-  border-radius: 6px !important;
-  margin-bottom: 2px !important;
+  padding: 12px 12px 6px !important;
+  margin-bottom: 0 !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-title"]:hover {
-  background: rgba(255,255,255,0.04) !important;
-  color: rgba(255,255,255,0.7) !important;
+  color: rgba(255,255,255,0.5) !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-titleIcon"] {
   color: rgba(255,255,255,0.2) !important;
@@ -441,28 +441,29 @@ const PUCK_THEME_CSS = `
   letter-spacing: 0.08em !important;
 }
 
-/* ── 3. Right sidebar — refined white panel ───────────────────────────── */
+/* ── 3. Right sidebar — clean property panel ──────────────────────────── */
 [class*="_Sidebar--right"] {
-  background: #f8f9fb !important;
+  background: #fff !important;
   border-inline-start: 1px solid #e5e7eb !important;
-  box-shadow: -2px 0 20px rgba(0,0,0,0.04) !important;
+  box-shadow: none !important;
 }
 [class*="_Sidebar--right"] [class*="SidebarSection-title"] {
-  background: #fff !important;
-  border-bottom: 1px solid #eef0f2 !important;
-  font-weight: 700 !important;
+  background: #f9fafb !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  font-weight: 600 !important;
   color: #111827 !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
-  padding: 12px 16px !important;
+  letter-spacing: 0.08em !important;
+  padding: 10px 16px !important;
 }
 [class*="_Sidebar--right"] [class*="SidebarSection-breadcrumbLabel"] {
   color: #ee3342 !important;
   font-weight: 600 !important;
 }
 [class*="_Sidebar--right"] [class*="SidebarSection-content"] {
-  padding: 12px 16px !important;
+  padding: 16px !important;
+  background: #fff !important;
 }
 
 /* Sidebar resize handle */
@@ -475,38 +476,48 @@ const PUCK_THEME_CSS = `
   background: rgba(238,51,66,0.4) !important;
 }
 
-/* ── 4. Canvas area ───────────────────────────────────────────────────── */
+/* ── 4. Canvas area — clean workspace ─────────────────────────────────── */
 [class*="_PuckCanvas"] {
-  background: #e8ebf0 !important;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0) !important;
-  background-size: 20px 20px !important;
+  background: #f0f2f5 !important;
 }
 
-/* Canvas controls bar (zoom, responsive) */
+/* Canvas controls bar (zoom, responsive, breakpoints) */
 [class*="_PuckCanvas-controls"] {
-  background: rgba(255,255,255,0.92) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(0,0,0,0.06) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
+  background: #fff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+  padding: 6px 12px !important;
+}
+[class*="_PuckCanvas-controls"] select,
+[class*="_PuckCanvas-controls"] button {
+  color: #6b7280 !important;
+  font-size: 12px !important;
 }
 
-/* Canvas frame / preview wrapper */
+/* Canvas frame — the actual page preview container */
 [class*="_PuckCanvas-root"] {
-  box-shadow: 0 4px 32px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04) !important;
-  border-radius: 10px !important;
+  box-shadow:
+    0 1px 3px rgba(0,0,0,0.06),
+    0 8px 24px rgba(0,0,0,0.06),
+    0 0 0 1px rgba(0,0,0,0.04) !important;
+  border-radius: 8px !important;
   overflow: hidden !important;
+  margin: 20px auto !important;
 }
 
 /* Preview iframe */
 [class*="_PuckPreview-frame"] {
-  border-radius: 10px !important;
+  border-radius: 8px !important;
+}
+
+/* Canvas inner spacing */
+[class*="_PuckCanvas-inner"] {
+  padding: 20px !important;
 }
 
 /* ── 5. Action bar on selected components ─────────────────────────────── */
 [class*="_ActionBar_"] {
-  background: #111827 !important;
+  background: #1a1a1e !important;
   border-radius: 10px !important;
   box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05) !important;
   padding: 4px !important;
@@ -592,21 +603,27 @@ const PUCK_THEME_CSS = `
 
 /* ── 7. Buttons ──────────────────────────────────────────────────────── */
 [class*="_Button--primary"] {
-  background: linear-gradient(135deg, #ee3342 0%, #d12836 100%) !important;
+  background: #ee3342 !important;
   border-radius: 8px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 2px 8px rgba(238,51,66,0.25) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12) !important;
   transition: all 0.2s ease !important;
-  letter-spacing: 0.02em !important;
+  letter-spacing: 0.01em !important;
+  font-size: 13px !important;
 }
 [class*="_Button--primary"]:hover {
-  box-shadow: 0 4px 16px rgba(238,51,66,0.35) !important;
-  transform: translateY(-1px) !important;
+  background: #d12836 !important;
+  box-shadow: 0 4px 12px rgba(238,51,66,0.3) !important;
 }
 [class*="_Button--secondary"] {
   border-radius: 8px !important;
   font-weight: 600 !important;
   transition: all 0.15s ease !important;
+  font-size: 13px !important;
+  color: #374151 !important;
+}
+[class*="_Button--secondary"]:hover {
+  background: #f3f4f6 !important;
 }
 
 /* ── 8. Component selection & hover in canvas ────────────────────────── */
@@ -628,15 +645,28 @@ const PUCK_THEME_CSS = `
   border-radius: 8px !important;
 }
 
-/* ── 10. Header toggle buttons ───────────────────────────────────────── */
+/* ── 10. PuckHeader wrapper — dark to match our custom header ─────────── */
+[class*="_PuckHeader_"] {
+  background: #1a1a1e !important;
+  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+  color: #fff !important;
+}
+[class*="_PuckHeader-inner"] {
+  padding: 0 !important;
+  gap: 0 !important;
+}
 [class*="_PuckHeader-toggle"] {
-  color: rgba(255,255,255,0.6) !important;
+  color: rgba(255,255,255,0.5) !important;
   transition: all 0.15s ease !important;
 }
 [class*="_PuckHeader-toggle"]:hover {
   color: #fff !important;
   background: rgba(255,255,255,0.08) !important;
   border-radius: 6px !important;
+}
+/* Hide default Puck title/path since we render our own */
+[class*="_PuckHeader-title"] {
+  display: none !important;
 }
 
 /* ── 11. Icon buttons (zoom controls etc.) ───────────────────────────── */
@@ -685,7 +715,7 @@ const PUCK_THEME_CSS = `
 
 /* ── 13. Loading overlay ─────────────────────────────────────────────── */
 [class*="SidebarSection-loadingOverlay"] {
-  background: rgba(11,17,32,0.7) !important;
+  background: rgba(26,26,30,0.7) !important;
   backdrop-filter: blur(4px) !important;
 }
 [class*="_PuckCanvas-loader"] {
@@ -751,14 +781,9 @@ const PUCK_THEME_CSS = `
   flex-direction: column !important;
 }
 
-/* ── 22. Right panel — section content polish ────────────────────────── */
+/* ── 22. Right panel — section borders ────────────────────────────────── */
 [class*="_Sidebar--right"] [class*="SidebarSection"] {
-  border-bottom: 1px solid #eef0f2 !important;
-}
-
-/* ── 23. Canvas inner padding ────────────────────────────────────────── */
-[class*="_PuckCanvas-inner"] {
-  padding: 24px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
 `;
 
@@ -821,11 +846,35 @@ const COMP_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
+const COMP_LABELS: Record<string, string> = {
+  HeroCarousel: "Hero Carousel",
+  StatsSection: "Statistics",
+  TributeSection: "Tribute",
+  TextSection: "Text Block",
+  ImageBanner: "Image Banner",
+  OfficesSection: "Office Locations",
+  PartnersSection: "Partners",
+  RecentNewsSection: "Recent News",
+  ProductsPreview: "Products Grid",
+  CallToAction: "Call To Action",
+  TeamSection: "Team",
+  ContactForm: "Contact Form",
+  Spacer: "Spacer",
+  Heading: "Heading",
+  Paragraph: "Paragraph",
+  Button: "Button",
+  Divider: "Divider",
+  Section: "Section",
+};
+
 // ─── Custom component item renderer ─────────────────────────────────────────
 
 function ComponentItem({ name, children }: { name: string; children: React.ReactNode }) {
   const [hovered, setHovered] = React.useState(false);
   const icon = COMP_ICONS[name];
+
+  // readable label from PascalCase
+  const label = COMP_LABELS[name] || name.replace(/([A-Z])/g, " $1").replace(/^ /, "").trim();
 
   return (
     <div
@@ -835,24 +884,21 @@ function ComponentItem({ name, children }: { name: string; children: React.React
         display: "flex",
         alignItems: "center",
         gap: 10,
-        padding: "9px 12px",
+        padding: "8px 10px",
         borderRadius: 8,
         cursor: "grab",
-        transition: "all 0.2s cubic-bezier(0.4,0,0.2,1)",
-        background: hovered ? "rgba(238,51,66,0.08)" : "rgba(255,255,255,0.03)",
-        border: `1px solid ${hovered ? "rgba(238,51,66,0.2)" : "rgba(255,255,255,0.05)"}`,
-        transform: hovered ? "translateX(2px)" : "none",
-        boxShadow: hovered ? "0 2px 12px rgba(238,51,66,0.1)" : "none",
+        transition: "all 0.15s ease",
+        background: hovered ? "rgba(255,255,255,0.08)" : "transparent",
       }}
     >
       {icon && (
         <div style={{
-          width: 28, height: 28,
-          borderRadius: 6,
-          background: hovered ? "rgba(238,51,66,0.15)" : "rgba(255,255,255,0.06)",
+          width: 30, height: 30,
+          borderRadius: 7,
+          background: hovered ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          color: hovered ? "#ee3342" : "rgba(255,255,255,0.45)",
-          transition: "all 0.2s ease",
+          color: hovered ? "#ee3342" : "rgba(255,255,255,0.35)",
+          transition: "all 0.15s ease",
           flexShrink: 0,
         }}>
           {icon}
@@ -861,11 +907,10 @@ function ComponentItem({ name, children }: { name: string; children: React.React
       <span style={{
         fontSize: 13,
         fontWeight: 500,
-        color: hovered ? "#fff" : "rgba(255,255,255,0.7)",
+        color: hovered ? "#fff" : "rgba(255,255,255,0.65)",
         transition: "color 0.15s ease",
-        letterSpacing: "-0.01em",
       }}>
-        {name.replace(/([A-Z])/g, " $1").replace(/^ /, "").replace("Section", "").replace("Block", "").trim() || name}
+        {label}
       </span>
     </div>
   );
@@ -959,7 +1004,7 @@ export default function PageEditor() {
           ),
           header: ({ actions }: any) => (
             <div style={{
-              background: "linear-gradient(180deg, #0d1829 0%, #0b1120 100%)",
+              background: "#1a1a1e",
               height: 48,
               display: "flex",
               alignItems: "center",
