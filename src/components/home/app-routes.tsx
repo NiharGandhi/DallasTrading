@@ -28,7 +28,7 @@ class AppRoutes extends Component {
   routeList: Array<ICustomRoute> = [
     { id: 0, path: "", element: <Navigate to="home" replace /> },
     { id: 1, path: "/home", element: <DynamicPageWrapper defaultSlug="home" fallback={<HomePage />} /> },
-    { id: 2, path: "/our-products", element: <ProductsCategoryList /> },
+    { id: 2, path: "/our-products", element: <DynamicPageWrapper defaultSlug="our-products" fallback={<ProductsCategoryList />} /> },
     {
       id: 3,
       path: "/our-products/:productCategoryId",
@@ -42,7 +42,7 @@ class AppRoutes extends Component {
     {
       id: 5,
       path: "/about",
-      element: <DynamicPageWrapper defaultSlug="about-us" fallback={<AboutPage />} />,
+      element: <DynamicPageWrapper defaultSlug="about" fallback={<AboutPage />} />,
     },
     {
       id: 6,
@@ -90,6 +90,7 @@ class AppRoutes extends Component {
   render(): ReactNode {
     return (
       <Routes>
+        <Route path="/about-us" element={<Navigate replace to="/about" />} />
         <Route path="/products" element={<Navigate replace to="/our-products" />} />
         <Route path="/our-products/industrial-cable-glands" element={<Navigate replace to="/our-products/industrial_cable_glands" />} />
         <Route path="/our-products/industrial-cable-glands/a1a2-cable-gland" element={<Navigate replace to="/our-products/industrial_cable_glands/A1A2_Cable_Gland" />} />

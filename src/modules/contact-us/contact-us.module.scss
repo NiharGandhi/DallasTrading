@@ -131,3 +131,25 @@
     }
   }
 }
+
+.embedded {
+  @extend .contactUsContainer;
+  width: 100%;
+  container-type: inline-size;
+  padding: 1rem 5%;
+  .contactDetailsCont[data-layout] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin: 1rem auto;
+    max-width: 1300px;
+    gap: 2rem;
+    .contactInfo, .sendAMessage {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    &[data-layout=stack] { grid-template-columns: minmax(0, 1fr); }
+    @container (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  }
+}

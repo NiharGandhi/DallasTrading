@@ -1,0 +1,9 @@
+.trigger,.dialog button { border-radius:6px; background:white; color:#003c75; padding:7px 12px; border:1px solid #d6deea; font-size:13px; cursor:pointer; }
+.dialog { border:none; padding:0; width:96vw; height:94vh; max-width:none; max-height:none; border-radius:12px; background:#eef1f5; }
+.dialog[open] { display:flex; flex-direction:column; }
+.dialog::backdrop { background:#00172bd6; }
+.dialog header { display:flex; align-items:center; gap:8px; padding:14px; flex-wrap:wrap; color:#003c75; background:white; }
+.dialog strong { margin-right:auto; }
+.dialog button[aria-pressed=true] { background:#003c75; color:white; }
+.host { flex:1; min-height:0; margin:12px; overflow:hidden; display:flex; justify-content:center; }
+.host iframe { flex:none; border:none; transform-origin:center top; background:white; }

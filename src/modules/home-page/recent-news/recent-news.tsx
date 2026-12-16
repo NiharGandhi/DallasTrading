@@ -85,12 +85,12 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
     }
 
     return (
-      <section className={styles.recentNews}>
+      <section className={styles.recentNews} style={{ backgroundColor: this.props.backgroundColor }}>
         <div className={styles.container}>
           <div className={styles.header}>
-            <ShadowHeading headingText1="Recent" headingText2="News" />
+            <ShadowHeading headingText1={this.props.heading1 ?? "Recent"} headingText2={this.props.heading2 ?? "News"} />
             <p className={styles.subtitle}>
-              Stay Updated with Our Latest Announcements and Partnerships
+              {this.props.subtitle ?? "Stay Updated with Our Latest Announcements and Partnerships"}
             </p>
           </div>
 
@@ -155,8 +155,8 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
   }
 }
 
-const mapStateToProps = (state: IStore) => ({
-  newsData: getRecentNews(state, 3),
+const mapStateToProps = (state: IStore, props: {limit?:number}) => ({
+  newsData: getRecentNews(state, props.limit || 3),
 });
 
 const mapDispatchToProps = {

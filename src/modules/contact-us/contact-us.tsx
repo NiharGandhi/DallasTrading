@@ -33,6 +33,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     this.handleSubmit = this.handleSubmit.bind(this);
   }
   componentDidMount(): void {
+    if (this.props.settings) return;
     window.scrollTo({ top: 0, behavior: "smooth" });
     setSeoMeta("Contact Us | Dallas Trading Co. LLC", "Get in touch with Dallas Trading Co. LLC — offices in Dubai, Oman, and Bahrain. We're here to help with all your electrical product needs.");
   }
@@ -48,6 +49,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     }
   }
   async handleSubmit() {
+    if (this.props.editing) return;
     const { name, email, phone, message, answer, selectVal, companyName, companyLocation } = this.state;
     const { contactUsData } = this.props;
 
@@ -136,9 +138,11 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
   }
   render(): ReactNode {
     const { contactUsData } = this.props;
+    const { settings } = this.props;
     const office = contactUsData[this.state.selectVal - 1] ?? contactUsData[0];
     return (
-      <div className={styles.contactUsContainer}>
+      <div className={settings ? styles.embedded : styles.contactUsContainer}>
+        {!settings && <>
         <BreadCrumb
           items={[
             { moduleName: "Home", link: "/home" },
@@ -150,11 +154,12 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
           headingText2="Us"
           backShadowHeading={false}
         />
-        <div className={styles.contactDetailsCont}>
+        </>}
+        <div className={styles.contactDetailsCont} data-layout={settings?.layout}>
           <div className={styles.contactInfo}>
-            <h2>Contact Information</h2>
-            <p style={{ marginBottom: "10px", fontSize: "14px", color: "#666" }}>
-              Select the region/branch you want to inquire about:
+            <h2>{settings?.officeTitle ?? "Contact Information"}</h2>
+            <p style={{ marginBottom: "10px", fontSize: "14px", color: "inherit" }}>
+              {settings?.prompt ?? "Select the region/branch you want to inquire about:"}
             </p>
             <Select
               className={styles.selectBox}
@@ -200,7 +205,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
                     </p>
                   </div>
                 </div>
-                {office.location && <iframe
+                {settings?.showMap !== "no" && office.location && <iframe
                   title={office.name}
                   src={office.location}
                   className={styles.gMap}
@@ -212,11 +217,11 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
             )}
           </div>
           <div className={styles.sendAMessage}>
-            <h2 className={styles.heading}>Send us a message</h2>
+            <h2 className={styles.heading}>{settings?.formTitle ?? "Send us a message"}</h2>
 
             <div className={styles.reviewForm}>
               <h4 className={styles.text1}>
-                For general enquiries please contact us using the form below:
+                {settings?.intro ?? "For general enquiries please contact us using the form below:"}
               </h4>
               {this.state.submitMessage && (
                 <div
@@ -313,7 +318,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
                 }
               />
               <button className={styles.submitBtn} onClick={this.handleSubmit}>
-                Submit
+                {settings?.button ?? "Submit"}
               </button>
             </div>
           </div>

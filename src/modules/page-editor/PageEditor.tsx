@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { LayoutPreview, PreviewButton } from "./LayoutPreview";
+import { pageLayout } from "./pageLayouts";
 import { Puck } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { useParams, useNavigate } from "react-router-dom";
@@ -147,8 +149,8 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   };
 
   const pageIcons: Record<string, string> = {
-    home: "🏠", "about-us": "ℹ️", management: "👥", "contact-us": "✉️",
-    news: "📰", products: "📦",
+    home: "🏠", about: "ℹ️", management: "👥", "contact-us": "✉️",
+    news: "📰", "our-products": "📦",
   };
 
   return (
@@ -204,7 +206,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
                   <div style={{ fontSize: 12, color: "#9ca3af", fontFamily: "monospace" }}>/{p.slug}</div>
                   <div style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <span style={{ fontSize: 12, color: p.puckLayout ? "#16a34a" : "#9ca3af" }}>
-                      {p.puckLayout ? "Visual layout" : "No layout yet"}
+                      {pageLayout(p)?.content?.length ? pageLayout(p).content.length + " editable sections" : "Blank layout"}
                     </span>
                     <span style={{ fontSize: 13, color: RED, fontWeight: 600 }}>Edit →</span>
                   </div>
@@ -362,6 +364,7 @@ export default function PageEditor() {
   }, []);
   const [pageId, setPageId] = useState<number | null>(null);
   const [pageTitle, setPageTitle] = useState("");
+  const [preview, setPreview] = useState<any>(null);
   const [puckData, setPuckData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -373,20 +376,26 @@ export default function PageEditor() {
   const signedIn = Boolean(token);
   useEffect(() => {
     if (!slug || !signedIn) return;
+    const controller = new AbortController();
+    setPuckData(null);
+    setPageId(null);
     setLoading(true);
-    fetch(`${CMS_URL}/api/pages?where[slug][equals]=${slug}&limit=1`, {
+    fetch(`${CMS_URL}/api/pages?where[slug][equals]=${encodeURIComponent(slug)}&limit=1`, {
+      signal: controller.signal,
       headers: { Authorization: `JWT ${sessionStorage.getItem("dt_editor_token")}` },
     })
       .then((r) => r.json())
       .then((d) => {
+        if (controller.signal.aborted) return;
         const page = d.docs?.[0];
         if (!page) { setLoading(false); return; }
         setPageId(page.id);
         setPageTitle(page.title);
-        setPuckData(page.puckLayout ?? { content: [], root: { props: { title: page.title } } });
+        setPuckData(pageLayout(page) ?? { content: [], root: { props: { title: page.title } } });
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [slug, signedIn]);
 
   const handlePublish = useCallback(async (data: any) => {
@@ -438,7 +447,7 @@ export default function PageEditor() {
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "white", display: "flex", flexDirection: "column" }}>
-      <Puck
+      <Puck key={pageId}
         config={puckConfig}
         data={puckData}
         onPublish={handlePublish}
@@ -448,6 +457,7 @@ export default function PageEditor() {
         overrides={{
           headerActions: ({ children }: any) => (
             <>
+              <PreviewButton open={setPreview} />
               {saveStatus !== "idle" && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#16a34a" : "#6b7280" }}>
                   {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved" : failure}
@@ -478,6 +488,7 @@ export default function PageEditor() {
           ),
         }}
       />
+      {preview && <LayoutPreview data={preview} close={() => setPreview(null)} />}
       {reauth && <LoginForm error={error || "Session expired. Sign in, then click Publish again. Your edits are still here."}
         onLogin={async (email, password) => {
           if (await login(email, password)) {

@@ -13,6 +13,7 @@
  *  - Sort:     sort=order  (not sort=order:asc)
  */
 
+import { pageLayout } from "../modules/page-editor/pageLayouts";
 import { marked } from "marked";
 import { productsImages } from "../store/products/productsImages/productsImages";
 
@@ -310,7 +311,7 @@ export async function getNewsArticles(): Promise<INewsArticle[]> {
 export async function getTeamMembers(): Promise<IOurTeamDetails[]> {
   const items = await payloadGet("team-members", "&sort=order&depth=1");
   return items.map((t: any, i: number) => ({
-    id: i,
+    id: t.id ?? i,
     image: imageUrl(t.photo) ?? "",
     altTextForImg: t.name,
     name: t.name,
@@ -416,7 +417,7 @@ export async function getPage(slug: string, preview = false): Promise<IPageData 
     title: a.title ?? "",
     seoTitle: a.seoTitle ?? "",
     seoDescription: a.seoDescription ?? "",
-    puckLayout: a.puckLayout ?? null,
+    puckLayout: pageLayout(a) ?? null,
     sections: (a.sections ?? []).map((s: any) => ({
       ...s,
       __component: BLOCK_TYPE_MAP[s.blockType] ?? s.blockType,

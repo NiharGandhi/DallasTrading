@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { websiteSections } from "./blocks/WebsiteSections";
 import type { Config } from "@measured/puck";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
@@ -11,11 +12,11 @@ import { ColorField, ImageField, RichTextField } from "./custom-fields";
 
 // ─── Home page blocks — exact replicas with editable props ───────────────────
 
-import HeroCarouselBlock, { HeroSlide } from "./blocks/HeroCarouselBlock";
+import HeroCarouselBlock from "./blocks/HeroCarouselBlock";
 import { ProductCardsField } from "./blocks/ProductCardsField";
 import ProductsPreviewBlock from "./blocks/ProductsPreviewBlock";
-import TributeSectionBlock, { TributeParagraph } from "./blocks/TributeSectionBlock";
-import StatsSectionBlock, { StatItem } from "./blocks/StatsSectionBlock";
+import TributeSectionBlock from "./blocks/TributeSectionBlock";
+import StatsSectionBlock from "./blocks/StatsSectionBlock";
 import {
   HeadingBlock,
   ParagraphBlock,
@@ -48,14 +49,14 @@ import contactStyles from "../contact-us/contact-us.module.scss";
 
 // ─── Block: Partners — uses the real partners section (Redux-connected) ───────
 
-const PartnersSectionBlock: React.FC<{ heading1: string; heading2: string; subtitle: string; backgroundColor: string }> = () => (
-  <OurPartners />
+const PartnersSectionBlock: React.FC<{ heading1: string; heading2: string; subtitle: string; backgroundColor: string }> = props => (
+  <OurPartners {...props} />
 );
 
 // ─── Block: Recent News — uses the real news section (Redux-connected) ────────
 
-const RecentNewsSectionBlock: React.FC<{ heading1: string; heading2: string; subtitle: string; limit: number; backgroundColor: string }> = () => (
-  <RecentNews />
+const RecentNewsSectionBlock: React.FC<{ heading1: string; heading2: string; subtitle: string; limit: number; backgroundColor: string }> = props => (
+  <RecentNews {...props} />
 );
 
 // ─── Block: Team — slim connected wrapper (without BreadCrumb / page chrome) ─
@@ -333,9 +334,9 @@ export const puckConfig: Config = {
       components: ["PartnersSection", "RecentNewsSection", "TeamSection", "OfficesSection", "ContactForm"],
       title: "Data Sections",
     },
-    "Full Pages": {
-      components: ["ContactPage", "TeamPage", "AboutPage", "CertificatesPage", "ProjectsPage", "CareersPage", "NewsPage"],
-      title: "Full Pages",
+    "Website": {
+      components: Object.keys(websiteSections),
+      title: "Website sections",
     },
     "Content": {
       components: ["Heading", "Paragraph", "Button", "Divider", "Section"],
@@ -344,6 +345,7 @@ export const puckConfig: Config = {
   },
 
   components: {
+    ...websiteSections,
     HeroCarousel: {
       label: "Hero Carousel",
       fields: {

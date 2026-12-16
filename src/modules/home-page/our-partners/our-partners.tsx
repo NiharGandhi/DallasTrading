@@ -48,15 +48,16 @@ class OurPartners extends Component<IOurPartnersProps, IOurPartnersStates> {
       <section
         className={styles.ourPartners}
         style={{
+          backgroundColor: this.props.backgroundColor,
           paddingRight: this.props.isSidePaddingNeeded === false ? "0" : "",
           paddingLeft: this.props.isSidePaddingNeeded === false ? "0" : "",
         }}
       >
         <div className={styles.container}>
           <div className={styles.header}>
-            <ShadowHeading headingText1="Our" headingText2="Partners" />
+            <ShadowHeading headingText1={this.props.heading1 ?? "Our"} headingText2={this.props.heading2 ?? "Partners"} />
             <p className={styles.subtitle}>
-              Authorized Distributors of Leading Global Brands
+              {this.props.subtitle ?? "Authorized Distributors of Leading Global Brands"}
             </p>
           </div>
 

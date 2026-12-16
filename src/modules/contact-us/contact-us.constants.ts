@@ -1,6 +1,8 @@
 import { IContactUsData } from "../../utils/models/contact-us.model";
 
 export interface IContactUsProps {
+  settings?: Record<string,string>;
+  editing?: boolean;
   contactUsData: IContactUsData[];
 }
 export interface IContactUsStates {

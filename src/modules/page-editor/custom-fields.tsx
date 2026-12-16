@@ -42,7 +42,7 @@ export function ColorField({ value, onChange, label }: { value: string; onChange
 
 // ─── Image Picker Field ─────────────────────────────────────────────────────
 
-export function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function ImageField({ value, onChange, pdf = false }: { pdf?: boolean; value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const [images, setImages] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -64,7 +64,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
     const timer = window.setTimeout(async () => {
       const query = new URLSearchParams({
         limit: "24", page: String(page), sort: "-createdAt", depth: "0",
-        "where[mimeType][like]": "image/",
+        "where[mimeType][like]": pdf ? "application/pdf" : "image/",
       });
       if (search.trim()) {
         query.set("where[or][0][filename][like]", search.trim());
@@ -85,7 +85,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
       }
     }, 200);
     return () => { controller.abort(); clearTimeout(timer); document.removeEventListener("keydown", close); };
-  }, [open, search, page]);
+  }, [open, search, page, pdf]);
 
   const handleOpen = () => { setSearch(""); setPage(1); setOpen(true); };
 
@@ -125,7 +125,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
       {/* Preview */}
       {value && (
         <div style={{ marginBottom: 8, position: "relative", borderRadius: 8, overflow: "hidden", border: "1px solid #e5e7eb" }}>
-          <img src={value} alt="" style={{ width: "100%", height: 120, objectFit: "contain", display: "block" }} />
+          {pdf ? <p style={{overflowWrap:"anywhere"}}>{value.split("/").pop()}</p> : <img src={value} alt="" style={{ width: "100%", height: 120, objectFit: "contain", display: "block" }} />}
           <button
             onClick={() => onChange("")}
             style={{ position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,0.6)", color: "#fff", border: "none", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", fontSize: 12, lineHeight: "22px", textAlign: "center" }}
@@ -141,7 +141,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
         onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#ee3342"; e.currentTarget.style.color = "#ee3342"; }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#d1d5db"; e.currentTarget.style.color = "#6b7280"; }}
       >
-        Browse Media Library
+        {pdf ? "Choose or upload PDF" : "Browse Media Library"}
       </button>
 
       {/* Modal */}
@@ -152,7 +152,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
             <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#111827" }}>Media Library</h3>
               <div style={{ display: "flex", gap: 8 }}>
-                <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} style={{ display: "none" }} />
+                <input ref={fileRef} type="file" accept={pdf ? "application/pdf" : "image/*"} onChange={handleUpload} style={{ display: "none" }} />
                 <button
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
@@ -168,7 +168,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
             <div style={{ padding: "12px 20px 8px" }}>
               <input
                 type="text"
-                placeholder="Search images..."
+                placeholder={pdf ? "Search PDFs..." : "Search images..."}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 style={{ width: "100%", padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: 6, fontSize: 13, boxSizing: "border-box" }}
@@ -186,7 +186,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
               {loading ? (
                 <div style={{ textAlign: "center", padding: 40, color: "#9ca3af" }}>Loading...</div>
               ) : images.length === 0 ? (
-                <div style={{ textAlign: "center", padding: 40, color: "#9ca3af" }}>No images found</div>
+                <div style={{ textAlign: "center", padding: 40, color: "#9ca3af" }}>No files found</div>
               ) : (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
                   {images.map((img) => {
@@ -203,7 +203,7 @@ export function ImageField({ value, onChange }: { value: string; onChange: (v: s
                           transition: "all 0.15s",
                         }}
                       >
-                        <img src={url} alt={img.alt || img.filename || ""} style={{ width: "100%", height: 90, objectFit: "contain", display: "block" }} />
+                        {pdf ? <strong>PDF</strong> : <img src={url} alt={img.alt || img.filename || ""} style={{ width: "100%", height: 90, objectFit: "contain", display: "block" }} />}
                         <div style={{ padding: "4px 6px", fontSize: 10, color: "#6b7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {img.filename || img.alt || "Image"}
                         </div>
