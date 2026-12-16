@@ -726,23 +726,18 @@ const PUCK_THEME_CSS = `
   border-radius: 8px !important;
 }
 
-/* ── 20. Component icon badges — inline SVG data URIs ────────────────── */
-/* Each draggable item gets a small icon before its name */
-[class*="_Sidebar--left"] [class*="DrawerItem-name"]::before {
-  content: "";
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  vertical-align: -2px;
-  opacity: 0.55;
-  flex-shrink: 0;
-  /* Default: grid/layout icon */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ee3342' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7'/%3E%3Crect x='14' y='3' width='7' height='7'/%3E%3Crect x='14' y='14' width='7' height='7'/%3E%3Crect x='3' y='14' width='7' height='7'/%3E%3C/svg%3E") no-repeat center;
-  background-size: 14px;
+/* ── 20. Hide default Puck drawer item styles (we render via componentItem override) */
+[class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
-[class*="DrawerItem-draggable"]:hover [class*="DrawerItem-name"]::before {
-  opacity: 0.9;
+[class*="_Sidebar--left"] [class*="DrawerItem-name"] {
+  display: none !important;
+}
+[class*="_Sidebar--left"] [class*="DragIcon"] {
+  display: none !important;
 }
 
 /* ── 21. Category group styling ──────────────────────────────────────── */
@@ -766,6 +761,115 @@ const PUCK_THEME_CSS = `
   padding: 24px !important;
 }
 `;
+
+// ─── SVG Icons for component sidebar items ─────────────────────────────────
+
+const COMP_ICONS: Record<string, React.ReactNode> = {
+  HeroCarousel: ( // slides/carousel
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><circle cx="8" cy="15" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+  ),
+  StatsSection: ( // bar chart
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="2" width="4" height="18" rx="1"/></svg>
+  ),
+  TributeSection: ( // user/heart
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  ),
+  TextSection: ( // align left text
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="3" y1="18" x2="14" y2="18"/></svg>
+  ),
+  ImageBanner: ( // image
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+  ),
+  OfficesSection: ( // map pin
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+  ),
+  PartnersSection: ( // handshake/link
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+  ),
+  RecentNewsSection: ( // newspaper
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9h4"/><line x1="10" y1="6" x2="18" y2="6"/><line x1="10" y1="10" x2="18" y2="10"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+  ),
+  ProductsPreview: ( // grid/box
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  ),
+  CallToAction: ( // megaphone
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12l-10 5V7l10 5z"/><path d="M12 7v10"/><rect x="2" y="9" width="4" height="6" rx="1"/><path d="M6 12h6"/></svg>
+  ),
+  TeamSection: ( // users
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  ),
+  ContactForm: ( // mail
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13 2 7"/></svg>
+  ),
+  Spacer: ( // arrows vertical
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+  ),
+  Heading: ( // type/T
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
+  ),
+  Paragraph: ( // text paragraph
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14" x2="18" y2="14"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
+  ),
+  Button: ( // rounded rect
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+  ),
+  Divider: ( // minus line
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+  ),
+  Section: ( // layers
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+  ),
+};
+
+// ─── Custom component item renderer ─────────────────────────────────────────
+
+function ComponentItem({ name, children }: { name: string; children: React.ReactNode }) {
+  const [hovered, setHovered] = React.useState(false);
+  const icon = COMP_ICONS[name];
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "9px 12px",
+        borderRadius: 8,
+        cursor: "grab",
+        transition: "all 0.2s cubic-bezier(0.4,0,0.2,1)",
+        background: hovered ? "rgba(238,51,66,0.08)" : "rgba(255,255,255,0.03)",
+        border: `1px solid ${hovered ? "rgba(238,51,66,0.2)" : "rgba(255,255,255,0.05)"}`,
+        transform: hovered ? "translateX(2px)" : "none",
+        boxShadow: hovered ? "0 2px 12px rgba(238,51,66,0.1)" : "none",
+      }}
+    >
+      {icon && (
+        <div style={{
+          width: 28, height: 28,
+          borderRadius: 6,
+          background: hovered ? "rgba(238,51,66,0.15)" : "rgba(255,255,255,0.06)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          color: hovered ? "#ee3342" : "rgba(255,255,255,0.45)",
+          transition: "all 0.2s ease",
+          flexShrink: 0,
+        }}>
+          {icon}
+        </div>
+      )}
+      <span style={{
+        fontSize: 13,
+        fontWeight: 500,
+        color: hovered ? "#fff" : "rgba(255,255,255,0.7)",
+        transition: "color 0.15s ease",
+        letterSpacing: "-0.01em",
+      }}>
+        {name.replace(/([A-Z])/g, " $1").replace(/^ /, "").replace("Section", "").replace("Block", "").trim() || name}
+      </span>
+    </div>
+  );
+}
 
 export default function PageEditor() {
   const { slug } = useParams<{ slug?: string }>();
@@ -850,6 +954,9 @@ export default function PageEditor() {
         data={puckData}
         onPublish={handlePublish}
         overrides={{
+          componentItem: ({ name }: any) => (
+            <ComponentItem name={name}>{name}</ComponentItem>
+          ),
           header: ({ actions }: any) => (
             <div style={{
               background: "linear-gradient(180deg, #0d1829 0%, #0b1120 100%)",
