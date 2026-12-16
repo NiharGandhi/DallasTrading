@@ -278,8 +278,8 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 
 const PUCK_THEME_CSS = `
 /* ═══════════════════════════════════════════════════════════════════════════
-   Dallas Trading – Puck Editor Skin
-   Dark sidebar · Brand red accent · Polished panels
+   Dallas Trading – Puck Editor Skin v2
+   Professional dark theme · Brand red accent · Webflow-grade polish
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. Brand accent: replace Puck azure blue → Dallas red ────────────── */
@@ -296,30 +296,51 @@ const PUCK_THEME_CSS = `
   --puck-color-azure-10: rgba(238,51,66,0.10);
   --puck-color-azure-11: rgba(238,51,66,0.06);
   --puck-color-azure-12: rgba(238,51,66,0.03);
+  --puck-color-grey-01: #111827;
+  --puck-color-grey-02: #1f2937;
+  --puck-color-grey-03: #374151;
+  --puck-color-grey-04: #4b5563;
+  --puck-color-grey-05: #6b7280;
 }
 
-/* ── 2. Left sidebar — dark navy ──────────────────────────────────────── */
+/* ── Global font ─────────────────────────────────────────────────────── */
+[class*="_Puck"],
+[class*="_PuckLayout"],
+[class*="_Sidebar"],
+[class*="_PuckHeader"],
+[class*="_PuckCanvas"],
+[class*="_PuckFields"] {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* ── 2. Left sidebar — deep dark ─────────────────────────────────────── */
 [class*="_Sidebar--left"] {
-  background: #0c1627 !important;
-  border-inline-end: 1px solid rgba(255,255,255,0.06) !important;
+  background: #0b1120 !important;
+  border-inline-end: 1px solid rgba(255,255,255,0.05) !important;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.3) !important;
 }
 
 /* Section titles ("Components", "Outline") */
 [class*="_Sidebar--left"] [class*="SidebarSection-title"] {
-  background: rgba(255,255,255,0.03) !important;
-  color: rgba(255,255,255,0.3) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
-  border-top: 1px solid rgba(255,255,255,0.06) !important;
+  background: rgba(255,255,255,0.02) !important;
+  color: rgba(255,255,255,0.35) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+  border-top: none !important;
   text-transform: uppercase !important;
   font-size: 10px !important;
-  letter-spacing: 0.1em !important;
-  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 700 !important;
+  padding: 10px 16px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-content"] {
   background: transparent !important;
+  padding: 8px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection"] {
   color: rgba(255,255,255,0.7) !important;
+  border-bottom: none !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-heading"] {
   color: rgba(255,255,255,0.3) !important;
@@ -327,38 +348,51 @@ const PUCK_THEME_CSS = `
 
 /* ComponentList section header */
 [class*="_Sidebar--left"] [class*="ComponentList-title"] {
-  color: rgba(255,255,255,0.35) !important;
-  font-weight: 600 !important;
+  color: rgba(255,255,255,0.4) !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+  margin-bottom: 2px !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-title"]:hover {
-  background: rgba(255,255,255,0.06) !important;
-  color: rgba(255,255,255,0.65) !important;
+  background: rgba(255,255,255,0.04) !important;
+  color: rgba(255,255,255,0.7) !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-titleIcon"] {
   color: rgba(255,255,255,0.2) !important;
 }
 
-/* Draggable component cards */
+/* Draggable component cards — glass morphism style */
 [class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
-  background: rgba(255,255,255,0.03) !important;
+  background: rgba(255,255,255,0.04) !important;
   border: 1px solid rgba(255,255,255,0.06) !important;
-  color: rgba(255,255,255,0.72) !important;
+  color: rgba(255,255,255,0.75) !important;
   border-radius: 8px !important;
-  transition: all 0.15s ease !important;
+  transition: all 0.2s cubic-bezier(0.4,0,0.2,1) !important;
+  margin-bottom: 2px !important;
+  padding: 8px 12px !important;
 }
 [class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover {
-  background: rgba(238,51,66,0.12) !important;
-  border-color: rgba(238,51,66,0.25) !important;
+  background: rgba(238,51,66,0.1) !important;
+  border-color: rgba(238,51,66,0.3) !important;
   color: #fff !important;
-  transform: translateX(2px);
+  transform: translateX(3px);
+  box-shadow: 0 2px 12px rgba(238,51,66,0.15) !important;
 }
 [class*="_Sidebar--left"] [class*="DrawerItem-name"] {
   font-weight: 500 !important;
+  font-size: 13px !important;
 }
 
-/* Sidebar scroll & drag handle */
-[class*="_Sidebar--left"] [class*="Drawer-draggable"] {
-  color: rgba(255,255,255,0.2) !important;
+/* Sidebar drag handle dots */
+[class*="_Sidebar--left"] [class*="DragIcon"] {
+  color: rgba(255,255,255,0.15) !important;
+}
+[class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover [class*="DragIcon"] {
+  color: rgba(238,51,66,0.5) !important;
 }
 
 /* Breadcrumbs in left sidebar */
@@ -366,52 +400,144 @@ const PUCK_THEME_CSS = `
   color: rgba(255,255,255,0.5) !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-breadcrumbLabel"] {
-  color: rgba(238,51,66,0.8) !important;
+  color: rgba(238,51,66,0.9) !important;
+  font-weight: 600 !important;
 }
 
-/* ── 3. Right sidebar — clean white with subtle improvements ──────────── */
+/* Layer tree (outline view) */
+[class*="_Sidebar--left"] [class*="LayerTree"] {
+  color: rgba(255,255,255,0.7) !important;
+}
+[class*="_Sidebar--left"] [class*="Layer-clickable"] {
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+}
+[class*="_Sidebar--left"] [class*="Layer-clickable"]:hover {
+  background: rgba(255,255,255,0.05) !important;
+}
+[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-clickable"] {
+  background: rgba(238,51,66,0.12) !important;
+  border-left: 2px solid #ee3342 !important;
+}
+[class*="_Sidebar--left"] [class*="Layer-name"] {
+  color: rgba(255,255,255,0.7) !important;
+  font-size: 13px !important;
+}
+[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-name"] {
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+[class*="_Sidebar--left"] [class*="Layer-icon"],
+[class*="_Sidebar--left"] [class*="Layer-zoneIcon"] {
+  color: rgba(255,255,255,0.25) !important;
+}
+[class*="_Sidebar--left"] [class*="Layer-chevron"] {
+  color: rgba(255,255,255,0.2) !important;
+}
+[class*="_Sidebar--left"] [class*="LayerTree-zoneTitle"] {
+  color: rgba(255,255,255,0.3) !important;
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ── 3. Right sidebar — refined white panel ───────────────────────────── */
 [class*="_Sidebar--right"] {
-  background: #fafbfc !important;
-  border-inline-start: 1px solid #e8eaed !important;
+  background: #f8f9fb !important;
+  border-inline-start: 1px solid #e5e7eb !important;
+  box-shadow: -2px 0 20px rgba(0,0,0,0.04) !important;
 }
 [class*="_Sidebar--right"] [class*="SidebarSection-title"] {
   background: #fff !important;
-  border-bottom: 1px solid #eee !important;
+  border-bottom: 1px solid #eef0f2 !important;
   font-weight: 700 !important;
-  color: #1a1a2e !important;
-  font-size: 13px !important;
+  color: #111827 !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  padding: 12px 16px !important;
 }
 [class*="_Sidebar--right"] [class*="SidebarSection-breadcrumbLabel"] {
   color: #ee3342 !important;
+  font-weight: 600 !important;
+}
+[class*="_Sidebar--right"] [class*="SidebarSection-content"] {
+  padding: 12px 16px !important;
+}
+
+/* Sidebar resize handle */
+[class*="Sidebar-resizeHandle"] {
+  background: transparent !important;
+  width: 3px !important;
+  transition: background 0.2s ease !important;
+}
+[class*="Sidebar-resizeHandle"]:hover {
+  background: rgba(238,51,66,0.4) !important;
 }
 
 /* ── 4. Canvas area ───────────────────────────────────────────────────── */
 [class*="_PuckCanvas"] {
-  background: #eef0f4 !important;
+  background: #e8ebf0 !important;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0) !important;
+  background-size: 20px 20px !important;
 }
 
 /* Canvas controls bar (zoom, responsive) */
 [class*="_PuckCanvas-controls"] {
-  background: rgba(255,255,255,0.95) !important;
-  backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid #e8eaed !important;
+  background: rgba(255,255,255,0.92) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
+}
+
+/* Canvas frame / preview wrapper */
+[class*="_PuckCanvas-root"] {
+  box-shadow: 0 4px 32px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+
+/* Preview iframe */
+[class*="_PuckPreview-frame"] {
+  border-radius: 10px !important;
 }
 
 /* ── 5. Action bar on selected components ─────────────────────────────── */
 [class*="_ActionBar_"] {
-  background: #0c1627 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
+  background: #111827 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05) !important;
+  padding: 4px !important;
+}
+[class*="_ActionBar-action"] {
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+  color: rgba(255,255,255,0.7) !important;
+}
+[class*="_ActionBar-action"]:hover {
+  background: rgba(238,51,66,0.15) !important;
+  color: #ee3342 !important;
+}
+[class*="_ActionBar-label"] {
+  color: rgba(255,255,255,0.5) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
 }
 
 /* ── 6. Field inputs in right panel ───────────────────────────────────── */
 [class*="_Sidebar--right"] input[type="text"],
 [class*="_Sidebar--right"] input[type="number"],
+[class*="_Sidebar--right"] input[type="url"],
 [class*="_Sidebar--right"] textarea,
 [class*="_Sidebar--right"] select {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   border: 1.5px solid #e0e2e6 !important;
-  transition: border-color 0.15s ease !important;
+  transition: all 0.2s ease !important;
+  font-size: 13px !important;
+  padding: 8px 12px !important;
+  background: #fff !important;
 }
 [class*="_Sidebar--right"] input:focus,
 [class*="_Sidebar--right"] textarea:focus,
@@ -421,10 +547,112 @@ const PUCK_THEME_CSS = `
   outline: none !important;
 }
 
-/* ── 7. Scrollbar styling ─────────────────────────────────────────────── */
+/* Field labels */
+[class*="_PuckFields-field"] label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Array field items (slide editors etc.) */
+[class*="_ArrayFieldItem_"] {
+  border-radius: 8px !important;
+  border: 1px solid #e5e7eb !important;
+  overflow: hidden !important;
+  transition: all 0.15s ease !important;
+}
+[class*="_ArrayFieldItem_"]:hover {
+  border-color: #d1d5db !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+}
+[class*="_ArrayFieldItem-summary"] {
+  background: #f9fafb !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+[class*="_ArrayFieldItem--isExpanded"] [class*="ArrayFieldItem-summary"] {
+  background: #fff !important;
+  border-bottom: 1px solid #eee !important;
+}
+[class*="_ArrayFieldItem-body"] {
+  background: #fff !important;
+}
+[class*="_ArrayField-addButton"] {
+  border-radius: 8px !important;
+  border: 1.5px dashed #d1d5db !important;
+  transition: all 0.2s ease !important;
+  font-weight: 600 !important;
+}
+[class*="_ArrayField-addButton"]:hover {
+  border-color: #ee3342 !important;
+  color: #ee3342 !important;
+  background: rgba(238,51,66,0.03) !important;
+}
+
+/* ── 7. Buttons ──────────────────────────────────────────────────────── */
+[class*="_Button--primary"] {
+  background: linear-gradient(135deg, #ee3342 0%, #d12836 100%) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(238,51,66,0.25) !important;
+  transition: all 0.2s ease !important;
+  letter-spacing: 0.02em !important;
+}
+[class*="_Button--primary"]:hover {
+  box-shadow: 0 4px 16px rgba(238,51,66,0.35) !important;
+  transform: translateY(-1px) !important;
+}
+[class*="_Button--secondary"] {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  transition: all 0.15s ease !important;
+}
+
+/* ── 8. Component selection & hover in canvas ────────────────────────── */
+[class*="_DraggableComponent--isSelected"] > [class*="DraggableComponent-overlay"] {
+  outline: 2px solid #ee3342 !important;
+  outline-offset: -2px !important;
+  border-radius: 4px !important;
+}
+[class*="_DraggableComponent--hover"] > [class*="DraggableComponent-overlay"] {
+  outline: 2px dashed rgba(238,51,66,0.4) !important;
+  outline-offset: -2px !important;
+  border-radius: 4px !important;
+}
+
+/* ── 9. DropZone highlights ──────────────────────────────────────────── */
+[class*="_DropZone--isDestination"] {
+  background: rgba(238,51,66,0.06) !important;
+  outline: 2px dashed rgba(238,51,66,0.3) !important;
+  border-radius: 8px !important;
+}
+
+/* ── 10. Header toggle buttons ───────────────────────────────────────── */
+[class*="_PuckHeader-toggle"] {
+  color: rgba(255,255,255,0.6) !important;
+  transition: all 0.15s ease !important;
+}
+[class*="_PuckHeader-toggle"]:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-radius: 6px !important;
+}
+
+/* ── 11. Icon buttons (zoom controls etc.) ───────────────────────────── */
+[class*="_IconButton_"] {
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+}
+[class*="_IconButton_"]:hover {
+  background: rgba(238,51,66,0.08) !important;
+  color: #ee3342 !important;
+}
+
+/* ── 12. Scrollbar styling — dark sidebar ────────────────────────────── */
 [class*="_Sidebar--left"]::-webkit-scrollbar,
 [class*="_Sidebar--left"] *::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 [class*="_Sidebar--left"]::-webkit-scrollbar-track,
 [class*="_Sidebar--left"] *::-webkit-scrollbar-track {
@@ -432,13 +660,70 @@ const PUCK_THEME_CSS = `
 }
 [class*="_Sidebar--left"]::-webkit-scrollbar-thumb,
 [class*="_Sidebar--left"] *::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
-  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+}
+[class*="_Sidebar--left"]::-webkit-scrollbar-thumb:hover,
+[class*="_Sidebar--left"] *::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.15);
 }
 
-/* ── 8. Loading overlay ───────────────────────────────────────────────── */
+/* Right sidebar scrollbar */
+[class*="_Sidebar--right"]::-webkit-scrollbar,
+[class*="_Sidebar--right"] *::-webkit-scrollbar {
+  width: 5px;
+}
+[class*="_Sidebar--right"]::-webkit-scrollbar-track,
+[class*="_Sidebar--right"] *::-webkit-scrollbar-track {
+  background: transparent;
+}
+[class*="_Sidebar--right"]::-webkit-scrollbar-thumb,
+[class*="_Sidebar--right"] *::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.08);
+  border-radius: 3px;
+}
+
+/* ── 13. Loading overlay ─────────────────────────────────────────────── */
 [class*="SidebarSection-loadingOverlay"] {
-  background: rgba(12,22,39,0.6) !important;
+  background: rgba(11,17,32,0.7) !important;
+  backdrop-filter: blur(4px) !important;
+}
+[class*="_PuckCanvas-loader"] {
+  color: #ee3342 !important;
+}
+
+/* ── 14. Inline text editing ─────────────────────────────────────────── */
+[class*="_InlineTextField"] {
+  caret-color: #ee3342 !important;
+}
+
+/* ── 15. PuckLayout outer wrapper — no border noise ──────────────────── */
+[class*="_PuckLayout-inner"] {
+  border: none !important;
+}
+
+/* ── 16. Pulse animation for saving indicator ────────────────────────── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ── 17. Header path breadcrumb ──────────────────────────────────────── */
+[class*="_PuckHeader-path"] {
+  display: none !important;
+}
+
+/* ── 18. Modal / drawer overlays ─────────────────────────────────────── */
+[class*="_ExternalInputModal"] {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+/* ── 19. Drag preview ghost ──────────────────────────────────────────── */
+[class*="_Drawer-draggableBg"] {
+  background: rgba(238,51,66,0.08) !important;
+  border: 1.5px dashed rgba(238,51,66,0.3) !important;
+  border-radius: 8px !important;
 }
 `;
 
@@ -526,46 +811,91 @@ export default function PageEditor() {
         onPublish={handlePublish}
         overrides={{
           header: ({ actions }: any) => (
-            <div style={{ background: BLUE, height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 16px", boxShadow: "0 2px 8px rgba(0,0,0,0.2)", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-              {/* Left */}
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{
+              background: "linear-gradient(180deg, #0d1829 0%, #0b1120 100%)",
+              height: 48,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 12px 0 6px",
+              borderBottom: "1px solid rgba(255,255,255,0.06)",
+              fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif",
+              WebkitFontSmoothing: "antialiased",
+            }}>
+              {/* Left — navigation & identity */}
+              <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
                 <button
                   onClick={() => navigate("/editor")}
-                  style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "rgba(255,255,255,0.8)", padding: "5px 12px", borderRadius: 6, cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                  style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.5)", padding: "6px 10px", borderRadius: 6, cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 4, transition: "all 0.15s" }}
+                  title="Back to all pages"
                 >
-                  ← Pages
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  Pages
                 </button>
-                <div style={{ width: 1, height: 20, background: "rgba(255,255,255,0.2)" }} />
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ width: 22, height: 22, background: RED, borderRadius: 5, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: "white" }}>D</div>
-                  <span style={{ color: "white", fontWeight: 700, fontSize: 14 }}>{pageTitle}</span>
-                  <span style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, fontFamily: "monospace" }}>/{slug}</span>
+                <div style={{ width: 1, height: 18, background: "rgba(255,255,255,0.1)", margin: "0 6px" }} />
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 6 }}>
+                  <div style={{
+                    width: 24, height: 24,
+                    background: "linear-gradient(135deg, #ee3342 0%, #c8232f 100%)",
+                    borderRadius: 6,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 12, fontWeight: 800, color: "white",
+                    boxShadow: "0 2px 8px rgba(238,51,66,0.3)",
+                  }}>D</div>
+                  <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
+                    <span style={{ color: "#fff", fontWeight: 700, fontSize: 13, letterSpacing: "-0.2px" }}>{pageTitle}</span>
+                    <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 10, fontFamily: "'SF Mono', 'Fira Code', monospace", letterSpacing: "0.02em" }}>/{slug}</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Right */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {/* Center — save status */}
+              <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 6 }}>
                 {saveStatus !== "idle" && (
-                  <span style={{ fontSize: 12, color: saveStatus === "error" ? "#fca5a5" : saveStatus === "saving" ? "rgba(255,255,255,0.6)" : "#86efac", fontWeight: 600 }}>
-                    {saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "✓ Saved" : "⚠ Error"}
-                  </span>
+                  <div style={{
+                    display: "flex", alignItems: "center", gap: 6,
+                    padding: "4px 12px", borderRadius: 20,
+                    background: saveStatus === "error" ? "rgba(239,68,68,0.15)" : saveStatus === "saved" ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
+                    transition: "all 0.3s ease",
+                  }}>
+                    <div style={{
+                      width: 6, height: 6, borderRadius: "50%",
+                      background: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#22c55e" : "rgba(255,255,255,0.4)",
+                      animation: saveStatus === "saving" ? "pulse 1.5s ease infinite" : "none",
+                    }} />
+                    <span style={{ fontSize: 11, fontWeight: 600, color: saveStatus === "error" ? "#fca5a5" : saveStatus === "saved" ? "#86efac" : "rgba(255,255,255,0.5)" }}>
+                      {saveStatus === "saving" ? "Saving changes…" : saveStatus === "saved" ? "Published" : "Save failed"}
+                    </span>
+                  </div>
                 )}
+              </div>
+
+              {/* Right — actions */}
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <a
                   href={`/${slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ color: "rgba(255,255,255,0.7)", fontSize: 13, textDecoration: "none", padding: "5px 10px", borderRadius: 6, background: "rgba(255,255,255,0.08)" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#fff"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "rgba(255,255,255,0.55)"; }}
+                  style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: 500, textDecoration: "none", padding: "5px 10px", borderRadius: 6, background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", gap: 5, transition: "all 0.15s" }}
                 >
-                  Preview ↗
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  Preview
                 </a>
                 <button
                   onClick={logout}
-                  style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "rgba(255,255,255,0.7)", padding: "5px 12px", borderRadius: 6, cursor: "pointer", fontSize: 13 }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(239,68,68,0.1)"; e.currentTarget.style.color = "#fca5a5"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}
+                  style={{ background: "rgba(255,255,255,0.05)", border: "none", color: "rgba(255,255,255,0.45)", padding: "5px 10px", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.15s" }}
                 >
                   Sign out
                 </button>
-                {/* Puck's default publish action */}
-                <div style={{ marginLeft: 4 }}>{actions}</div>
+                <div style={{ width: 1, height: 18, background: "rgba(255,255,255,0.1)", margin: "0 2px" }} />
+                {/* Puck's publish button */}
+                <div>{actions}</div>
               </div>
             </div>
           ),
