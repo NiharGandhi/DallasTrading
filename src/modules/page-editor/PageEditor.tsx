@@ -274,21 +274,14 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 
 // ─── Main Editor ──────────────────────────────────────────────────────────────
 
-// ─── Puck theme override (dark sidebar + brand red accent) ───────────────────
+// ─── Clean Puck theme — matches demo.puckeditor.com dark style ──────────────
 
 const PUCK_THEME_CSS = `
-/* ═══════════════════════════════════════════════════════════════════════════
-   Dallas Trading – Puck Editor Skin v2
-   Professional dark theme · Brand red accent · Webflow-grade polish
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── 1. Brand accent ─────────────────────────────────────────────────── */
+/* ── 1. Brand accent — red instead of Puck's default blue ────────────── */
 :root {
-  /* Keep azure-01..03 as dark neutrals (used for button active/hover bg) */
   --puck-color-azure-01: #111827;
   --puck-color-azure-02: #1f2937;
   --puck-color-azure-03: #374151;
-  /* 04-06 = accent (red for outlines, active text, focus rings) */
   --puck-color-azure-04: #ee3342;
   --puck-color-azure-05: #ee3342;
   --puck-color-azure-06: #ee3342;
@@ -298,33 +291,13 @@ const PUCK_THEME_CSS = `
   --puck-color-azure-10: rgba(238,51,66,0.10);
   --puck-color-azure-11: rgba(238,51,66,0.06);
   --puck-color-azure-12: rgba(238,51,66,0.03);
-  --puck-color-grey-01: #111827;
-  --puck-color-grey-02: #1f2937;
-  --puck-color-grey-03: #374151;
-  --puck-color-grey-04: #4b5563;
-  --puck-color-grey-05: #6b7280;
 }
 
-/* ── Global font ─────────────────────────────────────────────────────── */
-[class*="_Puck"],
-[class*="_PuckLayout"],
-[class*="_Sidebar"],
-[class*="_PuckHeader"],
-[class*="_PuckCanvas"],
-[class*="_PuckFields"] {
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif !important;
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-}
-
-/* ── 2. Left sidebar — dark charcoal ─────────────────────────────────── */
+/* ── 2. Left sidebar — dark like Puck demo ───────────────────────────── */
 [class*="_Sidebar--left"] {
   background: #1a1a1e !important;
   border-inline-end: 1px solid rgba(255,255,255,0.06) !important;
-  box-shadow: none !important;
 }
-
-/* Section titles ("Components", "Outline") */
 [class*="_Sidebar--left"] [class*="SidebarSection-title"] {
   background: transparent !important;
   color: rgba(255,255,255,0.4) !important;
@@ -334,11 +307,9 @@ const PUCK_THEME_CSS = `
   font-size: 10px !important;
   letter-spacing: 0.1em !important;
   font-weight: 600 !important;
-  padding: 12px 14px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-content"] {
   background: transparent !important;
-  padding: 4px 6px !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection"] {
   color: rgba(255,255,255,0.7) !important;
@@ -348,573 +319,107 @@ const PUCK_THEME_CSS = `
   color: rgba(255,255,255,0.3) !important;
 }
 
-/* ComponentList category headers */
+/* Category headers */
 [class*="_Sidebar--left"] [class*="ComponentList-title"] {
-  color: rgba(255,255,255,0.3) !important;
+  color: rgba(255,255,255,0.35) !important;
   font-weight: 600 !important;
   font-size: 10px !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
-  padding: 12px 12px 6px !important;
-  margin-bottom: 0 !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-title"]:hover {
   color: rgba(255,255,255,0.5) !important;
 }
 [class*="_Sidebar--left"] [class*="ComponentList-titleIcon"] {
-  color: rgba(255,255,255,0.2) !important;
+  color: rgba(255,255,255,0.25) !important;
 }
 
-/* Draggable component cards — glass morphism style */
+/* Draggable component items */
 [class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
   background: rgba(255,255,255,0.04) !important;
   border: 1px solid rgba(255,255,255,0.06) !important;
   color: rgba(255,255,255,0.75) !important;
-  border-radius: 8px !important;
-  transition: all 0.2s cubic-bezier(0.4,0,0.2,1) !important;
-  margin-bottom: 2px !important;
-  padding: 8px 12px !important;
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
 }
 [class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover {
-  background: rgba(238,51,66,0.1) !important;
-  border-color: rgba(238,51,66,0.3) !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-color: rgba(255,255,255,0.12) !important;
   color: #fff !important;
-  transform: translateX(3px);
-  box-shadow: 0 2px 12px rgba(238,51,66,0.15) !important;
 }
 [class*="_Sidebar--left"] [class*="DrawerItem-name"] {
   font-weight: 500 !important;
   font-size: 13px !important;
 }
-
-/* Sidebar drag handle dots */
 [class*="_Sidebar--left"] [class*="DragIcon"] {
   color: rgba(255,255,255,0.15) !important;
 }
-[class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover [class*="DragIcon"] {
-  color: rgba(238,51,66,0.5) !important;
-}
 
-/* Breadcrumbs in left sidebar */
+/* Breadcrumbs */
 [class*="_Sidebar--left"] [class*="SidebarSection-breadcrumb"] {
   color: rgba(255,255,255,0.5) !important;
 }
 [class*="_Sidebar--left"] [class*="SidebarSection-breadcrumbLabel"] {
   color: rgba(238,51,66,0.9) !important;
-  font-weight: 600 !important;
 }
 
-/* Layer tree (outline view) */
-[class*="_Sidebar--left"] [class*="LayerTree"] {
-  color: rgba(255,255,255,0.7) !important;
-}
-[class*="_Sidebar--left"] [class*="Layer-clickable"] {
-  border-radius: 6px !important;
-  transition: all 0.15s ease !important;
-}
-[class*="_Sidebar--left"] [class*="Layer-clickable"]:hover {
-  background: rgba(255,255,255,0.05) !important;
-}
-[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-clickable"] {
-  background: rgba(238,51,66,0.12) !important;
-  border-left: 2px solid #ee3342 !important;
-}
-[class*="_Sidebar--left"] [class*="Layer-name"] {
-  color: rgba(255,255,255,0.7) !important;
-  font-size: 13px !important;
-}
-[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-name"] {
-  color: #fff !important;
-  font-weight: 600 !important;
-}
+/* Layer tree */
+[class*="_Sidebar--left"] [class*="LayerTree"] { color: rgba(255,255,255,0.7) !important; }
+[class*="_Sidebar--left"] [class*="Layer-clickable"]:hover { background: rgba(255,255,255,0.05) !important; }
+[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-clickable"] { background: rgba(238,51,66,0.12) !important; }
+[class*="_Sidebar--left"] [class*="Layer-name"] { color: rgba(255,255,255,0.7) !important; }
+[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-name"] { color: #fff !important; font-weight: 600 !important; }
 [class*="_Sidebar--left"] [class*="Layer-icon"],
-[class*="_Sidebar--left"] [class*="Layer-zoneIcon"] {
-  color: rgba(255,255,255,0.25) !important;
-}
-[class*="_Sidebar--left"] [class*="Layer-chevron"] {
-  color: rgba(255,255,255,0.2) !important;
-}
-[class*="_Sidebar--left"] [class*="LayerTree-zoneTitle"] {
-  color: rgba(255,255,255,0.3) !important;
-  font-size: 10px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-}
+[class*="_Sidebar--left"] [class*="Layer-zoneIcon"],
+[class*="_Sidebar--left"] [class*="Layer-chevron"] { color: rgba(255,255,255,0.2) !important; }
+[class*="_Sidebar--left"] [class*="LayerTree-zoneTitle"] { color: rgba(255,255,255,0.3) !important; font-size: 10px !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; }
 
-/* ── 3. Right sidebar — clean property panel ──────────────────────────── */
+/* ── 3. Right sidebar ────────────────────────────────────────────────── */
 [class*="_Sidebar--right"] {
   background: #fff !important;
   border-inline-start: 1px solid #e5e7eb !important;
-  box-shadow: none !important;
-}
-[class*="_Sidebar--right"] [class*="SidebarSection-title"] {
-  background: #f9fafb !important;
-  border-bottom: 1px solid #e5e7eb !important;
-  font-weight: 600 !important;
-  color: #111827 !important;
-  font-size: 11px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-  padding: 10px 16px !important;
-}
-[class*="_Sidebar--right"] [class*="SidebarSection-breadcrumbLabel"] {
-  color: #ee3342 !important;
-  font-weight: 600 !important;
-}
-[class*="_Sidebar--right"] [class*="SidebarSection-content"] {
-  padding: 16px !important;
-  background: #fff !important;
 }
 
-/* Sidebar resize handle */
-[class*="Sidebar-resizeHandle"] {
-  background: transparent !important;
-  width: 3px !important;
-  transition: background 0.2s ease !important;
-}
-[class*="Sidebar-resizeHandle"]:hover {
-  background: rgba(238,51,66,0.4) !important;
-}
-
-/* ── 4. Canvas area — clean workspace ─────────────────────────────────── */
+/* ── 4. Canvas ───────────────────────────────────────────────────────── */
 [class*="_PuckCanvas"] {
   background: #f0f2f5 !important;
 }
-
-/* Canvas controls bar (zoom, responsive, breakpoints) */
-[class*="_PuckCanvas-controls"] {
-  background: #fff !important;
-  border-bottom: 1px solid #e5e7eb !important;
-  box-shadow: none !important;
-  padding: 6px 12px !important;
-}
-[class*="_PuckCanvas-controls"] select,
-[class*="_PuckCanvas-controls"] button {
-  color: #6b7280 !important;
-  font-size: 12px !important;
-}
-
-/* Canvas frame — the actual page preview container */
 [class*="_PuckCanvas-root"] {
-  box-shadow:
-    0 1px 3px rgba(0,0,0,0.06),
-    0 8px 24px rgba(0,0,0,0.06),
-    0 0 0 1px rgba(0,0,0,0.04) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06) !important;
   border-radius: 8px !important;
   overflow: hidden !important;
-  margin: 20px auto !important;
 }
-
-/* Preview iframe */
 [class*="_PuckPreview-frame"] {
   border-radius: 8px !important;
 }
 
-/* Canvas inner spacing */
-[class*="_PuckCanvas-inner"] {
-  padding: 20px !important;
-}
-
-/* ── 5. Action bar on selected components ─────────────────────────────── */
+/* ── 5. Action bar ───────────────────────────────────────────────────── */
 [class*="_ActionBar_"] {
   background: #1a1a1e !important;
-  border-radius: 10px !important;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05) !important;
-  padding: 4px !important;
-}
-[class*="_ActionBar-action"] {
-  border-radius: 6px !important;
-  transition: all 0.15s ease !important;
-  color: rgba(255,255,255,0.7) !important;
-}
-[class*="_ActionBar-action"]:hover {
-  background: rgba(238,51,66,0.15) !important;
-  color: #ee3342 !important;
-}
-[class*="_ActionBar-label"] {
-  color: rgba(255,255,255,0.5) !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-}
-
-/* ── 6. Field inputs in right panel ───────────────────────────────────── */
-[class*="_Sidebar--right"] input[type="text"],
-[class*="_Sidebar--right"] input[type="number"],
-[class*="_Sidebar--right"] input[type="url"],
-[class*="_Sidebar--right"] textarea,
-[class*="_Sidebar--right"] select {
   border-radius: 8px !important;
-  border: 1.5px solid #e0e2e6 !important;
-  transition: all 0.2s ease !important;
-  font-size: 13px !important;
-  padding: 8px 12px !important;
-  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
 }
-[class*="_Sidebar--right"] input:focus,
-[class*="_Sidebar--right"] textarea:focus,
-[class*="_Sidebar--right"] select:focus {
-  border-color: #ee3342 !important;
-  box-shadow: 0 0 0 3px rgba(238,51,66,0.08) !important;
-  outline: none !important;
-}
+[class*="_ActionBar-action"]:hover { background: rgba(238,51,66,0.15) !important; color: #ee3342 !important; }
+[class*="_ActionBar-label"] { color: rgba(255,255,255,0.6) !important; font-size: 11px !important; }
 
-/* Field labels */
-[class*="_PuckFields-field"] label {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: #374151 !important;
-  letter-spacing: 0.02em !important;
-}
-
-/* Array field items (slide editors etc.) */
-[class*="_ArrayFieldItem_"] {
-  border-radius: 8px !important;
-  border: 1px solid #e5e7eb !important;
-  overflow: hidden !important;
-  transition: all 0.15s ease !important;
-}
-[class*="_ArrayFieldItem_"]:hover {
-  border-color: #d1d5db !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
-}
-[class*="_ArrayFieldItem-summary"] {
-  background: #f9fafb !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-}
-[class*="_ArrayFieldItem--isExpanded"] [class*="ArrayFieldItem-summary"] {
-  background: #fff !important;
-  border-bottom: 1px solid #eee !important;
-}
-[class*="_ArrayFieldItem-body"] {
-  background: #fff !important;
-}
-[class*="_ArrayField-addButton"] {
-  border-radius: 8px !important;
-  border: 1.5px dashed #d1d5db !important;
-  transition: all 0.2s ease !important;
-  font-weight: 600 !important;
-}
-[class*="_ArrayField-addButton"]:hover {
-  border-color: #ee3342 !important;
-  color: #ee3342 !important;
-  background: rgba(238,51,66,0.03) !important;
-}
-
-/* ── 7. Buttons ──────────────────────────────────────────────────────── */
+/* ── 6. Buttons — Publish is red ─────────────────────────────────────── */
 [class*="_Button--primary"] {
   background: #ee3342 !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.12) !important;
-  transition: all 0.2s ease !important;
-  letter-spacing: 0.01em !important;
-  font-size: 13px !important;
 }
 [class*="_Button--primary"]:hover {
   background: #d12836 !important;
-  box-shadow: 0 4px 12px rgba(238,51,66,0.3) !important;
-}
-[class*="_Button--secondary"] {
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-  transition: all 0.15s ease !important;
-  font-size: 13px !important;
-  color: #374151 !important;
-}
-[class*="_Button--secondary"]:hover {
-  background: #f3f4f6 !important;
 }
 
-/* ── 8. Component selection & hover in canvas ────────────────────────── */
-[class*="_DraggableComponent--isSelected"] > [class*="DraggableComponent-overlay"] {
-  outline: 2px solid #ee3342 !important;
-  outline-offset: -2px !important;
-  border-radius: 4px !important;
-}
-[class*="_DraggableComponent--hover"] > [class*="DraggableComponent-overlay"] {
-  outline: 2px dashed rgba(238,51,66,0.4) !important;
-  outline-offset: -2px !important;
-  border-radius: 4px !important;
-}
+/* ── 7. Scrollbars ───────────────────────────────────────────────────── */
+[class*="_Sidebar--left"]::-webkit-scrollbar, [class*="_Sidebar--left"] *::-webkit-scrollbar { width: 5px; }
+[class*="_Sidebar--left"]::-webkit-scrollbar-track, [class*="_Sidebar--left"] *::-webkit-scrollbar-track { background: transparent; }
+[class*="_Sidebar--left"]::-webkit-scrollbar-thumb, [class*="_Sidebar--left"] *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
 
-/* ── 9. DropZone highlights ──────────────────────────────────────────── */
-[class*="_DropZone--isDestination"] {
-  background: rgba(238,51,66,0.06) !important;
-  outline: 2px dashed rgba(238,51,66,0.3) !important;
-  border-radius: 8px !important;
-}
-
-/* ── 10. PuckHeader wrapper — dark to match our custom header ─────────── */
-[class*="_PuckHeader_"] {
-  background: #1a1a1e !important;
-  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
-  color: #fff !important;
-}
-[class*="_PuckHeader-inner"] {
-  padding: 0 !important;
-  gap: 0 !important;
-}
-[class*="_PuckHeader-toggle"] {
-  color: rgba(255,255,255,0.5) !important;
-  transition: all 0.15s ease !important;
-}
-[class*="_PuckHeader-toggle"]:hover {
-  color: #fff !important;
-  background: rgba(255,255,255,0.08) !important;
-  border-radius: 6px !important;
-}
-/* Hide default Puck title/path since we render our own */
-[class*="_PuckHeader-title"] {
-  display: none !important;
-}
-
-/* ── 11. Icon buttons (zoom controls etc.) ───────────────────────────── */
-[class*="_IconButton_"] {
-  border-radius: 6px !important;
-  transition: all 0.15s ease !important;
-}
-[class*="_IconButton_"]:hover {
-  background: rgba(238,51,66,0.08) !important;
-  color: #ee3342 !important;
-}
-
-/* ── 12. Scrollbar styling — dark sidebar ────────────────────────────── */
-[class*="_Sidebar--left"]::-webkit-scrollbar,
-[class*="_Sidebar--left"] *::-webkit-scrollbar {
-  width: 5px;
-}
-[class*="_Sidebar--left"]::-webkit-scrollbar-track,
-[class*="_Sidebar--left"] *::-webkit-scrollbar-track {
-  background: transparent;
-}
-[class*="_Sidebar--left"]::-webkit-scrollbar-thumb,
-[class*="_Sidebar--left"] *::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.08);
-  border-radius: 3px;
-}
-[class*="_Sidebar--left"]::-webkit-scrollbar-thumb:hover,
-[class*="_Sidebar--left"] *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.15);
-}
-
-/* Right sidebar scrollbar */
-[class*="_Sidebar--right"]::-webkit-scrollbar,
-[class*="_Sidebar--right"] *::-webkit-scrollbar {
-  width: 5px;
-}
-[class*="_Sidebar--right"]::-webkit-scrollbar-track,
-[class*="_Sidebar--right"] *::-webkit-scrollbar-track {
-  background: transparent;
-}
-[class*="_Sidebar--right"]::-webkit-scrollbar-thumb,
-[class*="_Sidebar--right"] *::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.08);
-  border-radius: 3px;
-}
-
-/* ── 13. Loading overlay ─────────────────────────────────────────────── */
-[class*="SidebarSection-loadingOverlay"] {
-  background: rgba(26,26,30,0.7) !important;
-  backdrop-filter: blur(4px) !important;
-}
-[class*="_PuckCanvas-loader"] {
-  color: #ee3342 !important;
-}
-
-/* ── 14. Inline text editing ─────────────────────────────────────────── */
-[class*="_InlineTextField"] {
-  caret-color: #ee3342 !important;
-}
-
-/* ── 15. PuckLayout outer wrapper — no border noise ──────────────────── */
-[class*="_PuckLayout-inner"] {
-  border: none !important;
-}
-
-/* ── 16. Pulse animation for saving indicator ────────────────────────── */
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* ── 17. Header path breadcrumb ──────────────────────────────────────── */
-[class*="_PuckHeader-path"] {
-  display: none !important;
-}
-
-/* ── 18. Modal / drawer overlays ─────────────────────────────────────── */
-[class*="_ExternalInputModal"] {
-  border-radius: 12px !important;
-  overflow: hidden !important;
-}
-
-/* ── 19. Drag preview ghost ──────────────────────────────────────────── */
-[class*="_Drawer-draggableBg"] {
-  background: rgba(238,51,66,0.08) !important;
-  border: 1.5px dashed rgba(238,51,66,0.3) !important;
-  border-radius: 8px !important;
-}
-
-/* ── 20. Hide default Puck drawer item styles (we render via componentItem override) */
-[class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
-  background: none !important;
-  border: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-[class*="_Sidebar--left"] [class*="DrawerItem-name"] {
-  display: none !important;
-}
-[class*="_Sidebar--left"] [class*="DragIcon"] {
-  display: none !important;
-}
-
-/* ── 21. Category group styling ──────────────────────────────────────── */
-[class*="_Sidebar--left"] [class*="ComponentList"] {
-  margin-bottom: 4px !important;
-}
-[class*="_Sidebar--left"] [class*="ComponentList-content"] {
-  padding: 0 4px 4px !important;
-  gap: 2px !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* ── 22. Right panel — section borders ────────────────────────────────── */
-[class*="_Sidebar--right"] [class*="SidebarSection"] {
-  border-bottom: 1px solid #f0f0f0 !important;
-}
+/* ── 8. PuckLayout ───────────────────────────────────────────────────── */
+[class*="_PuckLayout-inner"] { border: none !important; }
 `;
-
-// ─── SVG Icons for component sidebar items ─────────────────────────────────
-
-const COMP_ICONS: Record<string, React.ReactNode> = {
-  HeroCarousel: ( // slides/carousel
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><circle cx="8" cy="15" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
-  ),
-  StatsSection: ( // bar chart
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="2" width="4" height="18" rx="1"/></svg>
-  ),
-  TributeSection: ( // user/heart
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-  ),
-  TextSection: ( // align left text
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="3" y1="18" x2="14" y2="18"/></svg>
-  ),
-  ImageBanner: ( // image
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-  ),
-  OfficesSection: ( // map pin
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-  ),
-  PartnersSection: ( // handshake/link
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-  ),
-  RecentNewsSection: ( // newspaper
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9h4"/><line x1="10" y1="6" x2="18" y2="6"/><line x1="10" y1="10" x2="18" y2="10"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
-  ),
-  ProductsPreview: ( // grid/box
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-  ),
-  CallToAction: ( // megaphone
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12l-10 5V7l10 5z"/><path d="M12 7v10"/><rect x="2" y="9" width="4" height="6" rx="1"/><path d="M6 12h6"/></svg>
-  ),
-  TeamSection: ( // users
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-  ),
-  ContactForm: ( // mail
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13 2 7"/></svg>
-  ),
-  Spacer: ( // arrows vertical
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
-  ),
-  Heading: ( // type/T
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
-  ),
-  Paragraph: ( // text paragraph
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14" x2="18" y2="14"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
-  ),
-  Button: ( // rounded rect
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-  ),
-  Divider: ( // minus line
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/></svg>
-  ),
-  Section: ( // layers
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-  ),
-};
-
-const COMP_LABELS: Record<string, string> = {
-  HeroCarousel: "Hero Carousel",
-  StatsSection: "Statistics",
-  TributeSection: "Tribute",
-  TextSection: "Text Block",
-  ImageBanner: "Image Banner",
-  OfficesSection: "Office Locations",
-  PartnersSection: "Partners",
-  RecentNewsSection: "Recent News",
-  ProductsPreview: "Products Grid",
-  CallToAction: "Call To Action",
-  TeamSection: "Team",
-  ContactForm: "Contact Form",
-  Spacer: "Spacer",
-  Heading: "Heading",
-  Paragraph: "Paragraph",
-  Button: "Button",
-  Divider: "Divider",
-  Section: "Section",
-};
-
-// ─── Custom component item renderer ─────────────────────────────────────────
-
-function ComponentItem({ name, children }: { name: string; children: React.ReactNode }) {
-  const [hovered, setHovered] = React.useState(false);
-  const icon = COMP_ICONS[name];
-
-  // readable label from PascalCase
-  const label = COMP_LABELS[name] || name.replace(/([A-Z])/g, " $1").replace(/^ /, "").trim();
-
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "8px 10px",
-        borderRadius: 8,
-        cursor: "grab",
-        transition: "all 0.15s ease",
-        background: hovered ? "rgba(255,255,255,0.08)" : "transparent",
-      }}
-    >
-      {icon && (
-        <div style={{
-          width: 30, height: 30,
-          borderRadius: 7,
-          background: hovered ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          color: hovered ? "#ee3342" : "rgba(255,255,255,0.35)",
-          transition: "all 0.15s ease",
-          flexShrink: 0,
-        }}>
-          {icon}
-        </div>
-      )}
-      <span style={{
-        fontSize: 13,
-        fontWeight: 500,
-        color: hovered ? "#fff" : "rgba(255,255,255,0.65)",
-        transition: "color 0.15s ease",
-      }}>
-        {label}
-      </span>
-    </div>
-  );
-}
 
 export default function PageEditor() {
   const { slug } = useParams<{ slug?: string }>();
@@ -998,98 +503,38 @@ export default function PageEditor() {
         config={puckConfig}
         data={puckData}
         onPublish={handlePublish}
+        headerTitle={`${pageTitle} /`}
+        headerPath={slug}
         overrides={{
-          componentItem: ({ name }: any) => (
-            <ComponentItem name={name}>{name}</ComponentItem>
-          ),
-          header: ({ actions }: any) => (
-            <div style={{
-              background: "#1a1a1e",
-              height: 48,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "0 12px 0 6px",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
-              fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif",
-              WebkitFontSmoothing: "antialiased",
-            }}>
-              {/* Left — navigation & identity */}
-              <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
-                <button
-                  onClick={() => navigate("/editor")}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
-                  style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.5)", padding: "6px 10px", borderRadius: 6, cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 4, transition: "all 0.15s" }}
-                  title="Back to all pages"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                  Pages
-                </button>
-                <div style={{ width: 1, height: 18, background: "rgba(255,255,255,0.1)", margin: "0 6px" }} />
-                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 6 }}>
-                  <div style={{
-                    width: 24, height: 24,
-                    background: "linear-gradient(135deg, #ee3342 0%, #c8232f 100%)",
-                    borderRadius: 6,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 12, fontWeight: 800, color: "white",
-                    boxShadow: "0 2px 8px rgba(238,51,66,0.3)",
-                  }}>D</div>
-                  <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
-                    <span style={{ color: "#fff", fontWeight: 700, fontSize: 13, letterSpacing: "-0.2px" }}>{pageTitle}</span>
-                    <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 10, fontFamily: "'SF Mono', 'Fira Code', monospace", letterSpacing: "0.02em" }}>/{slug}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Center — save status */}
-              <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 6 }}>
-                {saveStatus !== "idle" && (
-                  <div style={{
-                    display: "flex", alignItems: "center", gap: 6,
-                    padding: "4px 12px", borderRadius: 20,
-                    background: saveStatus === "error" ? "rgba(239,68,68,0.15)" : saveStatus === "saved" ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
-                    transition: "all 0.3s ease",
-                  }}>
-                    <div style={{
-                      width: 6, height: 6, borderRadius: "50%",
-                      background: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#22c55e" : "rgba(255,255,255,0.4)",
-                      animation: saveStatus === "saving" ? "pulse 1.5s ease infinite" : "none",
-                    }} />
-                    <span style={{ fontSize: 11, fontWeight: 600, color: saveStatus === "error" ? "#fca5a5" : saveStatus === "saved" ? "#86efac" : "rgba(255,255,255,0.5)" }}>
-                      {saveStatus === "saving" ? "Saving changes…" : saveStatus === "saved" ? "Published" : "Save failed"}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Right — actions */}
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <a
-                  href={`/${slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#fff"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "rgba(255,255,255,0.55)"; }}
-                  style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: 500, textDecoration: "none", padding: "5px 10px", borderRadius: 6, background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", gap: 5, transition: "all 0.15s" }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  Preview
-                </a>
-                <button
-                  onClick={logout}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(239,68,68,0.1)"; e.currentTarget.style.color = "#fca5a5"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}
-                  style={{ background: "rgba(255,255,255,0.05)", border: "none", color: "rgba(255,255,255,0.45)", padding: "5px 10px", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.15s" }}
-                >
-                  Sign out
-                </button>
-                <div style={{ width: 1, height: 18, background: "rgba(255,255,255,0.1)", margin: "0 2px" }} />
-                {/* Puck's publish button */}
-                <div>{actions}</div>
-              </div>
-            </div>
+          headerActions: ({ children }: any) => (
+            <>
+              {saveStatus !== "idle" && (
+                <span style={{ fontSize: 12, fontWeight: 500, color: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#16a34a" : "#6b7280" }}>
+                  {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved" : "Error"}
+                </span>
+              )}
+              <button
+                onClick={() => navigate("/editor")}
+                style={{ color: "#6b7280", fontSize: 13, fontWeight: 500, padding: "6px 12px", borderRadius: 6, border: "1px solid #e5e7eb", background: "#fff", cursor: "pointer" }}
+              >
+                All pages
+              </button>
+              <a
+                href={`/${slug}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#6b7280", fontSize: 13, fontWeight: 500, textDecoration: "none", padding: "6px 12px", borderRadius: 6, border: "1px solid #e5e7eb", background: "#fff", display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                View page
+              </a>
+              <button
+                onClick={logout}
+                style={{ color: "#9ca3af", fontSize: 13, fontWeight: 500, padding: "6px 12px", borderRadius: 6, border: "none", background: "transparent", cursor: "pointer" }}
+              >
+                Sign out
+              </button>
+              {children}
+            </>
           ),
         }}
       />
