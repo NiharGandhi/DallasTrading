@@ -197,7 +197,7 @@ function transformDescription(
 function transformTableData(rows: any[]): any[] {
   if (!rows?.length) return [];
   const headerRow = rows.find((r: any) => r.label === '__headers__');
-  if (!headerRow) return rows;
+  if (!headerRow) return rows.map(({ label, value }) => ({ label, value }));
   let headers: string[];
   try { headers = JSON.parse(headerRow.value); } catch { return []; }
   return rows
@@ -237,11 +237,25 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
     }
     description[0] = { ...section, ...description[0] };
   }
-  const sections = (value: any, fallback: any) =>
-    (Array.isArray(value) ? value : fallback ?? []).map((section: any) => ({
+  // Payload rich text accompanies the imported diagrams and tables.
+  const richText = (node: any): string => {
+    if (node.type === "linebreak") return "<br>"
+    if (typeof node.text === "string") {
+      let html = node.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      if (node.format & 1) html = "<strong>" + html + "</strong>"
+      if (node.format & 2) html = "<em>" + html + "</em>"
+      return html
+    }
+    return (node.children ?? []).map(richText).join(node.type === "list" ? "<br>" : "")
+  }
+  const sections = (value: any, fallback: any) => {
+    const content = value?.root?.children?.map(richText).filter(Boolean)
+    const imported = Array.isArray(value) ? value : fallback ?? []
+    return (content?.length ? [...imported, { content }] : imported).map((section: any) => ({
       ...section,
       downloadFile: section.downloadFile ? '/uploads/' + encodeURIComponent(section.downloadFile) : '',
     }));
+  };
 
   return {
     id: original.id ?? p.slug,

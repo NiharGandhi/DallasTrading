@@ -8,7 +8,7 @@ type Photo = { id: number; filename: string; url: string; alt?: string; updatedA
 type Category = { id: number; title: string; order: number }
 type Product = { id: number; name: string; image?: Photo; archived: boolean; company?: { name?: string } }
 
-function useResource<T>(path: string): {data?: T; failed?: boolean} {
+export function useResource<T>(path: string): {data?: T; failed?: boolean} {
   const [state, setState] = useState<{ path: string; data?: T; failed?: boolean }>({ path: '' })
   useEffect(() => {
     if (!path) return
@@ -113,7 +113,7 @@ export function CategoryProducts() {
   </section>
 }
 
-function PhotoLibrary({ choose, onClose }: { choose: (photo: Photo) => void; onClose: () => void }) {
+export function PhotoLibrary({ choose, onClose }: { choose: (photo: Photo) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)

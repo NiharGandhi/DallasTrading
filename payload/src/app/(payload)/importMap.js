@@ -2,6 +2,9 @@ import { InviteUser as InviteUser_3faa30a63c3cd21891d3a0d81581575f } from '../..
 import { CardPreview as CardPreview_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
 import { CategoryPosition as CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
 import { CategoryProducts as CategoryProducts_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
+import { Preview as Preview_ef6b3ce5b5b47a8aaa6edca3c462b71d } from '../../components/ProductEditor'
+import { CategoryPicker as CategoryPicker_ef6b3ce5b5b47a8aaa6edca3c462b71d } from '../../components/ProductEditor'
+import { ImportedSections as ImportedSections_ef6b3ce5b5b47a8aaa6edca3c462b71d } from '../../components/ProductEditor'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -25,6 +28,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { TableCell as TableCell_ef6b3ce5b5b47a8aaa6edca3c462b71d } from '../../components/ProductEditor'
 import { ImageRowLabel as ImageRowLabel_d0cb7904af756538d0e69f8212ab11a8 } from '../../components/RowLabels'
 import { CardRowLabel as CardRowLabel_d0cb7904af756538d0e69f8212ab11a8 } from '../../components/RowLabels'
 import { StatRowLabel as StatRowLabel_d0cb7904af756538d0e69f8212ab11a8 } from '../../components/RowLabels'
@@ -39,6 +43,9 @@ export const importMap = {
   "/components/CategoryEditor#CardPreview": CardPreview_93917c1b7d7dbe962db3952a8d974cb0,
   "/components/CategoryEditor#CategoryPosition": CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0,
   "/components/CategoryEditor#CategoryProducts": CategoryProducts_93917c1b7d7dbe962db3952a8d974cb0,
+  "/components/ProductEditor#Preview": Preview_ef6b3ce5b5b47a8aaa6edca3c462b71d,
+  "/components/ProductEditor#CategoryPicker": CategoryPicker_ef6b3ce5b5b47a8aaa6edca3c462b71d,
+  "/components/ProductEditor#ImportedSections": ImportedSections_ef6b3ce5b5b47a8aaa6edca3c462b71d,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -62,6 +69,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/ProductEditor#TableCell": TableCell_ef6b3ce5b5b47a8aaa6edca3c462b71d,
   "/components/RowLabels#ImageRowLabel": ImageRowLabel_d0cb7904af756538d0e69f8212ab11a8,
   "/components/RowLabels#CardRowLabel": CardRowLabel_d0cb7904af756538d0e69f8212ab11a8,
   "/components/RowLabels#StatRowLabel": StatRowLabel_d0cb7904af756538d0e69f8212ab11a8,

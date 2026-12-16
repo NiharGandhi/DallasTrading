@@ -1,0 +1,8 @@
+.panel { margin-bottom: 1.5rem; }
+.panel summary { cursor: pointer; padding: .9rem; background: var(--theme-elevation-50); border-radius: 6px; margin-bottom: .4rem; font-weight: 600; }
+.choices, .cells { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); padding: .5rem 0; }
+.choices button { background: var(--theme-bg); border: 1px solid var(--theme-elevation-200); border-radius: 8px; display: flex; align-items: center; gap: .75rem; padding: .6rem; color: inherit; text-align: left; cursor: pointer; }
+.choices button[aria-pressed=true], .choices button:hover { border-color: #ee3342; }
+.choices img { width: 54px; height: 54px; object-fit: contain; background: white; border-radius: 5px; }
+.cells details { grid-column: 1/-1; padding-left: .75rem; }
+.panel textarea { display: block; width: 100%; margin-top: .4rem; background: var(--theme-input-bg); color: inherit; border: 1px solid var(--theme-elevation-250); border-radius: 4px; padding: .7rem; font: inherit; resize: vertical; }
