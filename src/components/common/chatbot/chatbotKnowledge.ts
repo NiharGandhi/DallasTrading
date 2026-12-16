@@ -175,25 +175,25 @@ We are deeply committed to innovation, sustainability, and alignment with govern
         },
         {
           name: "A1/A2 Cable Glands (Hex)",
-          path: "/our-products/industrial_cable_glands/A1A2_Cable_Glands",
+          path: "/our-products/industrial_cable_glands/A1A2_Cable_Glands_Hex",
           company: "Hex",
           specs: "A1 for unarmoured cables, A2 for armoured. Brass with nickel plating. IP68. Thread: M12-M75. Temp: -40°C to +100°C. Indoor/outdoor."
         },
         {
           name: "BW Cable Gland (Elite)",
-          path: "/our-products/industrial_cable_glands/BW_Cable_Gland",
+          path: "/our-products/industrial_cable_glands/BW_Cable_Gland_Elite",
           company: "Elite",
           specs: "Brass cable glands with locknut and washer. IP68. Indoor/outdoor. Various thread sizes."
         },
         {
           name: "BW Cable Gland (Hex)",
-          path: "/our-products/industrial_cable_glands/BW_Cable_Glands",
+          path: "/our-products/industrial_cable_glands/BW_Cable_Glands_Hex",
           company: "Hex",
           specs: "Brass cable glands with locknut and washer. IP68. Indoor/outdoor. Various thread sizes."
         },
         {
           name: "CW Cable Gland (Elite)",
-          path: "/our-products/industrial_cable_glands/CW_Cable_Gland",
+          path: "/our-products/industrial_cable_glands/CW_Cable_Gland_Elite",
           company: "Elite",
           specs: "Brass cable glands for control and instrumentation cables. IP68. For industrial control panels."
         },
@@ -205,7 +205,7 @@ We are deeply committed to innovation, sustainability, and alignment with govern
         },
         {
           name: "E1W Cable Gland (Elite)",
-          path: "/our-products/industrial_cable_glands/E1W_Cable_Gland",
+          path: "/our-products/industrial_cable_glands/E1W_Cable_Gland_Elite",
           company: "Elite",
           specs: "Brass cable glands for earth continuity. IP68. Ensures proper earthing for armoured cables."
         },

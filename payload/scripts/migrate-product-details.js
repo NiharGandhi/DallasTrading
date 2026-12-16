@@ -177,4 +177,5 @@ async function main() {
   console.log(`─────────────────────────────────────────────\n`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { mapSpecifications, mapDescription, mapTableData };
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

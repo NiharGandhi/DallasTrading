@@ -80,7 +80,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     }
 
     // Get selected country from contactUsData
-    const selectedLocation = contactUsData[selectVal - 1];
+    const selectedLocation = contactUsData[selectVal - 1] ?? contactUsData[0];
     const country = selectedLocation?.name || "Dubai";
 
     this.setState({ loader: true, submitStatus: "", submitMessage: "" });
@@ -136,6 +136,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
   }
   render(): ReactNode {
     const { contactUsData } = this.props;
+    const office = contactUsData[this.state.selectVal - 1] ?? contactUsData[0];
     return (
       <div className={styles.contactUsContainer}>
         <BreadCrumb
@@ -157,22 +158,13 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
             </p>
             <Select
               className={styles.selectBox}
-              value={this.state.selectVal}
+              value={contactUsData[this.state.selectVal - 1] ? this.state.selectVal : 1}
               fullWidth
               onChange={(e) => this.setState({ selectVal: +e.target.value })}
             >
-              <MenuItem key={`text_item_${1}`} value={1}>
-                Dubai - United Arab Emirates
-              </MenuItem>
-              <MenuItem key={`text_item_${2}`} value={2}>
-                Muscat - Sultanate of Oman
-              </MenuItem>
-              <MenuItem key={`text_item_${3}`} value={3}>
-                Hidd - Kingdom of Bahrain
-              </MenuItem>
-              <MenuItem key={`text_item_${4}`} value={4}>
-                Khobar - Kingdom of Saudi Arabia
-              </MenuItem>
+              {contactUsData.map((office, index) => (
+                <MenuItem key={index} value={index + 1}>{office.name}</MenuItem>
+              ))}
             </Select>
             {this.state.loader ? (
               <div className={styles.emptyBox}>
@@ -181,41 +173,41 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
             ) : (
               <>
                 <div className={styles.table}>
-                  <div className={styles.trow}>
+                  {office.address && <div className={styles.trow}>
                     <LocationOnIcon className={styles.tdIcon} />
                     <p className={styles.tdText}>
-                      {contactUsData[this.state.selectVal - 1]?.address}
+                      {office.address}
                     </p>
-                  </div>
+                  </div>}
                   <div className={styles.trow}>
                     <LocalPhoneIcon className={styles.tdIcon} />
                     <p className={styles.tdText}>
-                      {contactUsData[this.state.selectVal - 1]?.mobileNo}
+                      <a href={"tel:" + office.mobileNo.replace(/\s/g, "")}>{office.mobileNo}</a>
                     </p>
                   </div>
-                  {contactUsData[this.state.selectVal - 1]?.fax ? (
+                  {office?.fax ? (
                     <div className={styles.trow}>
                       <FaxIcon className={styles.tdIcon} />
                       <p className={styles.tdText}>
-                        {contactUsData[this.state.selectVal - 1]?.fax}
+                        {office?.fax}
                       </p>
                     </div>
                   ) : null}
                   <div className={styles.trow}>
                     <MailOutlineIcon className={styles.tdIcon} />
                     <p className={styles.tdText}>
-                      {contactUsData[this.state.selectVal - 1]?.email}
+                      {office?.email}
                     </p>
                   </div>
                 </div>
-                <iframe
-                  title={contactUsData[this.state.selectVal - 1].name}
-                  src={contactUsData[this.state.selectVal - 1].location}
+                {office.location && <iframe
+                  title={office.name}
+                  src={office.location}
                   className={styles.gMap}
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                ></iframe>
+                ></iframe>}
               </>
             )}
           </div>

@@ -27,16 +27,13 @@ class ProductDetails extends Component<
 > {
   componentDidMount(): void {
     window.scrollTo({ top: 0, behavior: "smooth" });
-    const pathArr = this.props.router.location.pathname.split("/");
-    this.props.fetchAsyncProductDetailData(pathArr[pathArr.length - 1]);
+    this.props.fetchAsyncProductDetailData(this.props.router.params.productId);
   }
 
   componentDidUpdate(prevProps: Readonly<IProductDetailsProps>): void {
     // Check if the product ID in the URL has changed
-    const prevPathArr = prevProps.router.location.pathname.split("/");
-    const currentPathArr = this.props.router.location.pathname.split("/");
-    const prevProductId = prevPathArr[prevPathArr.length - 1];
-    const currentProductId = currentPathArr[currentPathArr.length - 1];
+    const prevProductId = prevProps.router.params.productId;
+    const currentProductId = this.props.router.params.productId;
 
     if (prevProductId !== currentProductId) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -50,10 +47,10 @@ class ProductDetails extends Component<
         <BreadCrumb
           items={[
             { moduleName: "Home", link: "/home" },
-            { moduleName: "Our Products", link: "./../.." },
+            { moduleName: "Our Products", link: "/our-products" },
             {
               moduleName: this.props.product.productCategoryName,
-              link: "./../",
+              link: `/our-products/${this.props.router.params.productCategoryId}`,
             },
             { moduleName: this.props.product.productName, link: "" },
           ]}

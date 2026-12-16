@@ -20,13 +20,14 @@ async function buildContextFromStrapi(): Promise<string> {
     ]);
 
     const categoryList = (cats.docs || [])
-      .map((c: any) => `- ${c.title}: ${c.info || ""}`)
+      .map((c: any) => `- [${c.title}](/our-products/${c.slug}): ${c.info || ""}`)
       .join("\n");
 
     const productList = (prods.docs || [])
       .map((p: any) => {
-        const cat = p.category?.title ?? "";
-        return `- ${p.name} (${cat})${p.company?.name ? " — " + p.company.name : ""}`;
+        if (!p.category?.slug || !p.slug) return "";
+        const cat = p.category.title;
+        return `- [${p.name}](/our-products/${p.category.slug}/${p.slug}) (${cat})${p.company?.name ? " — " + p.company.name : ""}`;
       })
       .join("\n");
 
@@ -35,9 +36,9 @@ async function buildContextFromStrapi(): Promise<string> {
       .join("\n");
 
     const s = settings ?? {};
-    const companyInfo = `Company: ${s.siteName || "Dallas Trading Co. LLC"}
-Dubai: +971 4 363 5500 | Oman: +968 2 459 3041 | Bahrain: +973 3398 8702
-Email: info@dallastrading.net`;
+    const companyInfo = `Company: ${s.companyName || "Dallas Trading Co. LLC"}
+${(s.phoneNumbers ?? []).map((row: any) => row.officeName + ": " + row.phoneNumber).join(" | ")}
+Email: ${s.email || "info@dallastrading.net"}`;
 
     return `COMPANY INFORMATION (live from CMS):
 ${companyInfo}
@@ -116,10 +117,10 @@ INSTRUCTIONS:
 IMPORTANT - LINK FORMATTING:
 - When mentioning pages or products that users can visit, format them as clickable links
 - Use this EXACT format: [Link Text](path)
-- For category pages: [Industrial Cable Glands](/our-products/industrial-cable-glands)
-- For individual products: [A1/A2 Cable Gland by Elite](/our-products/industrial-cable-glands/a1a2-cable-gland)
+- For category pages: [Industrial Cable Glands](/our-products/industrial_cable_glands)
+- For individual products: [A1/A2 Cable Gland by Elite](/our-products/industrial_cable_glands/A1A2_Cable_Gland)
 - For other pages: [About Page](/about), [Contact Page](/contact-us), [Management Team](/management)
-- Product paths are in format: /our-products/{category-slug}/{product-slug}
+- Use only the exact product URLs supplied above, preserving case and underscores. If unsure, link to [Products](/our-products).
 
 INQUIRY GUIDANCE:
 - When users want quotes, suggest they click "Send Inquiry"

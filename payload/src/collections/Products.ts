@@ -10,6 +10,7 @@ export const Products: CollectionConfig = {
   },
   access: { read: () => true },
   fields: [
+    { name: 'originalData', type: 'json', label: 'Original catalogue supplements', admin: { position: 'sidebar', description: 'Additional diagrams, descriptions and catalogue links from the original website.' } },
     {
       name: 'name',
       type: 'text',

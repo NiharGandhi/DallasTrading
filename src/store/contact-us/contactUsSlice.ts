@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { IContactUsData } from "../../utils/models/contact-us.model";
 import { IStore } from "../../utils/models/store.model";
 
@@ -47,7 +47,21 @@ const contactUsSlice = createSlice({
   reducers: {},
 });
 
-export const getContactUsData = (state: IStore) =>
-  state.contactUs.contactUsData;
+export const getContactUsData = createSelector(
+  [(state: IStore) => state.contactUs.contactUsData, (state: IStore) => state.siteSettings.settings],
+  (branches, settings): IContactUsData[] => {
+    if (!settings?.phoneNumbers?.length) return branches;
+    return settings.phoneNumbers.map(row => {
+      const branch = branches.find(b => b.name.split(" - ")[0].toLowerCase() ===
+        row.officeName.split(" - ")[0].trim().toLowerCase());
+      return {
+        name: row.officeName, mobileNo: row.phoneNumber, fax: row.fax || undefined,
+        address: branch?.address || "", location: branch?.location || "",
+        email: branch?.email && branch.email !== "info@dallastrading.net"
+          ? branch.email : settings.email || "info@dallastrading.net",
+      };
+    });
+  }
+);
 
 export default contactUsSlice.reducer;

@@ -57,7 +57,7 @@ class ProductList extends Component<IProductListProps, IProductListStates> {
         <BreadCrumb
           items={[
             { moduleName: "Home", link: "/home" },
-            { moduleName: "Our Products", link: "./../" },
+            { moduleName: "Our Products", link: "/our-products" },
             { moduleName: productCategoryName, link: "" },
           ]}
         />

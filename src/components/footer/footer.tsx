@@ -15,18 +15,18 @@ class Footer extends Component<IFooterProps, IFooterStates> {
     const { settings } = this.props;
 
     const phone = settings?.dubaiPhone ?? "+971 4 363 5500";
-    const email = settings?.email ?? "info@dallastrading.net";
-    const linkedin = settings?.socialLinks?.linkedin ?? "https://www.linkedin.com/in/dallas-trading-co-llc-723306217/";
-    const instagram = settings?.socialLinks?.instagram ?? "https://www.instagram.com/dallastradingdxb/";
+    const email = settings?.email || "info@dallastrading.net";
+    const linkedin = settings?.socialLinks?.linkedin;
+    const instagram = settings?.socialLinks?.instagram;
 
     const contacts = [
       {
         icon: <LocationOnIcon />,
         infoText: "Dubai Industrial City Phase 1, J Block, Warehouse No. 08, P.O. Box 2028, Dubai, United Arab Emirates.",
       },
-      { icon: <CallIcon />, infoText: phone },
-      { icon: <LocalPrintshopIcon />, infoText: "+971 4 429 0088" },
-      { icon: <EmailIcon />, infoText: email },
+      { icon: <CallIcon />, infoText: phone, href: "tel:" + phone.replace(/\s/g, "") },
+      { icon: <LocalPrintshopIcon />, infoText: settings ? settings.dubaiFax : "+971 4 429 0088" },
+      { icon: <EmailIcon />, infoText: email, href: "mailto:" + email },
     ];
 
     const socials = [
@@ -41,10 +41,10 @@ class Footer extends Component<IFooterProps, IFooterStates> {
             <h3 className={styles.heading}>Contacts</h3>
             <table className={styles.table}>
               <tbody>
-                {contacts.map((contact, ind) => (
+                {contacts.filter(item => item.infoText).map((contact, ind) => (
                   <tr key={ind} className={styles.row}>
                     <td className={styles.icon}>{contact.icon}</td>
-                    <td className={styles.text}>{contact.infoText}</td>
+                    <td className={styles.text}>{contact.href ? <a className={styles.link} href={contact.href}>{contact.infoText}</a> : contact.infoText}</td>
                   </tr>
                 ))}
               </tbody>
@@ -54,7 +54,7 @@ class Footer extends Component<IFooterProps, IFooterStates> {
             <h3 className={styles.heading}>Socials</h3>
             <table className={styles.table}>
               <tbody>
-                {socials.map((contact, ind) => (
+                {socials.filter(item => item.link?.trim()).map((contact, ind) => (
                   <tr key={ind} className={styles.row}>
                     <td className={styles.icon}>{contact.icon}</td>
                     <td className={styles.text}>
@@ -85,7 +85,7 @@ class Footer extends Component<IFooterProps, IFooterStates> {
           </div>
         </div>
         <div className={styles.rights}>
-          © 2025 All Rights Reserved.
+          © {new Date().getFullYear()} All Rights Reserved.
         </div>
       </div>
     );

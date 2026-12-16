@@ -227,23 +227,30 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
         : `${STRAPI_URL}${p.downloadFile.url}`)
     : "";
 
+  const original = p.originalData ?? {};
+  const sections = (value: any, fallback: any) =>
+    (Array.isArray(value) ? value : fallback ?? []).map((section: any) => ({
+      ...section,
+      downloadFile: section.downloadFile ? '/uploads/' + encodeURIComponent(section.downloadFile) : '',
+    }));
+
   return {
-    id: p.slug,
-    image: imageUrl(p.image) ?? p.slug,
+    id: original.id ?? p.slug,
+    image: imageUrl(p.image) ?? fallbackImage(p.slug),
     productName: p.name,
     categoryName: p.category?.title ?? "",
     Specification: transformSpecifications(p.specifications),
-    detail: [],
+    detail: original.detail ?? [],
     company: p.company?.name ? [p.company.name] : [],
     companyImg: [],
     description: transformDescription(p.applicationDescription, p.constructionDetails, p.technicalData),
-    detailDescription: p.detailDescription ?? [],
-    detailDescriptionAfterTable: p.detailDescriptionAfterTable ?? [],
+    detailDescription: sections(p.detailDescription, original.detailDescription),
+    detailDescriptionAfterTable: sections(p.detailDescriptionAfterTable, original.detailDescriptionAfterTable),
     productDetailTableData: transformTableData(p.productDetailTableData ?? []),
     customerReviews: p.customerReviews ?? [],
     downloadFile,
-    viewManufacturersCatalogue: "",
-    downloadFiles: {},
+    viewManufacturersCatalogue: original.viewManufacturersCatalogue ?? "",
+    downloadFiles: original.downloadFiles ?? {},
   };
 }
 
@@ -300,9 +307,9 @@ export async function getPartners(): Promise<IPartner[]> {
 export interface ISiteSettings {
   companyName: string;
   tagline: string;
+  phoneNumbers: { officeName: string; phoneNumber: string; fax?: string | null }[];
   dubaiPhone: string;
-  omanPhone: string;
-  bahrainPhone: string;
+  dubaiFax: string;
   email: string;
   navigationLinks: { label: string; path: string }[];
   socialLinks: { linkedin?: string; instagram?: string };
@@ -313,12 +320,14 @@ export async function getSiteSettings(): Promise<ISiteSettings | null> {
   if (!res.ok) return null;
   const a = await res.json();
   if (!a) return null;
+  const phoneNumbers: ISiteSettings["phoneNumbers"] = Array.isArray(a.phoneNumbers) ? a.phoneNumbers : [];
+  const dubai = phoneNumbers.find(row => /\bdubai\b/i.test(row.officeName));
   return {
     companyName: a.companyName ?? "",
     tagline: a.tagline ?? "",
-    dubaiPhone: a.dubaiPhone ?? "",
-    omanPhone: a.omanPhone ?? "",
-    bahrainPhone: a.bahrainPhone ?? "",
+    phoneNumbers,
+    dubaiPhone: dubai?.phoneNumber || phoneNumbers[0]?.phoneNumber || a.dubaiPhone || "+971 4 363 5500",
+    dubaiFax: dubai?.fax || "",
     email: a.email ?? "",
     navigationLinks: a.navigationLinks ?? [],
     socialLinks: a.socialLinks ?? {},
