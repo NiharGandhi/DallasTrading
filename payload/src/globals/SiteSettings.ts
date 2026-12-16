@@ -73,6 +73,39 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      type: 'collapsible',
+      label: 'WhatsApp Widget',
+      admin: { description: 'Floating WhatsApp chat button shown on every page.' },
+      fields: [
+        {
+          name: 'whatsappEnabled',
+          type: 'checkbox',
+          label: 'Enable WhatsApp Widget',
+          defaultValue: true,
+        },
+        {
+          name: 'whatsappNumber',
+          type: 'text',
+          label: 'WhatsApp Number',
+          admin: {
+            placeholder: '971XXXXXXXXX',
+            description: 'Phone number with country code, no + or spaces (e.g. 971501234567).',
+            condition: (data: any) => data?.whatsappEnabled,
+          },
+        },
+        {
+          name: 'whatsappMessage',
+          type: 'text',
+          label: 'Default Message',
+          admin: {
+            placeholder: 'Hello! I\'m interested in your products.',
+            description: 'Pre-filled message when user opens the chat.',
+            condition: (data: any) => data?.whatsappEnabled,
+          },
+        },
+      ],
+    },
+    {
       name: 'navigationLinks',
       type: 'array',
       label: 'Navigation Menu Links',

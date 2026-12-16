@@ -1,14 +1,33 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./WhatsAppWidget.module.scss";
+import { STRAPI_URL } from "../../../services/strapiService";
 
-const WHATSAPP_NUMBER = "971544488aborl"; // Replace with actual number
-const DEFAULT_MESSAGE = "Hello! I'm interested in Dallas Trading products.";
+const FALLBACK_NUMBER = "";
+const FALLBACK_MESSAGE = "Hello! I'm interested in Dallas Trading products.";
 
 const WhatsAppWidget: React.FC = () => {
   const [hover, setHover] = useState(false);
+  const [config, setConfig] = useState<{ enabled: boolean; number: string; message: string } | null>(null);
+
+  useEffect(() => {
+    fetch(`${STRAPI_URL}/api/globals/site-settings`)
+      .then((r) => r.json())
+      .then((data) => {
+        setConfig({
+          enabled: data.whatsappEnabled !== false,
+          number: data.whatsappNumber || FALLBACK_NUMBER,
+          message: data.whatsappMessage || FALLBACK_MESSAGE,
+        });
+      })
+      .catch(() => {
+        setConfig({ enabled: true, number: FALLBACK_NUMBER, message: FALLBACK_MESSAGE });
+      });
+  }, []);
+
+  if (!config || !config.enabled || !config.number) return null;
 
   const handleClick = () => {
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
+    const url = `https://wa.me/${config.number}?text=${encodeURIComponent(config.message)}`;
     window.open(url, "_blank", "noreferrer");
   };
 
