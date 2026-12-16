@@ -7,6 +7,7 @@ import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
 import FaxIcon from "@mui/icons-material/Fax";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import { Select, MenuItem, TextField } from "@mui/material";
+import { ColorField, ImageField, RichTextField } from "./custom-fields";
 
 // ─── Home page blocks — exact replicas with editable props ───────────────────
 
@@ -129,7 +130,7 @@ const TextSectionBlock: React.FC<{
   <div style={section(backgroundColor, paddingY)}>
     <div style={{ maxWidth, margin: "0 auto", textAlign: alignment }}>
       {heading && <h2 style={{ fontSize: 32, fontWeight: 700, color: textColor, marginBottom: 20 }}>{heading}</h2>}
-      {body && <p style={{ fontSize: 16, lineHeight: 1.8, color: textColor, whiteSpace: "pre-wrap" }}>{body}</p>}
+      {body && <div style={{ fontSize: 16, lineHeight: 1.8, color: textColor }} dangerouslySetInnerHTML={{ __html: body }} />}
     </div>
   </div>
 );
@@ -340,7 +341,7 @@ export const puckConfig: Config = {
             company: { type: "text", label: "Main Heading Text" },
             info: { type: "text", label: "Subtitle / Info Line" },
             extraText: { type: "text", label: "Extra Text (smaller, with accent bar)" },
-            imageUrl: { type: "text", label: "Image URL (paste from Payload Media)" },
+            imageUrl: { type: "custom", label: "Image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
           },
           defaultItemProps: { rank: "", company: "Electrical Products & Industrial Solutions", info: "for Commercial Projects", extraText: "30+ Years of Excellence", imageUrl: "" },
         },
@@ -386,7 +387,7 @@ export const puckConfig: Config = {
       label: "Tribute / Profile",
       fields: {
         heading: { type: "text", label: "Heading" },
-        photoUrl: { type: "text", label: "Photo URL (paste from Payload Media)" },
+        photoUrl: { type: "custom", label: "Photo", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
         photoAlt: { type: "text", label: "Photo Description (accessibility)" },
         paragraphs: {
           type: "array",
@@ -412,9 +413,9 @@ export const puckConfig: Config = {
       label: "Text Section",
       fields: {
         heading: { type: "text", label: "Heading (optional)" },
-        body: { type: "textarea", label: "Body Text" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
-        textColor: { type: "text", label: "Text Color (hex)" },
+        body: { type: "custom", label: "Body Text", render: ({ value, onChange }: any) => <RichTextField value={value} onChange={onChange} /> },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
+        textColor: { type: "custom", label: "Text Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         alignment: {
           type: "radio",
           label: "Text Alignment",
@@ -434,7 +435,7 @@ export const puckConfig: Config = {
     ImageBanner: {
       label: "Image Banner",
       fields: {
-        imageUrl: { type: "text", label: "Image URL" },
+        imageUrl: { type: "custom", label: "Image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
         overlayHeading: { type: "text", label: "Heading over image (optional)" },
         overlaySubtext: { type: "text", label: "Subtext over image (optional)" },
         overlayColor: { type: "text", label: "Overlay Color (e.g. rgba(0,0,0,0.5))" },
@@ -457,7 +458,7 @@ export const puckConfig: Config = {
       label: "Office Locations",
       fields: {
         heading: { type: "text", label: "Section Heading" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         offices: {
           type: "array",
           label: "Offices",
@@ -488,7 +489,7 @@ export const puckConfig: Config = {
         heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "Partners")' },
         subtitle: { type: "text", label: "Subtitle" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading1: "Our", heading2: "Partners", subtitle: "Authorized Distributors of Leading Global Brands", backgroundColor: "#ffffff" },
       render: PartnersSectionBlock as any,
@@ -501,7 +502,7 @@ export const puckConfig: Config = {
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "News")' },
         subtitle: { type: "text", label: "Subtitle" },
         limit: { type: "number", label: "Number of articles to show" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading1: "Recent", heading2: "News", subtitle: "Stay Updated with Our Latest Announcements", limit: 3, backgroundColor: "#f4f6f8" },
       render: RecentNewsSectionBlock as any,
@@ -515,7 +516,7 @@ export const puckConfig: Config = {
           type: "array",
           label: "Product Cards (add 4 for the standard 2×2 layout)",
           arrayFields: {
-            imageUrl: { type: "text", label: "Image URL (paste from Payload Media)" },
+            imageUrl: { type: "custom", label: "Image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
             altText: { type: "text", label: "Image description" },
             info: { type: "textarea", label: "Card description text" },
             linkId: { type: "text", label: "Product category ID (e.g. industrial_plugs_and_sockets)" },
@@ -542,8 +543,8 @@ export const puckConfig: Config = {
         subtext: { type: "text", label: "Subtext" },
         buttonLabel: { type: "text", label: "Button Label" },
         buttonLink: { type: "text", label: "Button Link (e.g. /contact-us)" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
-        buttonColor: { type: "text", label: "Button Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
+        buttonColor: { type: "custom", label: "Button Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading: "Get In Touch", subtext: "Contact our team today", buttonLabel: "Contact Us", buttonLink: "/contact-us", backgroundColor: "#1a2a4a", buttonColor: "#c8a84b" },
       render: CtaBlock as any,
@@ -555,7 +556,7 @@ export const puckConfig: Config = {
         heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "Team")' },
         subtitle: { type: "text", label: "Subtitle" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading1: "Our", heading2: "Team", subtitle: "Meet the people behind Dallas Trading", backgroundColor: "#f4f6f8" },
       render: TeamSectionBlock as any,
@@ -566,7 +567,7 @@ export const puckConfig: Config = {
       fields: {
         heading: { type: "text", label: "Section Heading" },
         subtext: { type: "text", label: "Intro text above the form" },
-        backgroundColor: { type: "text", label: "Background Color (hex)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading: "Send Us a Message", subtext: "For general enquiries please contact us using the form below.", backgroundColor: "#ffffff" },
       render: ContactFormBlock as any,
@@ -617,7 +618,7 @@ export const puckConfig: Config = {
             { label: "Custom", value: "custom" },
           ],
         },
-        customColor: { type: "text", label: "Custom Color (hex)" },
+        customColor: { type: "custom", label: "Custom Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         size: { type: "text", label: "Font Size (rem, e.g. 2.5)" },
         fontWeight: {
           type: "select",
@@ -649,7 +650,7 @@ export const puckConfig: Config = {
     Paragraph: {
       label: "Paragraph",
       fields: {
-        text: { type: "textarea", label: "Text" },
+        text: { type: "custom", label: "Text", render: ({ value, onChange }: any) => <RichTextField value={value} onChange={onChange} /> },
         align: {
           type: "radio",
           label: "Alignment",
@@ -671,7 +672,7 @@ export const puckConfig: Config = {
             { label: "Custom", value: "custom" },
           ],
         },
-        customColor: { type: "text", label: "Custom Color (hex)" },
+        customColor: { type: "custom", label: "Custom Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         size: {
           type: "select",
           label: "Font Size",
@@ -782,7 +783,7 @@ export const puckConfig: Config = {
             { label: "Custom", value: "custom" },
           ],
         },
-        customColor: { type: "text", label: "Custom Color (hex)" },
+        customColor: { type: "custom", label: "Custom Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         width: { type: "text", label: "Width (px)" },
         paddingTop: { type: "text", label: "Padding Top (rem)" },
         paddingBottom: { type: "text", label: "Padding Bottom (rem)" },
@@ -801,9 +802,9 @@ export const puckConfig: Config = {
     Section: {
       label: "Section",
       fields: {
-        backgroundColor: { type: "text", label: "Background Color (hex or name)" },
+        backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
         heading: { type: "text", label: "Heading (optional)" },
-        body: { type: "textarea", label: "Body Text (optional)" },
+        body: { type: "custom", label: "Body Text", render: ({ value, onChange }: any) => <RichTextField value={value} onChange={onChange} /> },
         textAlign: {
           type: "radio",
           label: "Text Alignment",

@@ -85,16 +85,14 @@ export const ParagraphBlock: React.FC<ParagraphBlockProps> = ({
   const sizeMap: Record<string, string> = { small: "0.875rem", normal: "1.1rem", large: "1.3rem" };
   return (
     <div style={{ padding: `${paddingTop}rem ${paddingRight}vw ${paddingBottom}rem ${paddingLeft}vw`, width: "100%" }}>
-      <p style={{
+      <div style={{
         textAlign: align,
         color: colorMap[color] ?? customColor,
         fontSize: sizeMap[size],
         lineHeight: 1.75,
         maxWidth: maxWidth ? `${maxWidth}px` : undefined,
         margin: align === "center" ? "0 auto" : "0",
-      }}>
-        {text}
-      </p>
+      }} dangerouslySetInnerHTML={{ __html: text }} />
     </div>
   );
 };
@@ -303,7 +301,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         <h2 style={{ color: tc, fontWeight: 700, fontSize: "2rem", marginBottom: "1rem", textAlign, margin: `0 0 1rem` }}>{heading}</h2>
       )}
       {body && (
-        <p style={{ color: tc, fontSize: "1.1rem", lineHeight: 1.75, textAlign, margin: 0 }}>{body}</p>
+        <div style={{ color: tc, fontSize: "1.1rem", lineHeight: 1.75, textAlign, margin: 0 }} dangerouslySetInnerHTML={{ __html: body }} />
       )}
     </div>
   );

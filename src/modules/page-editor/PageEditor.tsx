@@ -277,11 +277,8 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 // ─── Clean Puck theme — matches demo.puckeditor.com dark style ──────────────
 
 const PUCK_THEME_CSS = `
-/* ── 1. Brand accent — red instead of Puck's default blue ────────────── */
+/* ── Unified light theme with red accent ─────────────────────────────── */
 :root {
-  --puck-color-azure-01: #111827;
-  --puck-color-azure-02: #1f2937;
-  --puck-color-azure-03: #374151;
   --puck-color-azure-04: #ee3342;
   --puck-color-azure-05: #ee3342;
   --puck-color-azure-06: #ee3342;
@@ -293,94 +290,19 @@ const PUCK_THEME_CSS = `
   --puck-color-azure-12: rgba(238,51,66,0.03);
 }
 
-/* ── 2. Left sidebar — dark like Puck demo ───────────────────────────── */
+/* ── Left sidebar — light, consistent with rest ─────────────────────── */
 [class*="_Sidebar--left"] {
-  background: #1a1a1e !important;
-  border-inline-end: 1px solid rgba(255,255,255,0.06) !important;
-}
-[class*="_Sidebar--left"] [class*="SidebarSection-title"] {
-  background: transparent !important;
-  color: rgba(255,255,255,0.4) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
-  border-top: none !important;
-  text-transform: uppercase !important;
-  font-size: 10px !important;
-  letter-spacing: 0.1em !important;
-  font-weight: 600 !important;
-}
-[class*="_Sidebar--left"] [class*="SidebarSection-content"] {
-  background: transparent !important;
-}
-[class*="_Sidebar--left"] [class*="SidebarSection"] {
-  color: rgba(255,255,255,0.7) !important;
-  border-bottom: none !important;
-}
-[class*="_Sidebar--left"] [class*="SidebarSection-heading"] {
-  color: rgba(255,255,255,0.3) !important;
+  background: #fafbfc !important;
+  border-inline-end: 1px solid #e5e7eb !important;
 }
 
-/* Category headers */
-[class*="_Sidebar--left"] [class*="ComponentList-title"] {
-  color: rgba(255,255,255,0.35) !important;
-  font-weight: 600 !important;
-  font-size: 10px !important;
-  letter-spacing: 0.1em !important;
-  text-transform: uppercase !important;
-}
-[class*="_Sidebar--left"] [class*="ComponentList-title"]:hover {
-  color: rgba(255,255,255,0.5) !important;
-}
-[class*="_Sidebar--left"] [class*="ComponentList-titleIcon"] {
-  color: rgba(255,255,255,0.25) !important;
-}
-
-/* Draggable component items */
-[class*="_Sidebar--left"] [class*="DrawerItem-draggable"] {
-  background: rgba(255,255,255,0.04) !important;
-  border: 1px solid rgba(255,255,255,0.06) !important;
-  color: rgba(255,255,255,0.75) !important;
-  border-radius: 6px !important;
-  transition: all 0.15s ease !important;
-}
-[class*="_Sidebar--left"] [class*="DrawerItem-draggable"]:hover {
-  background: rgba(255,255,255,0.08) !important;
-  border-color: rgba(255,255,255,0.12) !important;
-  color: #fff !important;
-}
-[class*="_Sidebar--left"] [class*="DrawerItem-name"] {
-  font-weight: 500 !important;
-  font-size: 13px !important;
-}
-[class*="_Sidebar--left"] [class*="DragIcon"] {
-  color: rgba(255,255,255,0.15) !important;
-}
-
-/* Breadcrumbs */
-[class*="_Sidebar--left"] [class*="SidebarSection-breadcrumb"] {
-  color: rgba(255,255,255,0.5) !important;
-}
-[class*="_Sidebar--left"] [class*="SidebarSection-breadcrumbLabel"] {
-  color: rgba(238,51,66,0.9) !important;
-}
-
-/* Layer tree */
-[class*="_Sidebar--left"] [class*="LayerTree"] { color: rgba(255,255,255,0.7) !important; }
-[class*="_Sidebar--left"] [class*="Layer-clickable"]:hover { background: rgba(255,255,255,0.05) !important; }
-[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-clickable"] { background: rgba(238,51,66,0.12) !important; }
-[class*="_Sidebar--left"] [class*="Layer-name"] { color: rgba(255,255,255,0.7) !important; }
-[class*="_Sidebar--left"] [class*="Layer--isSelected"] [class*="Layer-name"] { color: #fff !important; font-weight: 600 !important; }
-[class*="_Sidebar--left"] [class*="Layer-icon"],
-[class*="_Sidebar--left"] [class*="Layer-zoneIcon"],
-[class*="_Sidebar--left"] [class*="Layer-chevron"] { color: rgba(255,255,255,0.2) !important; }
-[class*="_Sidebar--left"] [class*="LayerTree-zoneTitle"] { color: rgba(255,255,255,0.3) !important; font-size: 10px !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; }
-
-/* ── 3. Right sidebar ────────────────────────────────────────────────── */
+/* ── Right sidebar ───────────────────────────────────────────────────── */
 [class*="_Sidebar--right"] {
-  background: #fff !important;
+  background: #fafbfc !important;
   border-inline-start: 1px solid #e5e7eb !important;
 }
 
-/* ── 4. Canvas ───────────────────────────────────────────────────────── */
+/* ── Canvas ──────────────────────────────────────────────────────────── */
 [class*="_PuckCanvas"] {
   background: #f0f2f5 !important;
 }
@@ -393,16 +315,7 @@ const PUCK_THEME_CSS = `
   border-radius: 8px !important;
 }
 
-/* ── 5. Action bar ───────────────────────────────────────────────────── */
-[class*="_ActionBar_"] {
-  background: #1a1a1e !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
-}
-[class*="_ActionBar-action"]:hover { background: rgba(238,51,66,0.15) !important; color: #ee3342 !important; }
-[class*="_ActionBar-label"] { color: rgba(255,255,255,0.6) !important; font-size: 11px !important; }
-
-/* ── 6. Buttons — Publish is red ─────────────────────────────────────── */
+/* ── Buttons — Publish is red ────────────────────────────────────────── */
 [class*="_Button--primary"] {
   background: #ee3342 !important;
   border-radius: 8px !important;
@@ -412,12 +325,13 @@ const PUCK_THEME_CSS = `
   background: #d12836 !important;
 }
 
-/* ── 7. Scrollbars ───────────────────────────────────────────────────── */
-[class*="_Sidebar--left"]::-webkit-scrollbar, [class*="_Sidebar--left"] *::-webkit-scrollbar { width: 5px; }
-[class*="_Sidebar--left"]::-webkit-scrollbar-track, [class*="_Sidebar--left"] *::-webkit-scrollbar-track { background: transparent; }
-[class*="_Sidebar--left"]::-webkit-scrollbar-thumb, [class*="_Sidebar--left"] *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+/* ── Action bar ──────────────────────────────────────────────────────── */
+[class*="_ActionBar_"] {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
+}
 
-/* ── 8. PuckLayout ───────────────────────────────────────────────────── */
+/* ── Clean borders ───────────────────────────────────────────────────── */
 [class*="_PuckLayout-inner"] { border: none !important; }
 `;
 
