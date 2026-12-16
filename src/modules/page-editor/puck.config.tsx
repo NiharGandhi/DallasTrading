@@ -12,7 +12,8 @@ import { ColorField, ImageField, RichTextField } from "./custom-fields";
 // ─── Home page blocks — exact replicas with editable props ───────────────────
 
 import HeroCarouselBlock, { HeroSlide } from "./blocks/HeroCarouselBlock";
-import ProductsPreviewBlock, { ProductCard } from "./blocks/ProductsPreviewBlock";
+import { CategoryPicker } from "./blocks/CategoryPicker";
+import ProductsPreviewBlock from "./blocks/ProductsPreviewBlock";
 import TributeSectionBlock, { TributeParagraph } from "./blocks/TributeSectionBlock";
 import StatsSectionBlock, { StatItem } from "./blocks/StatsSectionBlock";
 import {
@@ -529,12 +530,16 @@ export const puckConfig: Config = {
           type: "array",
           label: "Product Cards (add 4 for the standard 2×2 layout)",
           arrayFields: {
-            imageUrl: { type: "custom", label: "Image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
-            altText: { type: "text", label: "Image description" },
-            info: { type: "textarea", label: "Card description text" },
-            linkId: { type: "text", label: "Product category ID (e.g. industrial_plugs_and_sockets)" },
+            linkId: { type: "custom", render: ({ value, onChange }: any) => <CategoryPicker value={value} onChange={onChange} /> },
+            source: { type: "radio", label: "Card content", options: [
+              { label: "Use category", value: "category" },
+              { label: "Custom", value: "custom" },
+            ] },
+            imageUrl: { type: "custom", label: "Custom image", render: ({ value, onChange }: any) => <ImageField value={value} onChange={onChange} /> },
+            altText: { type: "text", label: "Custom title" },
+            info: { type: "textarea", label: "Custom description" },
           },
-          defaultItemProps: { imageUrl: "", altText: "", info: "Product description here.", linkId: "" },
+          defaultItemProps: { source: "category", imageUrl: "", altText: "", info: "", linkId: "" },
         },
       },
       defaultProps: {

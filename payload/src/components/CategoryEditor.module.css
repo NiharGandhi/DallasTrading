@@ -1,0 +1,14 @@
+.preview, .position, .products { margin-bottom: 2rem; min-width: 0; }
+.preview small, .position small, .products small { display: block; margin: .55rem 0; line-height: 1.5; color: var(--theme-elevation-650); }
+.card { background: white; overflow-wrap: anywhere; padding: 0 24px 26px; margin: 1rem 0; border-radius: 16px; border: 1px solid var(--theme-elevation-150); font-family: Inter, 'Segoe UI', sans-serif; }
+.card img, .empty { display: grid; place-items: center; width: 100%; height: 240px; object-fit: contain; padding: 32px 0 16px; color: #576979; text-align: center; }
+.card strong { display: block; text-align: center; color: #003c75; font-size: 20px; line-height: 1.3; letter-spacing: -.02em; }
+.card p { margin: 12px 0 0; color: #526173; font-size: 14px; line-height: 1.6; }
+.position select { display: block; width: 100%; margin-top: .5rem; background: var(--theme-input-bg); color: inherit; border: 1px solid var(--theme-elevation-250); padding: .85rem; border-radius: 4px; font: inherit; }
+.position option { background: var(--theme-bg); }
+.products { border-top: 1px solid var(--theme-elevation-150); padding-top: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: .8rem; margin: 1rem 0; }
+.grid a { display: flex; align-items: center; gap: 1rem; border-radius: 8px; border: 1px solid var(--theme-elevation-150); padding: .75rem; text-decoration: none; overflow-wrap: anywhere; }
+.grid a:hover { background: var(--theme-elevation-50); }
+.grid img { width: 64px; height: 64px; object-fit: contain; background: white; border-radius: 4px; padding: 4px; }
+.grid small { margin: .2rem 0 0; }

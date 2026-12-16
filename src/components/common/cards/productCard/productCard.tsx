@@ -53,12 +53,12 @@ class ProducCard extends React.Component<
         onClick={this.props.handleClick}
       >
         <Card className={styles.card}>
-          <CardMedia
+          {image && <CardMedia
             component="img"
             image={image}
             className={styles.cardImg}
             alt={title}
-          />
+          />}
           <CardContent>
             <Typography
               gutterBottom

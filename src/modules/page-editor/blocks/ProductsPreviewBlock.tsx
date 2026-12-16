@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useCategories } from "./CategoryPicker";
 import Aos from "aos";
 import "aos/dist/aos.css";
 import { useNavigate } from "react-router-dom";
@@ -10,15 +11,27 @@ export type ProductCard = {
   altText: string;
   info: string;
   linkId: string;
+  source?: "category" | "custom";
 };
 
 interface Props {
   buttonLabel: string;
   products: ProductCard[];
+  firstFour?: boolean;
 }
 
-export default function ProductsPreviewBlock({ buttonLabel = "View All Products", products = [] }: Props) {
+export default function ProductsPreviewBlock({ buttonLabel = "View All Products", products = [], firstFour }: Props) {
   const navigate = useNavigate();
+  const { categories } = useCategories();
+  const cards = firstFour ? (categories ?? []).slice(0, 4).map(c => ({
+    linkId: c.id, imageUrl: c.image, altText: c.title, info: c.info,
+  })) : products.flatMap(card => {
+    if (!categories) return [card];
+    const category = categories.find(c => c.id === card.linkId);
+    if (!category) return [];
+    if (card.source === "custom") return [card];
+    return [{ ...card, imageUrl: category.image, altText: category.title, info: category.info }];
+  });
 
   useEffect(() => {
     Aos.init();
@@ -36,7 +49,7 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
       </div>
 
       <div className={styles.products}>
-        {products.map((product, i) => (
+        {cards.map((product, i) => (
           <div
             key={i}
             className={styles.card}
@@ -47,16 +60,13 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
             data-aos-once="true"
             onClick={() => navigate(`/our-products/${product.linkId}`)}
           >
-            <div className={styles.cardLeft}>
-              {product.imageUrl ? (
+            {product.imageUrl && (
+              <div className={styles.cardLeft}>
                 <img src={product.imageUrl} alt={product.altText || product.info} />
-              ) : (
-                <div style={{ width: "100%", height: 200, background: "#f0f0f0", display: "flex", alignItems: "center", justifyContent: "center", color: "#ccc", fontSize: 13 }}>
-                  No image
-                </div>
-              )}
-            </div>
-            <div className={styles.cardRight}>
+              </div>
+            )}
+            <div className={styles.cardRight} style={product.imageUrl ? undefined : { width: "100%" }}>
+              <strong style={{ color: "#003c75" }}>{product.altText}</strong>
               <p>{product.info}</p>
             </div>
           </div>

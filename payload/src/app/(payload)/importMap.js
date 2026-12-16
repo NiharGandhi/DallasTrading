@@ -1,4 +1,7 @@
 import { InviteUser as InviteUser_3faa30a63c3cd21891d3a0d81581575f } from '../../components/InviteUser'
+import { CardPreview as CardPreview_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
+import { CategoryPosition as CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
+import { CategoryProducts as CategoryProducts_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -33,6 +36,9 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/InviteUser#InviteUser": InviteUser_3faa30a63c3cd21891d3a0d81581575f,
+  "/components/CategoryEditor#CardPreview": CardPreview_93917c1b7d7dbe962db3952a8d974cb0,
+  "/components/CategoryEditor#CategoryPosition": CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0,
+  "/components/CategoryEditor#CategoryProducts": CategoryProducts_93917c1b7d7dbe962db3952a8d974cb0,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

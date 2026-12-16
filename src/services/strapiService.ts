@@ -92,7 +92,7 @@ export async function getProductCategories(): Promise<IProductsCategoryData[]> {
   const items = await payloadGet("product-categories", "&sort=order");
   return items.map((c: any) => ({
     id: c.slug,
-    image: imageUrl(c.image) ?? c.slug,
+    image: imageUrl(c.image) ?? "",
     title: c.title,
     info: c.info || "",
   }));
@@ -111,8 +111,8 @@ export async function getProductsByCategory(
   const categoryTitle =
     items.length > 0
       ? (items[0].category?.title ?? "")
-      : categorySlug
-          .split("-")
+      : (await getProductCategories()).find(category => category.id === categorySlug)?.title ?? categorySlug
+          .split(/[-_]/)
           .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
           .join(" ");
 
