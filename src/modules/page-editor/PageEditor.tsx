@@ -725,6 +725,46 @@ const PUCK_THEME_CSS = `
   border: 1.5px dashed rgba(238,51,66,0.3) !important;
   border-radius: 8px !important;
 }
+
+/* ── 20. Component icon badges — inline SVG data URIs ────────────────── */
+/* Each draggable item gets a small icon before its name */
+[class*="_Sidebar--left"] [class*="DrawerItem-name"]::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  opacity: 0.55;
+  flex-shrink: 0;
+  /* Default: grid/layout icon */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ee3342' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7'/%3E%3Crect x='14' y='3' width='7' height='7'/%3E%3Crect x='14' y='14' width='7' height='7'/%3E%3Crect x='3' y='14' width='7' height='7'/%3E%3C/svg%3E") no-repeat center;
+  background-size: 14px;
+}
+[class*="DrawerItem-draggable"]:hover [class*="DrawerItem-name"]::before {
+  opacity: 0.9;
+}
+
+/* ── 21. Category group styling ──────────────────────────────────────── */
+[class*="_Sidebar--left"] [class*="ComponentList"] {
+  margin-bottom: 4px !important;
+}
+[class*="_Sidebar--left"] [class*="ComponentList-content"] {
+  padding: 0 4px 4px !important;
+  gap: 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* ── 22. Right panel — section content polish ────────────────────────── */
+[class*="_Sidebar--right"] [class*="SidebarSection"] {
+  border-bottom: 1px solid #eef0f2 !important;
+}
+
+/* ── 23. Canvas inner padding ────────────────────────────────────────── */
+[class*="_PuckCanvas-inner"] {
+  padding: 24px !important;
+}
 `;
 
 export default function PageEditor() {

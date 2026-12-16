@@ -313,9 +313,24 @@ export const puckConfig: Config = {
     render: ({ children, title }: any) => <div data-page-title={title} style={{ width: "100%", overflowX: "hidden" }}>{children}</div>,
   },
 
+  categories: {
+    "Page Sections": {
+      components: ["HeroCarousel", "StatsSection", "TributeSection", "ProductsPreview", "TextSection", "ImageBanner", "CallToAction", "Spacer"],
+      title: "Page Sections",
+    },
+    "Data Sections": {
+      components: ["PartnersSection", "RecentNewsSection", "TeamSection", "OfficesSection", "ContactForm"],
+      title: "Data Sections",
+    },
+    "Content": {
+      components: ["Heading", "Paragraph", "Button", "Divider", "Section"],
+      title: "Content Blocks",
+    },
+  },
+
   components: {
     HeroCarousel: {
-      label: "🖼 Hero Carousel (Slider)",
+      label: "Hero Carousel",
       fields: {
         slides: {
           type: "array",
@@ -341,7 +356,7 @@ export const puckConfig: Config = {
     },
 
     StatsSection: {
-      label: "📊 Statistics / About Us",
+      label: "Statistics Section",
       fields: {
         heading: { type: "text", label: "Section Heading" },
         stats: {
@@ -368,7 +383,7 @@ export const puckConfig: Config = {
     },
 
     TributeSection: {
-      label: "🕊 Person Tribute / Profile",
+      label: "Tribute / Profile",
       fields: {
         heading: { type: "text", label: "Heading" },
         photoUrl: { type: "text", label: "Photo URL (paste from Payload Media)" },
@@ -394,7 +409,7 @@ export const puckConfig: Config = {
     },
 
     TextSection: {
-      label: "📝 Text Section",
+      label: "Text Section",
       fields: {
         heading: { type: "text", label: "Heading (optional)" },
         body: { type: "textarea", label: "Body Text" },
@@ -417,7 +432,7 @@ export const puckConfig: Config = {
     },
 
     ImageBanner: {
-      label: "🖼 Image Banner",
+      label: "Image Banner",
       fields: {
         imageUrl: { type: "text", label: "Image URL" },
         overlayHeading: { type: "text", label: "Heading over image (optional)" },
@@ -439,7 +454,7 @@ export const puckConfig: Config = {
     },
 
     OfficesSection: {
-      label: "📍 Office Locations",
+      label: "Office Locations",
       fields: {
         heading: { type: "text", label: "Section Heading" },
         backgroundColor: { type: "text", label: "Background Color (hex)" },
@@ -468,7 +483,7 @@ export const puckConfig: Config = {
     },
 
     PartnersSection: {
-      label: "🤝 Our Partners",
+      label: "Partners",
       fields: {
         heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "Partners")' },
@@ -480,7 +495,7 @@ export const puckConfig: Config = {
     },
 
     RecentNewsSection: {
-      label: "📰 Recent News",
+      label: "Recent News",
       fields: {
         heading1: { type: "text", label: 'Heading Word 1 (e.g. "Recent")' },
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "News")' },
@@ -493,7 +508,7 @@ export const puckConfig: Config = {
     },
 
     ProductsPreview: {
-      label: "🔌 Products Preview",
+      label: "Products Preview",
       fields: {
         buttonLabel: { type: "text", label: "Button Label" },
         products: {
@@ -521,7 +536,7 @@ export const puckConfig: Config = {
     },
 
     CallToAction: {
-      label: "📣 Call To Action Button",
+      label: "Call To Action",
       fields: {
         heading: { type: "text", label: "Heading" },
         subtext: { type: "text", label: "Subtext" },
@@ -535,7 +550,7 @@ export const puckConfig: Config = {
     },
 
     TeamSection: {
-      label: "👥 Our Team",
+      label: "Team Section",
       fields: {
         heading1: { type: "text", label: 'Heading Word 1 (e.g. "Our")' },
         heading2: { type: "text", label: 'Heading Word 2 (e.g. "Team")' },
@@ -547,7 +562,7 @@ export const puckConfig: Config = {
     },
 
     ContactForm: {
-      label: "✉️ Contact Form",
+      label: "Contact Form",
       fields: {
         heading: { type: "text", label: "Section Heading" },
         subtext: { type: "text", label: "Intro text above the form" },
@@ -558,7 +573,7 @@ export const puckConfig: Config = {
     },
 
     Spacer: {
-      label: "⬜ Spacer",
+      label: "Spacer",
       fields: {
         height: { type: "number", label: "Height in pixels" },
         backgroundColor: { type: "text", label: "Color (use 'transparent' for invisible)" },
@@ -570,7 +585,7 @@ export const puckConfig: Config = {
     // ── Simple content blocks ──────────────────────────────────────────────────
 
     Heading: {
-      label: "T Heading",
+      label: "Heading",
       fields: {
         text: { type: "text", label: "Text" },
         level: {
@@ -632,7 +647,7 @@ export const puckConfig: Config = {
     },
 
     Paragraph: {
-      label: "¶ Paragraph",
+      label: "Paragraph",
       fields: {
         text: { type: "textarea", label: "Text" },
         align: {
@@ -688,7 +703,7 @@ export const puckConfig: Config = {
     },
 
     Button: {
-      label: "⬛ Button",
+      label: "Button",
       fields: {
         label: { type: "text", label: "Button Label" },
         link: { type: "text", label: "Link (URL or /path)" },
@@ -745,7 +760,7 @@ export const puckConfig: Config = {
     },
 
     Divider: {
-      label: "— Divider",
+      label: "Divider",
       fields: {
         style: {
           type: "select",
@@ -784,7 +799,7 @@ export const puckConfig: Config = {
     },
 
     Section: {
-      label: "▬ Section / Color Band",
+      label: "Section",
       fields: {
         backgroundColor: { type: "text", label: "Background Color (hex or name)" },
         heading: { type: "text", label: "Heading (optional)" },
