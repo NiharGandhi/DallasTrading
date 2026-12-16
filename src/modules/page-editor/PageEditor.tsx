@@ -309,7 +309,15 @@ const PUCK_THEME_CSS = `
 [class*="_PuckCanvas-root"] {
   box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06) !important;
   border-radius: 8px !important;
-  overflow: hidden !important;
+  /* With iframe mode disabled the canvas itself scrolls the page. */
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+[class*="_PuckCanvas-root"] [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 [class*="_PuckPreview-frame"] {
   border-radius: 8px !important;
