@@ -92,7 +92,6 @@ export const SiteSettings: GlobalConfig = {
           admin: {
             placeholder: '971XXXXXXXXX',
             description: 'Phone number with country code, no + or spaces (e.g. 971501234567).',
-            condition: (data: any) => data?.whatsappEnabled,
           },
         },
         {
@@ -102,7 +101,6 @@ export const SiteSettings: GlobalConfig = {
           admin: {
             placeholder: 'Hello! I\'m interested in your products.',
             description: 'Pre-filled message when user opens the chat.',
-            condition: (data: any) => data?.whatsappEnabled,
           },
         },
       ],
