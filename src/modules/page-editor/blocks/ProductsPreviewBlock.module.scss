@@ -1,7 +1,7 @@
 @import "../../../style/index.scss";
 
 .ourProducts {
-  width: 100vw;
+  width: 100%;
   box-sizing: border-box;
   padding: $commonPaddingForSides;
   padding-top: calc(#{$windowWidth} * 0.05);
@@ -124,9 +124,9 @@
     .cardRight {
       width: 40%;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start; overflow-wrap: anywhere;
       white-space: normal;
       padding: 0 1em;
       box-sizing: border-box;
@@ -164,6 +164,37 @@
           font-size: 0.8rem;
         }
       }
+    }
+  }
+}
+
+.ourProducts {
+  container-type: inline-size;
+  .heading { flex-wrap: wrap; gap: 1rem; }
+  .heading .headingText { width: auto; }
+  .viewAllBtn { width: auto; height: auto; min-height: 3rem; }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    padding: 0;
+    @container (max-width: 700px) { grid-template-columns: 1fr; }
+  }
+  .card {
+    width: 100%;
+    align-items: center;
+    .cardLeft { width: 42%; }
+    .cardRight {
+      flex: 1;
+      min-width: 0;
+      padding: 0 0 0 1rem;
+      p { margin: .5rem 0 0; font-size: clamp(.9rem, 1.5cqi, 1.2rem); line-height: 1.4; }
+    }
+    @container (max-width: 950px) {
+      flex-direction: column;
+      gap: 1rem;
+      .cardLeft { width: 65%; }
+      .cardRight { width: 100%; padding: 0; }
     }
   }
 }

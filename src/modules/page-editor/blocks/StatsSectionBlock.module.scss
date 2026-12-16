@@ -150,3 +150,28 @@
     }
   }
 }
+
+.aboutUsContainer {
+  width: 100%;
+  container-type: inline-size;
+  .aboutData {
+    margin-top: 0;
+    gap: 4cqi;
+    flex-direction: row;
+    @container (max-width: 620px) { flex-direction: column; }
+    .col1, .col2 {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      margin: 0;
+      .data {
+        gap: 2cqi;
+        justify-content: flex-start;
+        margin: 1rem 0;
+        overflow-wrap: anywhere;
+        .numbers { margin: 0; font-size: clamp(2rem, 6cqi, 6rem); line-height: 1.2; }
+        .info { margin: 0; font-size: clamp(1rem, 2cqi, 2rem); }
+      }
+    }
+  }
+}
