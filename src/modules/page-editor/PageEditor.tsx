@@ -17,7 +17,7 @@ function useAuth() {
   useEffect(() => {
     if (!token) { setChecking(false); return; }
     fetch(`${CMS_URL}/api/users/me`, { headers: { Authorization: `JWT ${token}` } })
-      .then((r) => { if (!r.ok) { setToken(null); sessionStorage.removeItem("dt_editor_token"); } })
+      .then(async (r) => { if (!r.ok || !(await r.json()).user) { setToken(null); sessionStorage.removeItem("dt_editor_token"); } })
       .catch(() => { setToken(null); sessionStorage.removeItem("dt_editor_token"); })
       .finally(() => setChecking(false));
   }, []); // eslint-disable-line
@@ -32,8 +32,10 @@ function useAuth() {
     if (!res.ok) { setError("Invalid email or password."); return; }
     const data = await res.json();
     const t = data.token;
+    if (!t) { setError("No CMS session received."); return; }
     sessionStorage.setItem("dt_editor_token", t);
     setToken(t);
+    return true;
   };
 
   const logout = () => { sessionStorage.removeItem("dt_editor_token"); setToken(null); };
@@ -365,11 +367,15 @@ export default function PageEditor() {
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   // Load page data when slug is known and user is logged in
+  const [reauth, setReauth] = useState(false);
+  const [failure, setFailure] = useState("Publish failed");
+  // A renewed session must not reload the page over unsaved edits.
+  const signedIn = Boolean(token);
   useEffect(() => {
-    if (!slug || !token) return;
+    if (!slug || !signedIn) return;
     setLoading(true);
     fetch(`${CMS_URL}/api/pages?where[slug][equals]=${slug}&limit=1`, {
-      headers: { Authorization: `JWT ${token}` },
+      headers: { Authorization: `JWT ${sessionStorage.getItem("dt_editor_token")}` },
     })
       .then((r) => r.json())
       .then((d) => {
@@ -381,7 +387,7 @@ export default function PageEditor() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [slug, token]);
+  }, [slug, signedIn]);
 
   const handlePublish = useCallback(async (data: any) => {
     if (!pageId || !token) return;
@@ -392,9 +398,20 @@ export default function PageEditor() {
         headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
         body: JSON.stringify({ puckLayout: data }),
       });
+      if (res.status === 401 || res.status === 403) {
+        setFailure("Publish denied. Check CMS permissions.");
+        setSaveStatus("error");
+        const me = await fetch(`${CMS_URL}/api/users/me`, {
+          headers: { Authorization: `JWT ${token}` },
+        });
+        if (me.status === 401 || (me.ok && !(await me.json()).user)) setReauth(true);
+        return;
+      }
+      setFailure(`Publish failed (${res.status})`);
       setSaveStatus(res.ok ? "saved" : "error");
       setTimeout(() => setSaveStatus("idle"), 3000);
     } catch {
+      setFailure("Unable to reach CMS");
       setSaveStatus("error");
       setTimeout(() => setSaveStatus("idle"), 3000);
     }
@@ -433,7 +450,7 @@ export default function PageEditor() {
             <>
               {saveStatus !== "idle" && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#16a34a" : "#6b7280" }}>
-                  {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved" : "Error"}
+                  {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved" : failure}
                 </span>
               )}
               <button
@@ -461,6 +478,13 @@ export default function PageEditor() {
           ),
         }}
       />
+      {reauth && <LoginForm error={error || "Session expired. Sign in, then click Publish again. Your edits are still here."}
+        onLogin={async (email, password) => {
+          if (await login(email, password)) {
+            setReauth(false);
+            setSaveStatus("idle");
+          }
+        }} />}
     </div>
   );
 }
