@@ -44,6 +44,12 @@ export const SiteSettings: GlobalConfig = {
           label: 'Bahrain Phone Number',
           admin: { placeholder: '+973 XXXX XXXX' },
         },
+        {
+          name: 'saudiPhone',
+          type: 'text',
+          label: 'Saudi Arabia Phone Number',
+          admin: { placeholder: '+966 XX XXX XXXX' },
+        },
       ],
     },
     {
