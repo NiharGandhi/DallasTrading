@@ -417,6 +417,7 @@ export default function PageEditor() {
         config={puckConfig}
         data={puckData}
         onPublish={handlePublish}
+        iframe={{ enabled: false }}
         headerTitle={`${pageTitle} /`}
         headerPath={slug}
         overrides={{
