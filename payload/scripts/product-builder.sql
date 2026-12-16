@@ -30,4 +30,17 @@ CREATE TABLE IF NOT EXISTS products_blocks_gallery_photos (
   photo_id integer REFERENCES media(id) ON DELETE SET NULL, caption varchar
 );
 CREATE INDEX IF NOT EXISTS products_blocks_gallery_photos_parent_idx ON products_blocks_gallery_photos (_parent_id, _order);
+-- Schema installation may run as postgres while Payload uses a separate role.
+\if :{?payload_role}
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.products_blocks_heading, public.products_blocks_prose,
+  public.products_blocks_bullets, public.products_blocks_diagram,
+  public.products_blocks_gallery, public.products_blocks_gallery_photos,
+  public.products_blocks_specs, public.products_blocks_grid,
+  public.products_blocks_expand, public.products_blocks_brand,
+  public.products_blocks_document, public.products_blocks_wide
+TO :"payload_role";
+\else
+\echo 'No payload_role provided. For a separate application role rerun with -v payload_role=ROLE.'
+\endif
 COMMIT;

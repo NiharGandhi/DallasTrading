@@ -22,7 +22,9 @@ echo "Backup completed $backup"
 Only continue after backup confirmation.
 
 ```bash
-sudo -u postgres psql -d dallas_payload -v ON_ERROR_STOP=1 < scripts/product-builder.sql &&
+role=$(node --env-file=.env -p 'decodeURIComponent(new URL(process.env.DATABASE_URI).username)') &&
+test -n "$role" &&
+sudo -u postgres psql -d dallas_payload -v ON_ERROR_STOP=1 -v payload_role="$role" < scripts/product-builder.sql &&
 node --test scripts/product-builder.test.mjs &&
 sh scripts/product-builder.sh
 ```
