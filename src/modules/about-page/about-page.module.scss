@@ -310,3 +310,20 @@
     transform: translateY(0);
   }
 }
+
+.aboutPageContainer .aboutBlocks > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+  > * { grid-column: 1 / -1; min-width: 0; }
+  .contentSection {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 2rem;
+    > div { grid-column: 1; }
+    .cardText { white-space: pre-line; }
+  }
+  @media (min-width: 993px) {
+    > [data-width="half"] { grid-column: span 1; }
+  }
+  .partnersSection { margin-top: 2rem; }
+}

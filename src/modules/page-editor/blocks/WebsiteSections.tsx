@@ -1,3 +1,5 @@
+import about from '../../about-page/about-page.module.scss'
+import ShadowHeading from '../../../components/common/headings/shadowHeading/shadowHeading'
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getNewsArticles, getTeamMembers, getProductCategories } from '../../../services/strapiService'
@@ -81,7 +83,12 @@ export const websiteSections:Record<string,any> = {
   PageIntro:{
     label:'Page heading',fields:{breadcrumb:text('Breadcrumb'),title:text('Heading'),subtitle:area('Introduction'),image,align:choice('Alignment',[['Left','left'],['Centre','center']])},
     defaultProps:{title:'Page heading',subtitle:'',image:'',breadcrumb:'',align:'center'},
-    render:({title,subtitle,breadcrumb,image,align}:any) => <section className={css.section}>
+    render:({title,subtitle,breadcrumb,image,align,aboutStyle}:any) => aboutStyle ? <div>
+      {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
+      <div className={about.heroSection} style={align==='center'?{justifyContent:'center'}:undefined}>
+        <div className={about.heading}><ShadowHeading headingText1={title.split(' ')[0]} headingText2={title.split(' ').slice(1).join(' ')} backShadowHeading={false}/></div>
+        {image && <div className={about.logoContainer}><img className={about.logo} src={imageSource(image)} alt="Company logo"/></div>}
+      </div>{subtitle && <p>{subtitle}</p>}</div> : <section className={css.section}>
       {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]} />}
       <header className={css.intro} style={{textAlign:align}}>
         <div><h1><span>{title?.split(' ')[0]}</span> {title?.split(' ').slice(1).join(' ')}</h1>{subtitle && <p>{subtitle}</p>}</div>
@@ -91,7 +98,15 @@ export const websiteSections:Record<string,any> = {
   Story:{
     label:'Information card',fields:{title:text('Title'),badge:text('Badge'),body:area('Description'),tone:choice('Style',[['Introduction','intro'],['Red accent','red'],['Blue accent','blue']])},
     defaultProps:{title:'Our story',body:'Enter your description.',badge:'',tone:'red'},
-    render:({title,body,badge,tone}:any)=><section className={css.section}><article className={css.story} data-tone={tone}>
+    render:({title,body,badge,tone,aboutStyle}:any)=>aboutStyle === 'intro' ? <div className={about.introCard}>
+      {title && <h2>{title}</h2>}{badge && <strong>{badge}</strong>}
+      <p className={about.introText}>{body.split(/(Dallas Group of Companies)/g).map((part:string,i:number)=>i%2?<span key={i} className={about.highlight}>{part}</span>:part)}</p>
+      </div> : aboutStyle ? <div className={about.contentSection} data-width={aboutStyle}>
+        <div className={aboutStyle==='half'?(tone==='blue'?about.valuesCard:about.approachCard):(tone==='blue'?about.commitmentCard:about.storyCard)}>
+          {badge ? <div className={about.cardHeader}><h3 className={about.cardTitle}>{title}</h3><div className={about.yearBadge}>{badge}</div></div> :
+            <h3 className={about.cardTitle}>{title}</h3>}
+          <p className={about.cardText}>{body}</p>
+        </div></div> : <section className={css.section}><article className={css.story} data-tone={tone}>
       {badge && <strong>{badge}</strong>}{title && <h2>{title}</h2>}<p>{body}</p></article></section>,
   },
   Feature:{

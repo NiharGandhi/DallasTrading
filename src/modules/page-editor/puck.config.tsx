@@ -1,3 +1,4 @@
+import about from '../about-page/about-page.module.scss'
 import React, { useState } from "react";
 import { websiteSections } from "./blocks/WebsiteSections";
 import type { Config } from "@measured/puck";
@@ -322,7 +323,11 @@ export const puckConfig: Config = {
       title: { type: "text", label: "Page Title" },
     },
     defaultProps: { title: "New Page" },
-    render: ({ children, title }: any) => <div data-page-title={title} style={{ width: "100%", overflowX: "hidden" }}>{children}</div>,
+    render: ({ children, title, aboutDesign }: any) => aboutDesign ?
+      <div data-page-title={title} className={about.aboutPageContainer}>
+        <div className={about.backgroundAccent}/>
+        <div className={about.contentWrapper}><div className={about.aboutBlocks}>{children}</div></div>
+      </div> : <div data-page-title={title} style={{ width: "100%", overflowX: "hidden" }}>{children}</div>,
   },
 
   categories: {
@@ -508,7 +513,9 @@ export const puckConfig: Config = {
         backgroundColor: { type: "custom", label: "Background Color", render: ({ value, onChange }: any) => <ColorField value={value} onChange={onChange} /> },
       },
       defaultProps: { heading1: "Our", heading2: "Partners", subtitle: "Authorized Distributors of Leading Global Brands", backgroundColor: "#ffffff" },
-      render: PartnersSectionBlock as any,
+      render: ({aboutStyle,...props}:any) => aboutStyle ?
+        <div className={about.partnersSection}><OurPartners {...props} isSidePaddingNeeded={false}/></div> :
+        <PartnersSectionBlock {...props}/>,
     },
 
     RecentNewsSection: {

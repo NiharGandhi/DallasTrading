@@ -18,3 +18,11 @@ test('upgrades the original contact wrapper and respects custom or cleared pages
     expect(pageLayout({...page,puckLayout})).toBe(puckLayout)
   }
 })
+
+test('About keeps edited text and places the middle cards side by side', () => {
+  const page = {slug:'about',title:'About',sections:[{content:'Welcome\n## A\na\n## B\nb\n## C\nc\n## D\nd'}]}
+  const layout = pageLayout(page)
+  expect(layout.content.slice(2,6).map(b=>b.props.aboutStyle)).toEqual(['full','half','half','full'])
+  layout.content[3].props.body = 'Edited'
+  expect(pageLayout({...page,puckLayout:layout}).content[3].props.body).toBe('Edited')
+})

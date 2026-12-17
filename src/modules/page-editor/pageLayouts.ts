@@ -18,6 +18,8 @@ export function pageLayout(page: Page) {
   const root = saved?.root || { props: { title: page.title } }
   const old = saved?.content?.[0]
   if (!Object.hasOwnProperty.call(titles,slug)) return saved
+  // Recognise the first generated About layout by its stable block IDs.
+  if (slug === 'about' && !saved?.root?.props?.aboutDesign && saved?.content?.some((b:any) => b.props?.id === 'PageIntro-about-0')) return aboutLayout(saved)
   if (saved && !(saved.content?.length === 1 && old.type === wrappers[slug] &&
     Object.keys(old.props || {}).every(key => key === 'id') && !Object.keys(saved.zones || {}).length)) return saved
 
@@ -80,5 +82,16 @@ export function pageLayout(page: Page) {
   for (const item of (sections || []).slice(1)) {
     if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(item.content || ''),tone:'blue'})
   }
-  return {root,content}
+  return slug === 'about' ? aboutLayout({root,content}) : {root,content}
+}
+
+function aboutLayout(layout:any) {
+  return {...layout,root:{...layout.root,props:{...layout.root?.props,aboutDesign:true}},
+    content:layout.content.map((block:any) => {
+      const {id} = block.props
+      if (!id?.startsWith(block.type+'-about-')) return block
+      const style = block.type === 'Story' ? (id === 'Story-about-1' ? 'intro' :
+        ['Story-about-3','Story-about-4'].includes(id) ? 'half' : 'full') : 'about'
+      return {...block,props:{aboutStyle:style,...block.props}}
+    })}
 }
