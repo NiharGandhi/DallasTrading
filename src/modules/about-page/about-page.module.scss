@@ -327,3 +327,30 @@
   }
   .partnersSection { margin-top: 2rem; }
 }
+
+// The inline editor shares the browser viewport with both sidebars.
+:global([class*="_PuckCanvas-root"]) .aboutPageContainer {
+  width: 100%;
+  padding: 5% 3%;
+  container-type: inline-size;
+
+  .contentWrapper { padding-inline: 1rem; }
+  .aboutBlocks > div {
+    display: grid;
+    > * { min-width: 0; grid-column: 1 / -1; }
+  }
+  .contentSection { grid-template-columns: minmax(0, 1fr); }
+  .cardText, .introText, .cardTitle { overflow-wrap: anywhere; }
+  .heroSection .logoContainer .logo { max-width: 100%; object-fit: contain; }
+
+  @container (min-width: 800px) {
+    .aboutBlocks > div > :has(> [data-width="half"]) { grid-column: span 1; }
+  }
+  @container (max-width: 620px) {
+    .heroSection, .contentSection .storyCard .cardHeader {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .introCard, .contentSection > div { padding: 1.25rem; }
+  }
+}
