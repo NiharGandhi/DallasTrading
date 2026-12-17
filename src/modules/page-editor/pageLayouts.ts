@@ -20,6 +20,8 @@ export function pageLayout(page: Page) {
   if (!Object.hasOwnProperty.call(titles,slug)) return saved
   // Recognise the first generated About layout by its stable block IDs.
   if (slug === 'about' && !saved?.root?.props?.aboutDesign && saved?.content?.some((b:any) => b.props?.id === 'PageIntro-about-0')) return aboutLayout(saved)
+  if (saved && ['management','certificates'].includes(slug) && !saved.root?.props?.originalDesign &&
+    saved.content?.some((b:any)=>b.props?.id === 'PageIntro-'+slug+'-0')) return originalLayout(saved,slug)
   if (saved && !(saved.content?.length === 1 && old.type === wrappers[slug] &&
     Object.keys(old.props || {}).every(key => key === 'id') && !Object.keys(saved.zones || {}).length)) return saved
 
@@ -77,11 +79,12 @@ export function pageLayout(page: Page) {
       break
     default:
       add(slug === 'our-products' ? 'CatalogueGrid' : slug === 'management' ? 'PeopleGrid' : 'ArticleGrid',
-        {columns:slug === 'management' ? 2 : 3, selection:[],limit:0,heading:''})
+        {columns:slug === 'management' ? 1 : 3, selection:[],limit:0,heading:''})
   }
   for (const item of (sections || []).slice(1)) {
     if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(item.content || ''),tone:'blue'})
   }
+  if (slug === 'management' || slug === 'certificates') return originalLayout({root,content},slug)
   return slug === 'about' ? aboutLayout({root,content}) : {root,content}
 }
 
@@ -94,4 +97,10 @@ function aboutLayout(layout:any) {
         ['Story-about-3','Story-about-4'].includes(id) ? 'half' : 'full') : 'about'
       return {...block,props:{aboutStyle:style,...block.props}}
     })}
+}
+
+function originalLayout(layout:any,slug:string) {
+  return {...layout,root:{...layout.root,props:{...layout.root?.props,originalDesign:slug}},
+    content:layout.content.map((block:any) => block.props.id?.startsWith(block.type+'-'+slug+'-')
+      ? {...block,props:{...block.props,originalDesign:slug}} : block)}
 }

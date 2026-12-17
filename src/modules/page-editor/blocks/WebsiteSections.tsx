@@ -1,3 +1,4 @@
+import { OriginalIntro, Profiles, Documents, Assurance } from './OriginalPage'
 import about from '../../about-page/about-page.module.scss'
 import ShadowHeading from '../../../components/common/headings/shadowHeading/shadowHeading'
 import React, { useEffect, useState } from 'react'
@@ -51,10 +52,12 @@ function Picker({kind,value = [],onChange}:{kind:Kind;value:string[];onChange:(i
     })}
   </div>
 }
-function Records({kind,selection=[],columns,limit,heading,puck}:any) {
+function Records({originalDesign,kind,selection=[],columns,limit,heading,puck}:any) {
   const {rows,failed} = useRecords(kind)
   const navigate = useNavigate()
   const visible = rows?.filter(r => !selection.length || selection.includes(String(r.id))).slice(0,limit>0 ? limit : undefined)
+  if (originalDesign==='management' && visible?.length && Number(columns)===1)
+    return <Profiles rows={visible} heading={heading}/>
   return <section className={css.section}>
     {heading && <h2>{heading}</h2>}
     {!visible?.length && <p>{failed ? 'Unable to load content.' : rows ? 'No matching records.' : 'Loading…'}</p>}
@@ -83,7 +86,8 @@ export const websiteSections:Record<string,any> = {
   PageIntro:{
     label:'Page heading',fields:{breadcrumb:text('Breadcrumb'),title:text('Heading'),subtitle:area('Introduction'),image,align:choice('Alignment',[['Left','left'],['Centre','center']])},
     defaultProps:{title:'Page heading',subtitle:'',image:'',breadcrumb:'',align:'center'},
-    render:({title,subtitle,breadcrumb,image,align,aboutStyle}:any) => aboutStyle ? <div>
+    render:({title,subtitle,breadcrumb,image,align,aboutStyle,originalDesign}:any) => originalDesign ?
+      <OriginalIntro {...{title,subtitle,breadcrumb,align,design:originalDesign,image:imageSource(image)}}/> : aboutStyle ? <div>
       {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
       <div className={about.heroSection} style={align==='center'?{justifyContent:'center'}:undefined}>
         <div className={about.heading}><ShadowHeading headingText1={title.split(' ')[0]} headingText2={title.split(' ').slice(1).join(' ')} backShadowHeading={false}/></div>
@@ -98,7 +102,8 @@ export const websiteSections:Record<string,any> = {
   Story:{
     label:'Information card',fields:{title:text('Title'),badge:text('Badge'),body:area('Description'),tone:choice('Style',[['Introduction','intro'],['Red accent','red'],['Blue accent','blue']])},
     defaultProps:{title:'Our story',body:'Enter your description.',badge:'',tone:'red'},
-    render:({title,body,badge,tone,aboutStyle}:any)=>aboutStyle === 'intro' ? <div className={about.introCard}>
+    render:({title,body,badge,tone,aboutStyle,originalDesign}:any)=>originalDesign==='certificates' ?
+      <Assurance {...{title,body,badge,tone}}/> : aboutStyle === 'intro' ? <div className={about.introCard}>
       {title && <h2>{title}</h2>}{badge && <strong>{badge}</strong>}
       <p className={about.introText}>{body.split(/(Dallas Group of Companies)/g).map((part:string,i:number)=>i%2?<span key={i} className={about.highlight}>{part}</span>:part)}</p>
       </div> : aboutStyle ? <div className={about.contentSection} data-width={aboutStyle}>
@@ -119,7 +124,8 @@ export const websiteSections:Record<string,any> = {
     label:'Project or certificate gallery',fields:{heading:text('Gallery title'),columns,style:choice('Photo sizing',[['Show full image','contain'],['Fill card','cover']]),
       items:{type:'array',label:'Cards',getItemSummary:(item:any)=>item.title||'New card',arrayFields:{title:text('Title'),image,description:area('Description'),pdf:{type:'custom',label:'Optional PDF',render:({value,onChange}:any)=><ImageField pdf value={value} onChange={onChange}/>},link:text('Optional page link')},defaultItemProps:{title:'New card',image:'',description:'',link:''}}},
     defaultProps:{heading:'Gallery',columns:3,style:'cover',items:[]},
-    render:({heading,columns,style,items,puck}:any)=><section className={css.section}>
+    render:({heading,columns,style,items,puck,originalDesign}:any)=>originalDesign==='certificates' ?
+      <Documents {...{heading,columns,style,items,puck,link}}/> : <section className={css.section}>
       {heading && <h2>{heading}</h2>}
       {!items?.length && puck?.isEditing && <p>Add a card to this gallery.</p>}
       <div className={css.grid} style={grid(columns)}>{items?.map((item:any,i:number)=>{

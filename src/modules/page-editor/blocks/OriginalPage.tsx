@@ -1,0 +1,80 @@
+import React from 'react'
+import { VerifiedUserRounded, WorkspacePremiumRounded } from '@mui/icons-material'
+import BreadCrumb from '../../../components/common/breadCrumb/breadCrumb'
+import ShadowHeading from '../../../components/common/headings/shadowHeading/shadowHeading'
+import SideImageCard from '../../../components/common/cards/sideImageCard/sideImageCard'
+import team from '../../our-team-page/our-team.module.scss'
+import cert from '../../certificates/centificates.module.scss'
+import { imageSource } from './websiteImages'
+import css from './OriginalPage.module.css'
+
+export function OriginalPage({design,title,children}:any) {
+  const people = design==='management'
+  const s = people ? team : cert
+  return <div data-page-title={title} className={css.page+' '+(people?team.ourTeamPageContainer:cert.certificatesContainer)}>
+    <div className={s.backgroundAccent}/>
+    <div className={s.contentWrapper}>{children}</div>
+  </div>
+}
+
+export function OriginalIntro({design,title='',subtitle,breadcrumb,image,align}:any) {
+  const people = design==='management'
+  const s = people ? team : cert
+  const [first,...rest] = title.split(' ')
+  return <>
+    {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
+    <div className={s.headerSection} style={{textAlign:align}}>
+      <div className={people?team.headerContent:undefined}>
+        <ShadowHeading headingText1={first} headingText2={rest.join(' ')} backShadowHeading={false}/>
+        {image && <img src={image} alt="" style={{maxWidth:'100%'}}/>}
+        {subtitle && <p className={people?team.description:cert.headerDescription}>{subtitle}</p>}
+      </div>
+    </div>
+  </>
+}
+
+export function Profiles({rows,heading}:any) {
+  return <div className={team.teamSection}>
+    {heading && <h2>{heading}</h2>}
+    <div className={team.teamGrid}>{rows.map((person:any)=>
+      <div key={person.id} className={team.cardWrapper}>
+        <SideImageCard image={person.image} altTextImg={person.name} details={person}/>
+      </div>)}</div>
+  </div>
+}
+
+export function Documents({heading,columns,style,items=[],puck,link}:any) {
+  return <section>
+    {heading && <h2>{heading}</h2>}
+    {!items.length && puck?.isEditing && <p>Add a certificate.</p>}
+    <div className={cert.certificatesGrid+' '+css.documents} style={{'--count':Number(columns)||2} as React.CSSProperties}>
+      {items.map((item:any,index:number)=>{
+        const [title,...location] = (item.title||'').split(' — ')
+        const src = imageSource(item.image)
+        const href = link(item.pdf)||link(item.link)||src
+        const Wrapper = href && !puck?.isEditing ? 'a' : 'div'
+        return <article key={index} className={cert.certificateCard}>
+          <div className={cert.certificateBadge}><WorkspacePremiumRounded className={cert.badgeIcon}/></div>
+          <Wrapper className={cert.certificateImageWrapper} style={{display:'block'}}
+            {...(Wrapper==='a'?{href,target:'_blank',rel:'noopener noreferrer','aria-label':item.title}:{})}>
+            {src && <img className={cert.certificateImage} src={src} alt={item.title} style={{objectFit:style,aspectRatio:style==='cover'?'4/5':undefined}}/>}
+            {!src && href && 'View document'}
+            {href && <div className={cert.certificateOverlay}><VerifiedUserRounded className={cert.overlayIcon}/><span className={cert.overlayText}>Click to view</span></div>}
+          </Wrapper>
+          <div className={cert.certificateInfo}>
+            <h3 className={cert.certificateTitle}>{title}</h3>
+            {location.length>0 && <p className={cert.certificateLocation}>{location.join(' — ')}</p>}
+            {item.description && <details><summary>Details</summary><p>{item.description}</p></details>}
+          </div>
+        </article>
+      })}
+    </div>
+  </section>
+}
+
+export function Assurance({title,body,badge,tone}:any) {
+  return <div className={cert.infoSection}><div className={cert.infoCard} style={tone==='red'?{background:'#bf2034'}:undefined}>
+    <VerifiedUserRounded className={cert.infoIcon}/>{badge && <strong>{badge}</strong>}
+    <h3 className={cert.infoTitle}>{title}</h3><p className={cert.infoText}>{body}</p>
+  </div></div>
+}

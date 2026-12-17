@@ -26,3 +26,23 @@ test('About keeps edited text and places the middle cards side by side', () => {
   layout.content[3].props.body = 'Edited'
   expect(pageLayout({...page,puckLayout:layout}).content[3].props.body).toBe('Edited')
 })
+
+test('management starts with full rows and preserves saved profile selections', () => {
+  const page = {slug:'management', title:'Team'}
+  const layout = pageLayout(page)
+  expect(layout.content[1].props.columns).toBe(1)
+  const saved = {content:layout.content.map(({type,props}) => ({type,props:{id:props.id}}))}
+  Object.assign(saved.content[1].props,{selection:['3'],columns:2})
+  const upgraded = pageLayout({...page,puckLayout:saved})
+  expect(upgraded.content[1].props).toMatchObject({selection:['3'],columns:2,originalDesign:'management'})
+  expect(pageLayout({...page,puckLayout:upgraded})).toBe(upgraded)
+})
+
+test('certificate gallery retains CMS descriptions, media and custom PDFs', () => {
+  const page = {slug:'certificates',title:'Certificates',sections:[{content:'Intro\n## ISO — Oman\nDescription'}]}
+  const layout = pageLayout(page)
+  const item = layout.content[1].props.items[0]
+  expect(item).toMatchObject({title:'ISO — Oman',description:'Description',image:'original:certificate0'})
+  item.pdf='/updated.pdf'
+  expect(pageLayout({...page,puckLayout:layout}).content[1].props.items[0].pdf).toBe('/updated.pdf')
+})

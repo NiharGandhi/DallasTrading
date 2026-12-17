@@ -1,3 +1,4 @@
+import { OriginalPage } from './blocks/OriginalPage'
 import about from '../about-page/about-page.module.scss'
 import React, { useState } from "react";
 import { websiteSections } from "./blocks/WebsiteSections";
@@ -323,7 +324,8 @@ export const puckConfig: Config = {
       title: { type: "text", label: "Page Title" },
     },
     defaultProps: { title: "New Page" },
-    render: ({ children, title, aboutDesign }: any) => aboutDesign ?
+    render: ({ children, title, aboutDesign, originalDesign }: any) => originalDesign ?
+      <OriginalPage design={originalDesign} title={title}>{children}</OriginalPage> : aboutDesign ?
       <div data-page-title={title} className={about.aboutPageContainer}>
         <div className={about.backgroundAccent}/>
         <div className={about.contentWrapper}><div className={about.aboutBlocks}>{children}</div></div>
