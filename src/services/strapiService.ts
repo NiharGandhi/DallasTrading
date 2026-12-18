@@ -13,7 +13,7 @@
  *  - Sort:     sort=order  (not sort=order:asc)
  */
 
-import { pageLayout } from "../modules/page-editor/pageLayouts";
+import { pageLayout, sectionMarkdown } from "../modules/page-editor/pageLayouts";
 import { marked } from "marked";
 import { productsImages } from "../store/products/productsImages/productsImages";
 
@@ -441,7 +441,7 @@ export async function getPage(slug: string, preview = false): Promise<IPageData 
     sections: (a.sections ?? []).map((s: any) => ({
       ...s,
       __component: BLOCK_TYPE_MAP[s.blockType] ?? s.blockType,
-      content: s.content ? (marked.parse(s.content) as string) : "",
+      content: marked.parse(sectionMarkdown(s)) as string,
       url: imageUrl(s.image) ?? s.url ?? undefined,
     })),
   };

@@ -14,6 +14,10 @@ const projects = ['Al Habtoor City','Dubai Fountain Project','Future Museum','Ju
   'Jumeirah Park Villas Phase 2','Palm Jumeirah','The Atlantis Royal']
 const clean = (s = '') => s.replace(/\*\*/g,'').trim()
 
+export function sectionMarkdown(section: { content?: unknown; contentMarkdown?: string }) {
+  return typeof section.content === 'string' ? section.content : section.contentMarkdown || ''
+}
+
 export function pageLayout(page: Page) {
   const {slug, puckLayout: saved, sections = []} = page
   const root = saved?.root || { props: { title: page.title } }
@@ -30,7 +34,7 @@ export function pageLayout(page: Page) {
   const add = (type: string, props: Record<string,unknown>) =>
     content.push({type,props:{...props,id: type + '-' + slug + '-' + content.length}})
   const source = sections?.[0] || {}
-  const markdown = String(source.content || '').replace(/\r/g,'')
+  const markdown = sectionMarkdown(source).replace(/\r/g,'')
   const [intro,...parts] = markdown.split(/^## +/m)
   const title = source.blockType === 'introBlock' && source.heading ? source.heading : titles[slug]
   const subtitle = ['our-projects','certificates'].includes(slug) ? clean(intro) : source.description || ''
@@ -85,7 +89,7 @@ export function pageLayout(page: Page) {
         {columns:slug === 'management' ? 1 : 3, selection:[],limit:0,heading:''})
   }
   for (const item of (sections || []).slice(1)) {
-    if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(item.content || ''),tone:'blue'})
+    if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(sectionMarkdown(item)),tone:'blue'})
   }
   if (originalPages.includes(slug)) return originalLayout({root,content},slug)
   return slug === 'about' ? aboutLayout({root,content}) : {root,content}

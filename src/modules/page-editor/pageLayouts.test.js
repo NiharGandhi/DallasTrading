@@ -101,3 +101,11 @@ test('Contact Us keeps saved form labels and map settings when restoring the ori
   expect(layout.root.props.originalDesign).toBe(page.slug)
   expect(layout.content[1].props).toMatchObject({...saved.content[1].props,originalDesign:page.slug})
 })
+
+test('About layout preserves legacy Markdown when Payload returns Lexical', () => {
+  const content = 'Welcome to **Dallas**\n\n## Our Story\n\nSince 1995'
+  const build = section => pageLayout({slug: 'about', title: 'About', sections: [section]})
+  const layout = build({content: {root: {children: []}}, contentMarkdown: content})
+  expect(layout).toEqual(build({content}))
+  expect(JSON.stringify(layout)).toContain('Since 1995')
+})

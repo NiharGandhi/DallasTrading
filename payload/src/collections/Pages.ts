@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { convertLexicalToMarkdown, convertMarkdownToLexical, editorConfigFactory, lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -62,7 +62,7 @@ export const Pages: CollectionConfig = {
       type: 'blocks',
       label: 'Page Sections',
       admin: {
-        description: 'Build this page by adding sections below. Click "+ Add Section" and choose the type of content you want to add.',
+        description: 'For pages with a visual layout, edit the live content in Puck at /editor. These sections provide fallback content.',
       },
       blocks: [
         {
@@ -80,6 +80,23 @@ export const Pages: CollectionConfig = {
               type: 'richText',
               label: 'Text Content',
               editor: lexicalEditor({}),
+              hooks: {
+                afterRead: [({ value, field, siblingData }) => {
+                  if (field.type !== 'richText' || value == null) return value
+                  const editorConfig = editorConfigFactory.fromField({ field })
+                  // Keep the original Markdown for layout generation. Only an explicit save persists Lexical.
+                  if (typeof value === 'string') {
+                    siblingData.contentMarkdown = value
+                    return convertMarkdownToLexical({ editorConfig, markdown: value })
+                  }
+                  if (value.root) siblingData.contentMarkdown = convertLexicalToMarkdown({ editorConfig, data: value })
+                  return value
+                }],
+                beforeValidate: [({ value, field }) =>
+                  field.type === 'richText' && typeof value === 'string'
+                    ? convertMarkdownToLexical({ editorConfig: editorConfigFactory.fromField({ field }), markdown: value })
+                    : value],
+              },
               admin: { description: 'Use the toolbar to add bold, italic, headings, bullet lists, and links.' },
             },
           ],
