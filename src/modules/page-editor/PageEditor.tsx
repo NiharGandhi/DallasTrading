@@ -1,3 +1,8 @@
+import { useSelector } from "react-redux";
+import { IStore } from "../../utils/models/store.model";
+import logoDefault from "../../images/Dallas_logo_2.png";
+import PageThumbnail from "./PageThumbnail";
+import ui from "./Pages.module.css";
 import React, { useEffect, useState, useCallback } from "react";
 import { LayoutPreview, PreviewButton } from "./LayoutPreview";
 import { pageLayout } from "./pageLayouts";
@@ -112,8 +117,7 @@ function LoginForm({ onLogin, error }: { onLogin: (email: string, pw: string) =>
 
 // ─── Page Selector ────────────────────────────────────────────────────────────
 
-const RED = "#ee3342";
-const BLUE = "#003c75";
+
 
 // These routes still render built-in content if their CMS document is removed.
 const builtInPages = new Set([
@@ -127,7 +131,10 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   const [newSlug, setNewSlug] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const [creating, setCreating] = useState(false);
-  const [hover, setHover] = useState<number | null>(null);
+  const logo = useSelector((state: IStore) => state.siteSettings.settings?.headerLogo);
+  const [query, setQuery] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const visible = pages.filter(p => (p.title + " /" + p.slug).toLowerCase().includes(query.trim().toLowerCase()));
 
   const [deleting, setDeleting] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
@@ -162,9 +169,9 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 
   const loadPages = useCallback(() => {
     fetch(`${CMS_URL}/api/pages?limit=100&sort=title&depth=0`, { headers: { Authorization: `JWT ${token}` } })
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((d) => setPages(d.docs ?? []))
-      .catch(() => {})
+      .catch(() => setNotice("Unable to load pages. Refresh to try again."))
       .finally(() => setLoading(false));
   }, [token]);
 
@@ -173,153 +180,77 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   const createPage = async () => {
     if (!newSlug || !newTitle) return;
     setCreating(true);
-    const res = await fetch(`${CMS_URL}/api/pages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
-      body: JSON.stringify({ title: newTitle, slug: newSlug, sections: [] }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      onSelect(data.doc.slug, data.doc.id);
+    try {
+      const res = await fetch(`${CMS_URL}/api/pages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
+        body: JSON.stringify({ title: newTitle.trim(), slug: newSlug, sections: [] }),
+      });
+      if (!res.ok) {
+        setNotice("Could not create the page. Check the address is unique and you have permission.");
+        return;
+      }
+      const { doc } = await res.json();
+      onSelect(doc.slug, doc.id);
+    } catch {
+      setNotice("Unable to reach the CMS. Refresh and try again.");
+    } finally {
+      setCreating(false);
     }
-    setCreating(false);
-  };
-
-  const pageIcons: Record<string, string> = {
-    home: "🏠", about: "ℹ️", management: "👥", "contact-us": "✉️",
-    news: "📰", "our-products": "📦",
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#f0f2f5", overflowY: "auto", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-      {/* Top bar */}
-      <div style={{ background: BLUE, padding: "0 32px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 28, height: 28, background: RED, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, color: "white" }}>D</div>
-          <span style={{ color: "white", fontWeight: 700, fontSize: 16, letterSpacing: "-0.3px" }}>Dallas Trading</span>
-          <span style={{ color: "rgba(255,255,255,0.4)", fontSize: 14, marginLeft: 4 }}>/ Page Editor</span>
-        </div>
-        <button onClick={logout} style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.8)", padding: "6px 16px", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>Sign out</button>
+    <div className={ui.dashboard}>
+      <div className={ui.bar}>
+        <img src={logo || logoDefault} alt="" />
+        <strong>Dallas Trading</strong>
+        <span>Website editor</span>
+        <button onClick={logout}>Sign out</button>
       </div>
-
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px" }}>
-        <div style={{ marginBottom: 36 }}>
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: "#1a1a2e", margin: "0 0 6px" }}>Pages</h1>
-          <p style={{ color: "#6b7280", margin: 0, fontSize: 14 }}>Select a page to open in the visual editor, or create a new one.</p>
+      <main>
+        <div className={ui.heading}>
+          <div>
+            <h1>Website pages</h1>
+            <p>Select a page to edit its layout and content.</p>
+          </div>
+          <button className={ui.primary} aria-expanded={showForm} onClick={() => setShowForm(!showForm)}>
+            {showForm ? "Cancel" : "+ New page"}
+          </button>
         </div>
-
-        {notice && <p role="status" style={{ background: "white", padding: 16, color: BLUE, borderRadius: 8 }}>{notice}</p>}
-        {/* Page cards grid */}
-        {loading ? (
-          <div style={{ textAlign: "center", padding: 60, color: "#9ca3af" }}>Loading pages…</div>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16, marginBottom: 32 }}>
-            {pages.map((p) => (
-              <div
-                key={p.id}
-                onClick={() => { if (deleting !== p.id) onSelect(p.slug, p.id); }}
-                onMouseEnter={() => setHover(p.id)}
-                onMouseLeave={() => setHover(null)}
-                style={{
-                  background: "white",
-                  borderRadius: 12,
-                  overflow: "hidden",
-                  cursor: "pointer",
-                  boxShadow: hover === p.id ? "0 8px 24px rgba(0,0,0,0.12)" : "0 2px 8px rgba(0,0,0,0.06)",
-                  transform: hover === p.id ? "translateY(-2px)" : "none",
-                  transition: "all 0.2s ease",
-                  border: hover === p.id ? `1.5px solid ${RED}` : "1.5px solid transparent",
-                }}
-              >
-                {/* Preview thumbnail */}
-                <div style={{ height: 120, background: `linear-gradient(135deg, ${BLUE}15, ${RED}15)`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-                  <span style={{ fontSize: 36 }}>{pageIcons[p.slug] ?? "📄"}</span>
-                  {p.puckLayout && (
-                    <div style={{ position: "absolute", top: 10, right: 10, background: "#22c55e", color: "white", fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20, letterSpacing: "0.05em" }}>LIVE</div>
-                  )}
-                </div>
-                {/* Info */}
-                <div style={{ padding: "14px 16px 16px" }}>
-                  <div style={{ fontWeight: 700, color: "#1a1a2e", fontSize: 15, marginBottom: 4 }}>{p.title}</div>
-                  <div style={{ fontSize: 12, color: "#9ca3af", fontFamily: "monospace" }}>/{p.slug}</div>
-                  <div style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: 12, color: p.puckLayout ? "#16a34a" : "#9ca3af" }}>
-                      {pageLayout(p)?.content?.length ? pageLayout(p).content.length + " editable sections" : "Blank layout"}
-                    </span>
-                    <div style={{ display: "flex", gap: 10 }}>
-                      {!builtInPages.has(p.slug) && (
-                        <button type="button" aria-label={`Delete ${p.title}`} disabled={deleting !== null}
-                          onClick={event => { event.stopPropagation(); void deletePage(p); }}
-                          style={{ background: "#fff1f2", color: "#ac1528", padding: "6px 9px", borderRadius: 6, border: 0, cursor: "pointer" }}>
-                          {deleting === p.id ? "Deleting…" : "Delete"}
-                        </button>
-                      )}
-                      <button type="button" disabled={deleting === p.id} aria-label={`Edit ${p.title}`}
-                        style={{ fontSize: 13, color: BLUE, fontWeight: 600, background: "transparent", border: 0, cursor: "pointer" }}>Edit →</button>
-                    </div>
-                  </div>
-                </div>
+        {showForm && <form onSubmit={e => { e.preventDefault(); void createPage(); }}>
+          <label>Page title<input autoFocus required placeholder="Our services" value={newTitle} onChange={e=>setNewTitle(e.target.value)} /></label>
+          <label>Page address<input required placeholder="our-services" value={newSlug}
+            onChange={e=>setNewSlug(e.target.value.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,""))} /></label>
+          <button className={ui.primary} disabled={creating || !newTitle.trim() || !newSlug}>{creating ? "Creating…" : "Create page"}</button>
+        </form>}
+        {notice && <p role="status" className={ui.notice}>{notice}</p>}
+        <div className={ui.tools}>
+          <strong>{loading ? "Loading pages…" : visible.length + (visible.length === 1 ? " page" : " pages")}</strong>
+          <input type="search" aria-label="Search pages" placeholder="Search by title or address" value={query} onChange={e=>setQuery(e.target.value)} />
+        </div>
+        <div className={ui.grid}>
+          {visible.map(p => {
+            const layout = pageLayout(p);
+            const count = layout?.content?.length || 0;
+            return <article key={p.id}>
+              <button className={ui.card} disabled={deleting === p.id} aria-label={`Edit ${p.title}`} onClick={()=>onSelect(p.slug,p.id)}>
+                <PageThumbnail layout={layout} />
+                <strong>{p.title}</strong>
+                <span>/{p.slug}</span>
+                <b>Edit →</b>
+              </button>
+              <div className={ui.actions}>
+                <span>{count ? count + (count === 1 ? " section" : " sections") : "Blank layout"}</span>
+                {!builtInPages.has(p.slug) && <button aria-label={`Delete ${p.title}`} disabled={deleting !== null} onClick={()=>void deletePage(p)}>
+                  {deleting === p.id ? "Deleting…" : "Delete"}
+                </button>}
+                <a href={"/"+encodeURIComponent(p.slug)} target="_blank" rel="noreferrer" aria-label={`View ${p.title} in a new tab`}>View page ↗</a>
               </div>
-            ))}
-
-            {/* Create new page card */}
-            <div
-              onClick={() => document.getElementById("new-page-form")?.scrollIntoView({ behavior: "smooth" })}
-              onMouseEnter={() => setHover(-1)}
-              onMouseLeave={() => setHover(null)}
-              style={{
-                background: hover === -1 ? `${RED}08` : "white",
-                borderRadius: 12,
-                overflow: "hidden",
-                cursor: "pointer",
-                border: `2px dashed ${hover === -1 ? RED : "#d1d5db"}`,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: 190,
-                transition: "all 0.2s ease",
-                gap: 10,
-              }}
-            >
-              <div style={{ width: 40, height: 40, borderRadius: "50%", background: hover === -1 ? RED : "#f3f4f6", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, transition: "all 0.2s", color: hover === -1 ? "white" : "#9ca3af" }}>+</div>
-              <span style={{ fontSize: 14, fontWeight: 600, color: hover === -1 ? RED : "#6b7280" }}>New Page</span>
-            </div>
-          </div>
-        )}
-
-        {/* Create form */}
-        <div id="new-page-form" style={{ background: "white", borderRadius: 12, padding: 28, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
-          <h3 style={{ color: BLUE, fontWeight: 700, fontSize: 15, margin: "0 0 20px", display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ background: `${BLUE}15`, padding: "4px 10px", borderRadius: 6 }}>+ Create New Page</span>
-          </h3>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <input
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Page Title (e.g. About Us)"
-              style={{ flex: "1 1 200px", padding: "10px 14px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: 14, outline: "none" }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = RED; }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = "#e5e7eb"; }}
-            />
-            <input
-              value={newSlug}
-              onChange={(e) => setNewSlug(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))}
-              placeholder="URL slug (e.g. about-us)"
-              style={{ flex: "1 1 200px", padding: "10px 14px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: 14, fontFamily: "monospace", outline: "none" }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = RED; }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = "#e5e7eb"; }}
-            />
-            <button
-              onClick={createPage}
-              disabled={creating || !newSlug || !newTitle}
-              style={{ padding: "10px 24px", background: creating || !newSlug || !newTitle ? "#e5e7eb" : RED, color: creating || !newSlug || !newTitle ? "#9ca3af" : "white", border: "none", borderRadius: 8, fontWeight: 700, cursor: creating || !newSlug || !newTitle ? "not-allowed" : "pointer", fontSize: 14, whiteSpace: "nowrap", transition: "background 0.2s" }}
-            >
-              {creating ? "Creating…" : "Create Page →"}
-            </button>
-          </div>
+            </article>;
+          })}
         </div>
-      </div>
+        {!loading && !visible.length && <p>{query ? "No matching pages. Try another title or address." : "No pages available."}</p>}
+      </main>
     </div>
   );
 }

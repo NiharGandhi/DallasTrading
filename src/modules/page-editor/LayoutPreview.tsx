@@ -37,16 +37,7 @@ export function LayoutPreview({ data, close }: {data: any; close: () => void}) {
         onLoad={e => {
           const doc = e.currentTarget.contentDocument!
           if (doc.body === target) return
-          for (const element of Array.from(document.querySelectorAll('link[rel=stylesheet],style:not(#dt-puck-theme)'))) {
-            const copy = element.cloneNode(true) as HTMLElement
-            if (element instanceof HTMLStyleElement && element.sheet && !element.textContent) {
-              copy.textContent = Array.from(element.sheet.cssRules).map(rule=>rule.cssText).join('\n')
-            }
-            doc.head.appendChild(copy)
-          }
-          const style = doc.createElement('style')
-          style.textContent = 'body{margin:0} [data-aos]{opacity:1!important;transform:none!important}'
-          doc.head.appendChild(style)
+          copyPreviewStyles(doc)
           setTarget(doc.body)
         }} srcDoc="<!doctype html><html><head></head><body></body></html>" />
     </div>
@@ -54,4 +45,17 @@ export function LayoutPreview({ data, close }: {data: any; close: () => void}) {
       if ((event.target as Element).closest('a,button')) { event.stopPropagation(); event.preventDefault() }
     }} onSubmitCapture={event=>event.preventDefault()}><PuckRenderer data={data}/></div>,target)}
   </dialog>
+}
+
+export function copyPreviewStyles(doc: Document) {
+  for (const element of Array.from(document.querySelectorAll('link[rel=stylesheet],style:not(#dt-puck-theme)'))) {
+    const copy = element.cloneNode(true) as HTMLElement
+    if (element instanceof HTMLStyleElement && element.sheet && !element.textContent) {
+      copy.textContent = Array.from(element.sheet.cssRules).map(rule=>rule.cssText).join('\n')
+    }
+    doc.head.appendChild(copy)
+  }
+  const style = doc.createElement('style')
+  style.textContent = 'body{margin:0} [data-aos]{opacity:1!important;transform:none!important}'
+  doc.head.appendChild(style)
 }
