@@ -1,7 +1,6 @@
 import { responsiveImage } from "./responsiveImage";
 import BrochureButton from "../../../components/common/BrochureButton";
 import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import styles from "./HeroCarouselBlock.module.scss";
@@ -16,33 +15,6 @@ export type HeroSlide = {
 
 interface Props {
   slides: HeroSlide[];
-}
-
-// ── Blinds mask animation (matches original DisplayImage) ───────────────────
-
-const hiddenMask =
-  "repeating-linear-gradient(to right, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 40px, rgba(0,0,0,1) 40px, rgba(0,0,0,1) 40px)";
-const visibleMask =
-  "repeating-linear-gradient(to right, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 0px, rgba(0,0,0,1) 0px, rgba(0,0,0,1) 40px)";
-
-function SlideImage({ src, alt }: { src: string; alt: string }) {
-  const [loaded, setLoaded] = useState(false);
-
-  return (
-    <motion.img
-      className={styles.imageSide}
-      src={src}
-      alt={alt}
-      initial={false}
-      animate={
-        loaded
-          ? { WebkitMaskImage: visibleMask, maskImage: visibleMask }
-          : { WebkitMaskImage: hiddenMask, maskImage: hiddenMask }
-      }
-      transition={{ duration: 0.5 }}
-      onLoad={() => setLoaded(true)}
-    />
-  );
 }
 
 // ── Main component ──────────────────────────────────────────────────────────
@@ -84,13 +56,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
   return (
     <div className={styles.parent}>
       <div className={styles.card}>
-        <motion.div
-          className={styles.slide}
-          key={current}
-          initial={current === 0 ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
-        >
+        <div key={current} className={`${styles.slide} ${current ? styles.animatedSlide : ""}`}>
           {/* Text side */}
           <div className={styles.textSide}>
             {slide.rank && <div className={styles.rank}>{slide.rank}</div>}
@@ -111,16 +77,22 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
           {/* Image side — blinds mask reveal */}
           <div className={styles.imageWrapper}>
             {slide.imageUrl ? (
-              current === 0 ? (
-                <img {...responsiveImage(slide.imageUrl, true)} className={styles.imageSide} src={slide.imageUrl} alt={slide.company}
-                  {...{ fetchpriority: "high" }} />
-              ) : <SlideImage src={slide.imageUrl} alt={slide.company} />
+              <img
+                {...responsiveImage(slide.imageUrl, true)}
+                className={styles.imageSide}
+                src={slide.imageUrl}
+                alt={slide.company}
+                {...(current === 0 ? { fetchpriority: "high" } : {})}
+                onLoad={event => {
+                  if (current) event.currentTarget.classList.add(styles.reveal);
+                }}
+              />
             ) : (
               <div className={styles.imagePlaceholder}>No image set &mdash; paste URL in right panel</div>
             )}
             <div className={styles.imageOverlay} />
           </div>
-        </motion.div>
+        </div>
 
         {/* Arrows */}
         <button

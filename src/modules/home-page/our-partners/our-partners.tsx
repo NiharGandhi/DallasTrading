@@ -1,3 +1,4 @@
+import { responsiveImage } from "../../page-editor/blocks/responsiveImage";
 import { Component, ReactNode } from "react";
 import styles from "./our-partners.module.scss";
 import {
@@ -74,6 +75,7 @@ class OurPartners extends Component<IOurPartnersProps, IOurPartnersStates> {
                   <div className={styles.partnerImageContainer}>
                     {partner.logoUrl ? (
                       <img
+                        {...responsiveImage(partner.logoUrl)}
                         className={styles.partnerImage}
                         src={partner.logoUrl}
                         alt={partner.name}

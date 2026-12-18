@@ -1,3 +1,4 @@
+import { responsiveImage } from "../../page-editor/blocks/responsiveImage";
 import { Component, ReactNode } from "react";
 import { connect } from "react-redux";
 import { Link } from "react-router-dom";
@@ -101,6 +102,7 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
                 <div key={news.id} className={styles.newsCard}>
                   <div className={styles.carouselContainer}>
                     <img
+                      {...responsiveImage(news.images[currentImageIndex])}
                       loading="lazy"
                       decoding="async"
                       src={news.images[currentImageIndex]}

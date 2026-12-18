@@ -529,3 +529,22 @@
   from { clip-path: inset(0 100% 0 0); }
   to   { clip-path: inset(0 0% 0 0); }
 }
+
+@property --hero-blind-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animatedSlide { animation: slideFade 0.8s ease-out; }
+  .reveal {
+    mask-image: repeating-linear-gradient(to right, black 0 var(--hero-blind-width), transparent var(--hero-blind-width) 40px);
+    animation: blinds 0.5s ease-out;
+  }
+  @keyframes slideFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes blinds {
+    from { --hero-blind-width: 0px; }
+    to { --hero-blind-width: 40px; }
+  }
+}

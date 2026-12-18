@@ -3,7 +3,7 @@
   const cms = document.currentScript.dataset.cms;
   // Share candidates with React so the preload and the rendered image match.
   window.dallasImage = (src, hero) => {
-    if (!cms.startsWith("https://") || !src.startsWith(cms + "/api/media/file/") ||
+    if (!cms.startsWith("https://") || typeof src !== "string" || !src.startsWith(cms + "/api/media/file/") ||
         !/\.(png|jpe?g|webp)$/i.test(src)) return {};
     const path = encodeURIComponent(new URL(src).pathname);
     const widths = hero ? [640, 828, 1080, 1200] : [256, 384, 640, 828];
