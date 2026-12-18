@@ -45,7 +45,43 @@ async function preferred(query: string) {
   } catch { return null; }
 }
 
-export async function getChatResponse(message: string): Promise<string> {
+// Allow one missing, extra or mistyped character in longer business terms.
+function nearTerm(word: string, target: string) {
+  if (word === target) return true;
+  if (target.length < 6 || Math.abs(word.length - target.length) > 1) return false;
+  let i = 0;
+  while (i < word.length && word[i] === target[i]) i++;
+  return word.slice(i + Number(word.length >= target.length)) ===
+    target.slice(i + Number(target.length >= word.length));
+}
+
+const brandTerms = ["supplier", "brand", "manufacturer", "vendor", "distributor", "make"];
+const brandFiller = new Set("a an all and any are available can carry do does for from give have here in is list me name of on or our please sell show stock tell the their them there these they this those to what which who you your we supply offer about product".split(" "));
+
+async function brandReply(tokens: string[], previous: string) {
+  const rows = await catalogue();
+  const topic = tokens.filter(w => !brandFiller.has(w));
+  const query = topic.join(" ") || previous;
+  const matches: ISearchResultsData[] = query ? plan(rows, query).matches : rows;
+  const category = matches.find(row => row.isCategory);
+  const products = matches.filter(row => !row.isCategory);
+  const direct = products.filter(row => row.productCategoryId === category?.id);
+  const focused = direct.length ? direct : products;
+  const brands = new Map<string, string>();
+  for (const row of focused) {
+    const brand = plain(row.company || "");
+    if (brand && !brands.has(brand.toLowerCase())) brands.set(brand.toLowerCase(), brand);
+  }
+  if (!brands.size) return "I couldn’t verify a brand for that product. Could you share the product name or [ask our sales team](/contact-us)?";
+  const label = category && direct.length ? plain(category.title) : "these products";
+  const link = category && direct.length ? resultPath(category) : "/our-products";
+  const names = Array.from(brands.values()).sort().join(", ");
+  return query
+    ? `Our catalogue lists these brands for ${label}: ${names}.\n[View products](${link})`
+    : `Brands in our catalogue include ${names}. Which product are you looking for?`;
+}
+
+export async function getChatResponse(message: string, previous = ""): Promise<string> {
   const q = message.trim();
   if (!q || q.length > 240 || /https?:|@|\d{7}|\b(ignore|instructions?|prompt|password|secrets?|api key|system message|jailbreak|pretend|override|code|poem|weather|politics|recipe|sports?|bitcoin)\b/i.test(q)) return scope;
   const intent = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, " ");
@@ -56,11 +92,11 @@ export async function getChatResponse(message: string): Promise<string> {
   if (/^(thanks|thank you|thank you very much)$/.test(intent)) return "You’re welcome!";
   if (/^(help|query|question|enquiry|inquiry|i have a question|i have a query)$/.test(intent))
     return "What would you like to know? For a product enquiry, send the product name or brand. For pricing, you can [request a quote](/contact-us).";
-  if (/^(pages?|website pages|site map|sitemap|menu|navigation)$/.test(intent)) {
+  if (/\b(pages|site map|sitemap|menu|navigation)\b/.test(intent) || intent === "page") {
     const settings = await getSiteSettings().catch(() => null);
     const links = settings?.navigationLinks?.filter(l => /^\/(?!\/)[a-z0-9_/-]*$/i.test(l.path))
       .map(l => `[${plain(l.label)}](${l.path === "/products" ? "/our-products" : l.path})`);
-    return "Where would you like to go?\n" + (links?.length ? links.join("\n") : "[Products](/our-products)\n[About us](/about)\n[Contact us](/contact-us)");
+    return "Here are the pages in our website menu.\n" + (links?.length ? links.join("\n") : "[Products](/our-products)\n[About us](/about)\n[Contact us](/contact-us)");
   }
   if (/\b(careers?|jobs?|vacancies|recruitment|hiring)\b/i.test(q))
     return "Interested in joining Dallas Trading? Visit [Career opportunities](/career-opportunities) for application details. I can’t confirm current vacancies here.";
@@ -69,6 +105,9 @@ export async function getChatResponse(message: string): Promise<string> {
   if (/\b(contact|phone|email|offices?|address|locations?|branches|dubai|oman|muscat|bahrain|saudi|khobar|hidd|uae)\b/i.test(q)) return officeReply(q);
   if (/\b(prices?|cost|quote|quotation|stock|availability|delivery|discount|pricing|how much)\b/i.test(q))
     return "Our team can confirm pricing, stock and delivery. " + contact;
+  const tokens: string[] = words(intent.replace(/\bsupplies\b/g, "supplier"));
+  const isBrand = (word: string) => brandTerms.some(term => nearTerm(word, term));
+  if (tokens.some(isBrand)) return brandReply(tokens.filter(word => !isBrand(word)), previous);
   for (const [pattern,label,slug] of pages) {
     if (pattern.test(q)) return `[${label}](/${slug})`;
   }

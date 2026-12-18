@@ -17,6 +17,7 @@ import withRouter from "../withRouterComponent/withRouter";
 const onContactPage = (props: IChatbotProps) => /^\/contact-us\/?$/.test(props.router?.location.pathname || '');
 
 class Chatbot extends Component<IChatbotProps, IChatbotStates> {
+  private lastProductQuestion = "";
   private welcomeTimer?: number;
   private notificationTimer?: number;
 
@@ -431,7 +432,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       this.setState({ isTyping: true });
 
       try {
-        const response = await getChatResponse(userInput);
+        const response = await getChatResponse(userInput, this.lastProductQuestion);
+        this.lastProductQuestion = response.includes("](/our-products/") && !response.includes("[View products]")
+          ? userInput : "";
         this.simulateTyping(() => {
           this.addBotMessage(response);
         }, 500);

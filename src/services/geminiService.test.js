@@ -64,3 +64,23 @@ test('broad searches show a category and actual products',async()=>{
   expect(await getChatResponse('Glands')).toContain('BW Cable Gland');
   expect(global.fetch).not.toHaveBeenCalled();
 });
+
+test('natural navigation questions use the current menu', async()=>{
+  getSiteSettings.mockResolvedValue({navigationLinks:[{label:'Our team',path:'/management'}]});
+  expect(await getChatResponse('What all pages are here ?')).toContain('[Our team](/management)');
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('supplier questions use all matching product brands and local follow-up context',async()=>{
+  const category = {isCategory:true,id:'glands',title:'Industrial Cable Glands',productCategoryId:'glands'};
+  catalogue.mockResolvedValue([category, ...['Elite','Hex','Elite','Hex','Another'].map((company,i)=>({
+    title:'Gland '+i,id:'g'+i,company,productCategory:category.title,productCategoryId:'glands'
+  })),{...rows[0],company:'Unrelated'}]);
+  for(const q of ['What all suupliers of Glands are there ?', 'Who supplies cable glands?', 'Gland manufacturers', 'Which brands do you carry for glands?', 'Which suppliers?']) {
+    const reply=await getChatResponse(q,q === 'Which suppliers?' ? 'Glands ?' : '');
+    expect(reply).toContain('Another, Elite, Hex');
+    expect(reply).toContain('/our-products/glands');
+    expect(reply).not.toContain('Unrelated');
+  }
+  expect(global.fetch).not.toHaveBeenCalled();
+});
