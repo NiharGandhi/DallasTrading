@@ -50,3 +50,30 @@ Before rollout, test authenticated page and product editing, embedded previews,
 media uploads and saving a test draft. Check browser violations on both origins.
 For rollback, restore the previous Nginx snippets and site config, verify and reload,
 then restore the previous CMS build and restart dallas-payload if needed.
+
+### Homepage preload hints
+
+Use Node 20+ at /usr/bin/node. Create a dedicated system account with
+`useradd --system --no-create-home --shell /usr/sbin/nologin dallas-home`
+if absent. Grant it traversal to the project, read access to the two scripts
+and index.html, and write access to each new build directory with
+`chown dallas-home "$BUILD_DIR/build"` and `chmod 755 "$BUILD_DIR/build"`.
+Keep the source and service files root-owned. On each deployment, generate
+the first entry with `node scripts/refresh-home.cjs "$BUILD_DIR/build"`
+before switching directories. Stop the timer and service during the swap.
+
+Copy ops/dallas-home.{service,timer} to /etc/systemd/system/, run
+`systemctl daemon-reload`, then after the swap run
+`systemctl start dallas-home.service && systemctl enable --now dallas-home.timer`.
+Review journalctl -u dallas-home.service for failures. A failed refresh leaves
+the previous hints intact. Page content always comes from the normal API.
+
+Back up the www HTTPS vhost. Install ops/home-map.conf in /etc/nginx/conf.d/
+within the http context. Copy ops/home-entry.conf to /etc/nginx/snippets/
+and replace the matching SPA location's standard try_files line with
+`include /etc/nginx/snippets/home-entry.conf;`. Preserve any custom routing,
+security headers and maintenance rules. Ensure HTML is revalidated.
+Run `nginx -t && systemctl reload nginx`. Compare / and /home against
+build/home-entry.html, and /?preview=true and /about against build/index.html.
+Check the API and CMS as usual. To roll back, disable the timer, stop the
+service, restore the vhost, test and reload Nginx, then restore the prior build.
