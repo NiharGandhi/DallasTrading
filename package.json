@@ -5,38 +5,26 @@
   "dependencies": {
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
-    "@google/generative-ai": "^0.24.1",
     "@measured/puck": "^0.20.2",
     "@mui/icons-material": "^5.11.16",
     "@mui/material": "^5.13.2",
     "@reduxjs/toolkit": "^1.9.5",
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.28",
-    "@types/react": "^18.2.6",
-    "@types/react-dom": "^18.2.4",
     "aos": "^2.3.4",
     "clipboard-copy": "^4.0.1",
-    "concurrently": "^9.2.1",
     "cors": "^2.8.5",
     "dompurify": "^3.5.1",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.3",
     "framer-motion": "^10.12.16",
-    "gh-pages": "^5.0.0",
     "marked": "^18.3.0",
     "react": "^18.2.0",
     "react-countup": "^6.4.2",
     "react-dom": "^18.2.0",
     "react-redux": "^8.0.5",
-    "react-router-dom": "^6.11.1",
-    "react-scripts": "5.0.1",
+    "react-router-dom": "^7.18.8",
     "react-spinners": "^0.13.8",
     "resend": "^6.2.2",
-    "typescript": "^4.9.5",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
@@ -67,7 +55,25 @@
     ]
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^5.16.5",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^13.5.0",
     "@types/aos": "^3.0.4",
-    "sass": "^1.93.2"
+    "@types/jest": "^27.5.2",
+    "@types/node": "^16.18.28",
+    "@types/react": "^18.2.6",
+    "@types/react-dom": "^18.2.4",
+    "concurrently": "^9.2.1",
+    "react-scripts": "5.0.1",
+    "sass": "^1.93.2",
+    "typescript": "^4.9.5"
+  },
+  "overrides": {
+    "@measured/puck": {
+      "uuid": "11.1.1"
+    },
+    "sockjs": {
+      "websocket-driver": "0.8.3"
+    }
   }
 }
