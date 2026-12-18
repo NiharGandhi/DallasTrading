@@ -59,7 +59,7 @@ export const getContactUsData = createSelector(
       const location = /^https:\/\/(www\.)?google\.com\/maps\/embed[?/]/i.test(embed)
         ? embed : address ? 'https://www.google.com/maps?q=' + encodeURIComponent(address) + '&output=embed' : '';
       return {
-        name: row.officeName, mobileNo: row.phoneNumber, fax: row.fax || undefined,
+        id: row.id, name: row.officeName, mobileNo: row.phoneNumber, fax: row.fax || undefined,
         address, location, enquiryTeam: row.enquiryTeam,
         email: row.officeEmail || legacy?.email || settings.email || 'info@dallastrading.net',
       };

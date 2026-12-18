@@ -1,4 +1,5 @@
 export interface IContactUsData {
+  id?: string;
   enquiryTeam?: string;
   name: string;
   address: string;

@@ -1,3 +1,4 @@
+import BrochureButton from "../common/BrochureButton";
 import { Component, Fragment, ReactNode } from "react";
 import { IHomeProps, IHomeStates } from "./home.constants";
 import { BrowserRouter } from "react-router-dom";
@@ -14,16 +15,6 @@ class Home extends Component<IHomeProps & { fetchAsyncSiteSettings: () => void }
     this.props.fetchAsyncSiteSettings();
   }
 
-  handleDownload() {
-    const fileUrl = "/DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-    const a = document.createElement("a");
-    a.href = fileUrl;
-    a.download = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
 
   render(): ReactNode {
     return (
@@ -33,12 +24,7 @@ class Home extends Component<IHomeProps & { fetchAsyncSiteSettings: () => void }
             <Header />
             <div className={styles.homeBody}>
               <div className={styles.spaceHeader}></div>
-              <button
-                className={styles.downloadBtn}
-                onClick={this.handleDownload}
-              >
-                Download Brochure
-              </button>
+              <BrochureButton className={styles.downloadBtn} />
               <AppRoutes />
             </div>
             <Footer />

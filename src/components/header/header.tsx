@@ -1,3 +1,6 @@
+import { getContactUsData } from "../../store/contact-us/contactUsSlice";
+import { officeFor, menuLinks } from "../../store/site-settings/chrome";
+import { Link, NavLink } from "react-router-dom";
 import { Component, Fragment, ReactNode } from "react";
 import { IHeaderProps, IHeaderStates } from "./header.constants";
 import styles from "./header.module.scss";
@@ -31,7 +34,7 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
   }
 
   get phone(): string {
-    return (this.props.settings?.dubaiPhone ?? "+971 4 363 5500").replace(/\s/g, "");
+    return (this.props.officePhone ?? this.props.settings?.dubaiPhone ?? "+971 4 363 5500").replace(/\s/g, "");
   }
 
   handleResize() {
@@ -71,11 +74,11 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
       });
   }
   render(): ReactNode {
-    const currentPath = this.props.router.location.pathname;
+    const { settings, links } = this.props;
 
     return (
       <Fragment>
-        <Menu
+        <Menu menuItems={links} logo={settings?.headerLogo}
           open={this.state.openMenu}
           onClose={() => this.setState({ openMenu: false })}
         />
@@ -91,24 +94,12 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
           router={this.props.router}
         />
         <div className={styles.header}>
-          <img
-            className={styles.logo}
-            src={headerLogo}
-            alt="Dallas logo"
-            onClick={() => this.props.router.navigate("/home")}
-          />
-
+          <Link to="/home"><img className={styles.logo} src={settings?.headerLogo || headerLogo} alt="Dallas logo" /></Link>
           {this.state.isLargeDevice && (
             <nav className={styles.navLinks}>
-              <a className={`${styles.navLink} ${currentPath.includes("/home") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/home")}>Home</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/about") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/about")}>About Us</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/management") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/management")}>Management</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/certificates") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/certificates")}>Certificates</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/our-products") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/our-products")}>Products</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/our-projects") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/our-projects")}>Projects</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/news") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/news")}>News</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/contact-us") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/contact-us")}>Contact</a>
-              <a className={`${styles.navLink} ${currentPath.includes("/career-opportunities") ? styles.active : ""}`} onClick={() => this.props.router.navigate("/career-opportunities")}>Career</a>
+              {links.map(({ id, path, name }) => path.startsWith("/") ?
+                <NavLink key={id} to={path} className={({ isActive }) => isActive ? styles.navLink + " " + styles.active : styles.navLink}>{name}</NavLink>
+                : <a key={id} href={path} className={styles.navLink}>{name}</a>)}
             </nav>
           )}
 
@@ -134,7 +125,7 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
               arrow
             >
               <button
-                className={styles.callUsBtn}
+                className={styles.callUsBtn} aria-label={settings?.callLabel || "Call Us"}
                 onClick={() =>
                   this.state.isMobileWidth
                     ? window.open(`tel:${this.phone}`)
@@ -144,25 +135,16 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
                 {this.state.isMobileWidth ? (
                   <CallOutlinedIcon fontSize="small" />
                 ) : (
-                  "Call Us"
+                  settings?.callLabel || "Call Us"
                 )}
               </button>
             </Tooltip>
 
             {!this.state.isLargeDevice && (
-              this.state.isMobileWidth ? (
-                <MenuIcon
-                  className={styles.menuIconMobile}
-                  onClick={() => this.setState({ openMenu: !this.state.openMenu })}
-                />
-              ) : (
-                <div
-                  className={styles.menuButton}
-                  onClick={() => this.setState({ openMenu: !this.state.openMenu })}
-                >
-                  <MenuIcon className={styles.menuIcon} />
-                </div>
-              )
+              <button type="button" aria-label="Open menu" className={this.state.isMobileWidth ? styles.mobileToggle : styles.menuButton}
+                onClick={() => this.setState({ openMenu: true })}>
+                <MenuIcon className={this.state.isMobileWidth ? styles.menuIconMobile : styles.menuIcon} />
+              </button>
             )}
           </div>
         </div>
@@ -176,6 +158,8 @@ export default connect(
     searchVal: getSearchValue(state),
     searchResults: getSearchResultsFilterData(state),
     searchLoader: getSearchResultsLoader(state),
+    links: menuLinks(state.siteSettings.settings, state.menu.menuItems),
+    officePhone: officeFor(getContactUsData(state), state.siteSettings.settings?.headerOffice)?.mobileNo,
     settings: state.siteSettings.settings,
   }),
   { handleSearchValueChange, setSearchResultsDataToInitial, fetchAsyncSearchResultsData }

@@ -1,3 +1,4 @@
+import BrochureButton from "../../../components/common/BrochureButton";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
@@ -102,17 +103,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
               >
                 Get a Quote
               </button>
-              <button
-                className={styles.secondaryCta}
-                onClick={() => {
-                  const a = document.createElement("a");
-                  a.href = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-                  a.download = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-                  a.click();
-                }}
-              >
-                Download Catalogue
-              </button>
+              <BrochureButton className={styles.secondaryCta} hero />
             </div>
           </div>
 

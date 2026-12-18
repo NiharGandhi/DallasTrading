@@ -1,3 +1,7 @@
+import { getContactUsData } from "../../store/contact-us/contactUsSlice";
+import { officeFor } from "../../store/site-settings/chrome";
+import FacebookIcon from "@mui/icons-material/Facebook";
+import YouTubeIcon from "@mui/icons-material/YouTube";
 import { Component, ReactNode } from "react";
 import { IFooterProps, IFooterStates } from "./footer.constants";
 import styles from "./footer.module.scss";
@@ -12,33 +16,35 @@ import { IStore } from "../../utils/models/store.model";
 
 class Footer extends Component<IFooterProps, IFooterStates> {
   render(): ReactNode {
-    const { settings } = this.props;
+    const { settings, office } = this.props;
 
-    const phone = settings?.dubaiPhone ?? "+971 4 363 5500";
-    const email = settings?.email || "info@dallastrading.net";
+    const phone = office?.mobileNo ?? settings?.dubaiPhone ?? "+971 4 363 5500";
+    const email = office?.email || settings?.email || "info@dallastrading.net";
     const linkedin = settings?.socialLinks?.linkedin;
     const instagram = settings?.socialLinks?.instagram;
 
     const contacts = [
       {
         icon: <LocationOnIcon />,
-        infoText: "Dubai Industrial City Phase 1, J Block, Warehouse No. 08, P.O. Box 2028, Dubai, United Arab Emirates.",
+        infoText: office?.address,
       },
       { icon: <CallIcon />, infoText: phone, href: "tel:" + phone.replace(/\s/g, "") },
-      { icon: <LocalPrintshopIcon />, infoText: settings ? settings.dubaiFax : "+971 4 429 0088" },
+      { icon: <LocalPrintshopIcon />, infoText: office?.fax },
       { icon: <EmailIcon />, infoText: email, href: "mailto:" + email },
     ];
 
     const socials = [
       { icon: <LinkedInIcon />, infoText: "LinkedIn", link: linkedin },
       { icon: <InstagramIcon />, infoText: "Instagram", link: instagram },
-    ];
+      { icon: <FacebookIcon />, infoText: "Facebook", link: settings?.socialLinks?.facebook },
+      { icon: <YouTubeIcon />, infoText: "YouTube", link: settings?.socialLinks?.youtube },
+    ].filter(item => /^https?:\/\//i.test(item.link?.trim() || ""));
 
     return (
       <div className={styles.footer}>
         <div className={styles.infoList}>
           <div className={styles.contacts}>
-            <h3 className={styles.heading}>Contacts</h3>
+            <h3 className={styles.heading}>{settings?.contactsHeading || "Contacts"}</h3>
             <table className={styles.table}>
               <tbody>
                 {contacts.filter(item => item.infoText).map((contact, ind) => (
@@ -50,11 +56,11 @@ class Footer extends Component<IFooterProps, IFooterStates> {
               </tbody>
             </table>
           </div>
-          <div className={styles.socials}>
-            <h3 className={styles.heading}>Socials</h3>
+          {socials.length > 0 && <div className={styles.socials}>
+            <h3 className={styles.heading}>{settings?.socialsHeading || "Socials"}</h3>
             <table className={styles.table}>
               <tbody>
-                {socials.filter(item => item.link?.trim()).map((contact, ind) => (
+                {socials.map((contact, ind) => (
                   <tr key={ind} className={styles.row}>
                     <td className={styles.icon}>{contact.icon}</td>
                     <td className={styles.text}>
@@ -71,21 +77,21 @@ class Footer extends Component<IFooterProps, IFooterStates> {
                 ))}
               </tbody>
             </table>
-          </div>
-          <div className={styles.locate}>
-            <h3 className={styles.heading}>Locate Us</h3>
+          </div>}
+          {office?.location && <div className={styles.locate}>
+            <h3 className={styles.heading}>{settings?.mapHeading || "Locate Us"}</h3>
             <iframe
-              title="DUBAI INDUSTRIAL CITY, PHASE 1 , BLOCK J-08, P.O.BOX 2028"
-              src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3620.105210625898!2d55.06092531500273!3d24.860255984054014!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjTCsDUxJzM2LjkiTiA1NcKwMDMnNDcuMiJF!5e0!3m2!1sen!2sae!4v1690217954086!5m2!1sen!2sae"
+              title={office.name}
+              src={office.location}
               className={styles.gMap}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             ></iframe>
-          </div>
+          </div>}
         </div>
         <div className={styles.rights}>
-          © {new Date().getFullYear()} All Rights Reserved.
+          © {new Date().getFullYear()} {settings?.copyrightText || "All Rights Reserved."}
         </div>
       </div>
     );
@@ -93,5 +99,5 @@ class Footer extends Component<IFooterProps, IFooterStates> {
 }
 
 export default connect(
-  (state: IStore) => ({ settings: state.siteSettings.settings })
+  (state: IStore) => ({ office: officeFor(getContactUsData(state), state.siteSettings.settings?.footerOffice), settings: state.siteSettings.settings })
 )(Footer);

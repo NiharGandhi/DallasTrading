@@ -4,6 +4,8 @@ import { ISearchResultsData } from "../../utils/models/search-results.model";
 import { ISiteSettings } from "../../services/strapiService";
 
 export interface IHeaderProps {
+  links: import("../../utils/models/menu.model").IMenuItems[];
+  officePhone?: string;
   router: {
     location: Location;
     navigate: NavigateFunction;

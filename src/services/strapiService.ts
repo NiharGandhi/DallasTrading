@@ -342,22 +342,42 @@ export async function getPartners(): Promise<IPartner[]> {
 export interface ISiteSettings {
   companyName: string;
   tagline: string;
-  phoneNumbers: { address?: string | null; officeEmail?: string | null; mapUrl?: string | null; enquiryTeam?: string; officeName: string; phoneNumber: string; fax?: string | null }[];
+  callLabel?: string;
+  brochureLabel?: string;
+  headerOffice?: string;
+  footerOffice?: string;
+  contactsHeading?: string;
+  socialsHeading?: string;
+  mapHeading?: string;
+  copyrightText?: string;
+  headerLogo?: string;
+  brochure?: string;
+  phoneNumbers: { id?: string; address?: string | null; officeEmail?: string | null; mapUrl?: string | null; enquiryTeam?: string; officeName: string; phoneNumber: string; fax?: string | null }[];
   dubaiPhone: string;
   dubaiFax: string;
   email: string;
   navigationLinks: { label: string; path: string }[];
-  socialLinks: { linkedin?: string; instagram?: string };
+  socialLinks: { linkedin?: string; instagram?: string; facebook?: string; youtube?: string };
 }
 
 export async function getSiteSettings(): Promise<ISiteSettings | null> {
-  const res = await fetch(`${STRAPI_URL}/api/globals/site-settings`);
+  const res = await fetch(`${STRAPI_URL}/api/globals/site-settings?depth=1`);
   if (!res.ok) return null;
   const a = await res.json();
   if (!a) return null;
   const phoneNumbers: ISiteSettings["phoneNumbers"] = Array.isArray(a.phoneNumbers) ? a.phoneNumbers : [];
   const dubai = phoneNumbers.find(row => /\bdubai\b/i.test(row.officeName));
   return {
+    callLabel: a.callLabel,
+    brochureLabel: a.brochureLabel,
+    headerOffice: a.headerOffice,
+    footerOffice: a.footerOffice,
+    contactsHeading: a.contactsHeading,
+    socialsHeading: a.socialsHeading,
+    mapHeading: a.mapHeading,
+    copyrightText: a.copyrightText,
+    headerLogo: imageUrl(a.headerLogo) || undefined,
+    brochure: imageUrl(a.brochure) || undefined,
     companyName: a.companyName ?? "",
     tagline: a.tagline ?? "",
     phoneNumbers,

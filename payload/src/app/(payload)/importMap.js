@@ -1,3 +1,6 @@
+import { SitePreview as SitePreview_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
+import { OfficePicker as OfficePicker_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
+import { PagePicker as PagePicker_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
 import { InviteUser as InviteUser_3faa30a63c3cd21891d3a0d81581575f } from '../../components/InviteUser'
 import { CardPreview as CardPreview_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
 import { CategoryPosition as CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0 } from '../../components/CategoryEditor'
@@ -41,6 +44,9 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/InviteUser#InviteUser": InviteUser_3faa30a63c3cd21891d3a0d81581575f,
+  "/components/SiteChrome#PagePicker": PagePicker_8c6828e59f98029455af2c4107e79c25,
+  "/components/SiteChrome#OfficePicker": OfficePicker_8c6828e59f98029455af2c4107e79c25,
+  "/components/SiteChrome#SitePreview": SitePreview_8c6828e59f98029455af2c4107e79c25,
   "/components/CategoryEditor#CardPreview": CardPreview_93917c1b7d7dbe962db3952a8d974cb0,
   "/components/CategoryEditor#CategoryPosition": CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0,
   "/components/CategoryEditor#CategoryProducts": CategoryProducts_93917c1b7d7dbe962db3952a8d974cb0,

@@ -9,6 +9,7 @@ export const SiteSettings: GlobalConfig = {
   },
   access: { read: () => true },
   fields: [
+    { name: 'sitePreview', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/SiteChrome#SitePreview' } } },
     {
       name: 'companyName',
       type: 'text',
@@ -67,10 +68,31 @@ export const SiteSettings: GlobalConfig = {
       admin: { description: 'Primary email address displayed on the website.' },
     },
     {
+      type: 'collapsible', label: 'Header & brochure', fields: [
+        { name: 'headerLogo', label: 'Website logo', type: 'upload', relationTo: 'media',
+          filterOptions: { mimeType: { like: 'image/' } }, admin: { description: 'Used on desktop and mobile. Leave empty for the original logo.' } },
+        { name: 'brochure', label: 'Company brochure (PDF)', type: 'upload', relationTo: 'media',
+          filterOptions: { mimeType: { equals: 'application/pdf' } }, admin: { description: 'Also used by the homepage catalogue buttons. Leave empty for the original PDF.' } },
+        { name: 'brochureLabel', type: 'text', defaultValue: 'Download Brochure', label: 'Side button label' },
+        { name: 'callLabel', type: 'text', defaultValue: 'Call Us', label: 'Call button label', maxLength: 25 },
+        { name: 'headerOffice', type: 'text', admin: { components: { Field: '/components/SiteChrome#OfficePicker' } } },
+      ],
+    },
+    {
+      type: 'collapsible', label: 'Footer', fields: [
+        { name: 'footerOffice', type: 'text', admin: { components: { Field: '/components/SiteChrome#OfficePicker' } } },
+        { name: 'contactsHeading', type: 'text', defaultValue: 'Contacts' },
+        { name: 'socialsHeading', type: 'text', defaultValue: 'Socials' },
+        { name: 'mapHeading', type: 'text', defaultValue: 'Locate Us' },
+        { name: 'copyrightText', type: 'text', defaultValue: 'All Rights Reserved.',
+          admin: { description: 'The copyright symbol and current year appear automatically.' } },
+      ],
+    },
+    {
       name: 'socialLinks',
       type: 'group',
       label: 'Social Media Links',
-      admin: { description: 'Full URLs to your social media profiles.' },
+      admin: { description: 'Add a profile URL to display its icon. Clear a URL to hide it.' },
       fields: [
         {
           name: 'linkedin',
@@ -84,6 +106,8 @@ export const SiteSettings: GlobalConfig = {
           label: 'Instagram URL',
           admin: { placeholder: 'https://www.instagram.com/...' },
         },
+        { name: 'facebook', type: 'text', label: 'Facebook URL' },
+        { name: 'youtube', type: 'text', label: 'YouTube URL' },
       ],
     },
     {
@@ -138,7 +162,8 @@ export const SiteSettings: GlobalConfig = {
           type: 'text',
           required: true,
           label: 'URL Path',
-          admin: { description: 'Page path starting with / (e.g. /products, /about-us). Do not include the domain.' },
+          validate: (value: string | null | undefined) => !!value && /^(?:\/(?!\/)|https:\/\/[^/])/i.test(value) && !/[\\\s]/.test(value) || 'Choose a page or enter a valid path or HTTPS link.',
+          admin: { components: { Field: '/components/SiteChrome#PagePicker' } },
         },
       ],
     },

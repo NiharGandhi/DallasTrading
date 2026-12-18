@@ -2,6 +2,7 @@ import { NavigateFunction, Params } from "react-router-dom";
 import { IMenuItems } from "../../utils/models/menu.model";
 
 export interface IMenuProps {
+  logo?: string;
   open: boolean;
   onClose: () => void;
   menuItems: IMenuItems[];

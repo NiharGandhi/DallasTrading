@@ -1,3 +1,4 @@
+import BrochureButton from "../../../../components/common/BrochureButton";
 import { Component, ReactNode } from "react";
 import styles from "./display-slider.module.scss";
 import {
@@ -18,7 +19,6 @@ class DisplaySlider extends Component<
       imageToShow: 0,
     };
     this.handleGetQuote = this.handleGetQuote.bind(this);
-    this.handleDownloadCatalogue = this.handleDownloadCatalogue.bind(this);
   }
   componentDidMount(): void {
     setInterval(() => {
@@ -33,13 +33,6 @@ class DisplaySlider extends Component<
     this.props.router?.navigate("/contact-us");
   }
 
-  handleDownloadCatalogue() {
-    const fileUrl = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-    const a = document.createElement("a");
-    a.href = fileUrl;
-    a.download = "DALLAS CATALOGUE & COMPANY PROFILE.pdf";
-    a.click();
-  }
 
   render(): ReactNode {
     const { slider, isActive } = this.props;
@@ -64,13 +57,7 @@ class DisplaySlider extends Component<
               >
                 Get a Quote
               </button>
-              <button
-                className={styles.secondaryCta}
-                onClick={this.handleDownloadCatalogue}
-                aria-label="Download catalogue"
-              >
-                Download Catalogue
-              </button>
+              <BrochureButton className={styles.secondaryCta} hero />
             </div>
           </div>
           <DisplayImage image={slider.image} isActive={isActive} />

@@ -8,9 +8,6 @@ import ListItemButton from "@mui/material/ListItemButton";
 import { IMenuProps, IMenuStates } from "./menu.constants";
 import menu_img from "./../../images/dallaswhitelogo.png";
 import withRouter from "../common/withRouterComponent/withRouter";
-import { connect } from "react-redux";
-import { IStore } from "../../utils/models/store.model";
-import { getMenuItems } from "../../store/menu/menuActions";
 import CloseIcon from "@mui/icons-material/Close";
 
 class Menu extends React.Component<IMenuProps, IMenuStates> {
@@ -29,14 +26,15 @@ class Menu extends React.Component<IMenuProps, IMenuStates> {
       >
         <CloseIcon className={styles.closeIcon} onClick={() => onClose()} />
         <Box className={styles.drawerBox}>
-          <img src={menu_img} alt="menu_img" className={styles.menuImg} />
+          <img src={this.props.logo || menu_img} style={this.props.logo ? { background: "white" } : undefined} alt="menu_img" className={styles.menuImg} />
           <List>
             {menuItems.map((menuItem) => (
               <ListItem
                 key={menuItem.id}
                 onClick={() => {
                   onClose();
-                  router.navigate(menuItem.path);
+                  if (menuItem.path.startsWith("/")) router.navigate(menuItem.path);
+                  else window.location.assign(menuItem.path);
                 }}
               >
                 <ListItemButton className={styles.item}>
@@ -51,6 +49,4 @@ class Menu extends React.Component<IMenuProps, IMenuStates> {
   }
 }
 
-export default connect((state: IStore) => ({ menuItems: getMenuItems(state) }))(
-  withRouter(Menu)
-);
+export default withRouter(Menu);
