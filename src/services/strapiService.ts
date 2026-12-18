@@ -69,12 +69,18 @@ export const STRAPI_URL =
 
 // ── Base fetcher ──────────────────────────────────────────────────────────────
 
-async function payloadGet(endpoint: string, qs: string = ""): Promise<any[]> {
-  const url = `${STRAPI_URL}/api/${endpoint}?limit=200${qs}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Payload GET ${endpoint} failed: ${res.status}`);
-  const json = await res.json();
-  return json.docs ?? [];
+async function payloadGet(endpoint: string, qs: string = "", allPages = false): Promise<any[]> {
+  const items: any[] = [];
+  let page = 1;
+  while (true) {
+    const res = await fetch(`${STRAPI_URL}/api/${endpoint}?limit=200${qs}&page=${page}`, {cache: "no-store"});
+    if (!res.ok) throw new Error(`Payload GET ${endpoint} failed: ${res.status}`);
+    const json = await res.json();
+    items.push(...(json.docs ?? []));
+    if (!allPages || !json.hasNextPage || json.nextPage !== page + 1) break;
+    page++;
+  }
+  return items;
 }
 
 // ── Image helper ──────────────────────────────────────────────────────────────
@@ -90,7 +96,7 @@ function imageUrl(imageField: any): string | null {
 // ── Product Categories ────────────────────────────────────────────────────────
 
 export async function getProductCategories(): Promise<IProductsCategoryData[]> {
-  const items = await payloadGet("product-categories", "&sort=order");
+  const items = await payloadGet("product-categories", "&sort=order", true);
   return items.map((c: any) => ({
     id: c.slug,
     image: imageUrl(c.image) ?? "",
@@ -137,7 +143,7 @@ export async function getProductsByCategory(
 // ── All products (for search) ─────────────────────────────────────────────────
 
 export async function getAllProducts(): Promise<IProductsData[]> {
-  const items = await payloadGet("products", "&sort=catalogueOrder&where[archived][equals]=false&depth=1" + listingFields);
+  const items = await payloadGet("products", "&sort=catalogueOrder&where[archived][equals]=false&depth=1" + listingFields, true);
   return items.map((p: any) => ({
     id: p.slug,
     productCategoryId: p.category?.slug ?? "",

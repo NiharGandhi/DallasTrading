@@ -1,11 +1,6 @@
 import { IStore } from "../../utils/models/store.model";
-import { productsImages } from "../products/productsImages/productsImages";
 
-export const getSearchResultsFilterData = (state: IStore) =>
-  state.searchResults.searchResultsFilterData.map((data) => ({
-    ...data,
-    image: data.image,
-  }));
+export const getSearchResultsFilterData = (state: IStore) => state.searchResults.searchResultsFilterData;
 
 export const getSearchResultsLoader = (state: IStore) =>
   state.searchResults.loader;

@@ -31,6 +31,7 @@ export interface IStore {
     loader: boolean;
   };
   searchResults: {
+    failed: boolean;
     searchResultsData: ISearchResultsData[];
     searchResultsFilterData: ISearchResultsData[];
     loader: boolean;

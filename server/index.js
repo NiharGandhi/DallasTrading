@@ -33,10 +33,10 @@ app.use(cors({
 
 app.use(express.json({ limit: '512kb' }));
 
-// Rate limiter for the Gemini proxy: 30 requests per minute per IP
+// Limit catalogue ranking separately from locally answered chat.
 const geminiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 30,
+  max: 8,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests. Please try again later.' },
@@ -304,50 +304,13 @@ app.post('/api/send-contact-form', async (req, res) => {
   }
 });
 
-// Gemini proxy — key never leaves the server
+const rankProduct = require('./catalogue-ranker').createRanker();
 app.post('/api/gemini', geminiLimiter, async (req, res) => {
-  try {
-    const { prompt } = req.body;
-
-    if (!prompt || typeof prompt !== 'string') {
-      return res.status(400).json({ error: 'Invalid request: prompt must be a non-empty string.' });
-    }
-
-    if (prompt.length > 400000) {
-      return res.status(400).json({ error: 'Request too large.' });
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      console.error('[gemini] GEMINI_API_KEY is not set');
-      return res.status(503).json({ error: 'AI service is not configured.' });
-    }
-
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      }
-    );
-
-    if (!geminiRes.ok) {
-      console.error('[gemini] upstream error:', geminiRes.status);
-      return res.status(502).json({ error: 'AI service temporarily unavailable. Please try again.' });
-    }
-
-    const json = await geminiRes.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    res.json({ text });
-  } catch (err) {
-    // Log without exposing the key or stack to the client
-    console.error('[gemini] Error calling Gemini API:', err.message);
-    res.status(502).json({ error: 'AI service temporarily unavailable. Please try again.' });
+  const { query } = req.body || {};
+  if (typeof query !== 'string' || Object.keys(req.body).length !== 1 || !/^[a-z0-9 ]{3,96}$/.test(query)) {
+    return res.status(400).json({ error: 'Expected catalogue keywords only.' });
   }
+  return res.json({ slug: await rankProduct(query) });
 });
 
 // Start server

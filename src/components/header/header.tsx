@@ -87,6 +87,7 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
           onClose={() => this.setState({ openSearchModal: false })}
           searchVal={this.props.searchVal}
           searchResults={this.props.searchResults}
+          failed={this.props.searchFailed}
           loader={this.props.searchLoader}
           handleSearchValueChange={this.props.handleSearchValueChange}
           setSearchResultsDataToInitial={this.props.setSearchResultsDataToInitial}
@@ -157,6 +158,7 @@ export default connect(
   (state: IStore) => ({
     searchVal: getSearchValue(state),
     searchResults: getSearchResultsFilterData(state),
+    searchFailed: state.searchResults.failed,
     searchLoader: getSearchResultsLoader(state),
     links: menuLinks(state.siteSettings.settings, state.menu.menuItems),
     officePhone: officeFor(getContactUsData(state), state.siteSettings.settings?.headerOffice)?.mobileNo,

@@ -7,6 +7,7 @@ export interface ISearchModalProps {
   onClose: () => void;
   searchVal: string;
   searchResults: ISearchResultsData[];
+  failed: boolean;
   loader: boolean;
   handleSearchValueChange: ActionCreatorWithPayload<
     string,

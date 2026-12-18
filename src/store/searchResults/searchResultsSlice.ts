@@ -1,32 +1,23 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { ISearchResultsData } from "../../utils/models/search-results.model";
-import { getAllProducts } from "../../services/strapiService";
+import { catalogue } from "../../services/catalogue";
+import { search } from "../../services/catalogueMatch";
 
 export const fetchAsyncSearchResultsData = createAsyncThunk(
   "searchResults/fetchAsyncSearchResultsData",
-  async () => {
-    const products = await getAllProducts();
-    // ISearchResultsData is a subset of IProductsData — same shape
-    const response: ISearchResultsData[] = products.map((p) => ({
-      id: p.id,
-      productCategoryId: p.productCategoryId,
-      productCategory: p.productCategory,
-      title: p.title,
-      image: p.image,
-      company: p.company,
-    }));
-    return response;
-  }
+  () => catalogue(true)
 );
 
 const initialState: {
   searchResultsData: ISearchResultsData[];
   searchResultsFilterData: ISearchResultsData[];
+  failed: boolean;
   loader: boolean;
   searchVal: string;
 } = {
   searchResultsData: [],
   searchResultsFilterData: [],
+  failed: false,
   loader: false,
   searchVal: "",
 };
@@ -39,14 +30,7 @@ const searchResultsSlice = createSlice({
       return {
         ...state,
         searchVal: payload,
-        searchResultsFilterData: state.searchResultsData.filter(
-          (item) =>
-            item.title.toLowerCase().includes(payload.toLowerCase()) ||
-            item.productCategory
-              .toLowerCase()
-              .includes(payload.toLowerCase()) ||
-            item.company.toLowerCase().includes(payload.toLowerCase())
-        ),
+        searchResultsFilterData: search(state.searchResultsData, payload),
       };
     },
     setSearchResultsDataToInitial: (state) => {
@@ -57,13 +41,16 @@ const searchResultsSlice = createSlice({
     builder
       .addCase(fetchAsyncSearchResultsData.pending, (state) => ({
         ...state,
+        failed: false,
         loader: true,
       }))
       .addCase(fetchAsyncSearchResultsData.fulfilled, (state, { payload }) => ({
         ...state,
+        searchResultsFilterData: search(payload, state.searchVal),
         searchResultsData: payload,
         loader: false,
-      }));
+      }))
+      .addCase(fetchAsyncSearchResultsData.rejected, state => ({ ...state, failed: true, loader: false, searchResultsData: [], searchResultsFilterData: [] }));
   },
 });
 

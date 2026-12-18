@@ -10,7 +10,6 @@ export interface IChatbotStates {
   userCountry: string;
   currentStep: "welcome" | "name" | "email" | "country" | "chat";
   isTyping: boolean;
-  conversationHistory: Array<{ role: string; parts: string }>;
   showInquiryForm: boolean;
   inquiryMessage: string;
   inquiryPhone: string;

@@ -6,7 +6,7 @@ import {
   IMessage,
   COUNTRIES,
 } from "./chatbot.constants";
-import { getChatResponse } from "../../../services/geminiService";
+import { getChatResponse, officeReply } from "../../../services/geminiService";
 import ChatIcon from "@mui/icons-material/Chat";
 import CloseIcon from "@mui/icons-material/Close";
 import MinimizeIcon from "@mui/icons-material/Minimize";
@@ -33,7 +33,6 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       userCountry: "",
       currentStep: "welcome",
       isTyping: false,
-      conversationHistory: [],
       showInquiryForm: false,
       inquiryMessage: "",
       inquiryPhone: "",
@@ -193,7 +192,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
     this.simulateTyping(() => {
       this.addBotMessage(
-        `Perfect! Thank you ${this.state.userName}. I'm all set to assist you. How can I help you today? You can ask me about our products, services, locations, or anything else about Dallas Group!`
+        `Perfect! Thank you ${this.state.userName}. I'm all set to assist you. How can I help you today? You can ask me about our products, brands, offices and company information.`
       );
       this.setState({ currentStep: "chat" });
     });
@@ -238,7 +237,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
     // Add a system message about the user
     this.addBotMessage(
-      `Thank you ${userName}! I've noted your details. How can I assist you today? You can ask me about our products, services, locations, or anything else about Dallas Group!`
+      `Thank you ${userName}! I've noted your details. How can I assist you today? You can ask me about our products, brands, offices and company information.`
     );
 
     this.setState({ currentStep: "chat" });
@@ -269,10 +268,8 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     }
   }
 
-  handleContactHuman() {
-    this.addBotMessage(
-      `I'll connect you with our team! 👋\n\nYou can reach us at:\n\n📞 Dubai: +971 4 3635500\n📞 Oman: +968 2 459 3041\n📞 Bahrain: +973 3398 8702\n📧 Email: info@dallastrading.net\n\nOr visit our [Contact Page](/contact-us) to send us a message and we'll get back to you shortly!`
-    );
+  async handleContactHuman() {
+    this.addBotMessage(await officeReply());
   }
 
   handleOpenInquiryForm() {
@@ -349,7 +346,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
         parts.push(textBeforeMatch);
       }
 
-      if (match[1] && match[2]) {
+      if (match[1] && /^\/(?!\/)[a-zA-Z0-9%_/-]*$/.test(match[2] || "")) {
         // This is a link [text](url)
         const linkText = match[1];
         const linkPath = match[2];
@@ -386,7 +383,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   async handleSend() {
     const { userInput, currentStep } = this.state;
 
-    if (!userInput.trim()) return;
+    if (!userInput.trim() || this.state.isTyping) return;
 
     this.addUserMessage(userInput);
 
@@ -419,21 +416,11 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
         this.setState({ currentStep: "country" });
       });
     } else if (currentStep === "chat") {
-      // Get response from Gemini API with RAG
+      // Local answers with optional product ranking.
       this.setState({ isTyping: true });
 
       try {
-        const response = await getChatResponse(userInput, this.state.conversationHistory);
-
-        // Update conversation history
-        this.setState((prevState) => ({
-          conversationHistory: [
-            ...prevState.conversationHistory,
-            { role: "user", parts: userInput },
-            { role: "model", parts: response },
-          ],
-        }));
-
+        const response = await getChatResponse(userInput);
         this.simulateTyping(() => {
           this.addBotMessage(response);
         }, 500);
@@ -441,7 +428,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
         console.error("Error getting response:", error);
         this.simulateTyping(() => {
           this.addBotMessage(
-            "I apologize, but I'm having trouble processing your request right now. Please try again or contact us directly at +971 4 3635500."
+            "I apologize, but I'm having trouble processing your request right now. Please try again or [contact our team](/contact-us)."
           );
         }, 500);
       }
@@ -687,7 +674,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                   }`}
                 >
                   <div className={styles.messageContent}>
-                    <p>{this.renderMessageWithLinks(message.text)}</p>
+                    <p>{message.sender === "bot" ? this.renderMessageWithLinks(message.text) : message.text}</p>
                     {message.options && (
                       <div className={styles.optionsContainer}>
                         {message.options.map((option, index) => (
@@ -736,7 +723,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
             <div className={styles.chatbotInput}>
               <input
                 type="text"
-                placeholder="Type your message..."
+                maxLength={240} placeholder="Ask about our products or offices"
                 value={userInput}
                 onChange={this.handleInputChange}
                 onKeyDown={this.handleKeyPress}
@@ -745,7 +732,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
               <button
                 onClick={this.handleSend}
                 className={styles.sendButton}
-                disabled={!userInput.trim()}
+                disabled={isTyping || !userInput.trim()}
                 aria-label="Send message"
               >
                 <SendIcon />

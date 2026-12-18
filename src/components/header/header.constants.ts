@@ -19,6 +19,7 @@ export interface IHeaderProps {
   fetchAsyncSearchResultsData: () => void;
   searchVal: string;
   searchResults: ISearchResultsData[];
+  searchFailed: boolean;
   searchLoader: boolean;
   settings: ISiteSettings | null;
 }

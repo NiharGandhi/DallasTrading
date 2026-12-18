@@ -1,3 +1,4 @@
+import { resultPath } from "../../../services/catalogue";
 import React, { Component, ReactNode } from "react";
 import { ISearchModalProps, ISearchModalStates } from "./searchModal.constants";
 import styles from "./searchModal.module.scss";
@@ -20,13 +21,9 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
     this.inputRef = React.createRef();
   }
 
-  componentDidMount(): void {
-    // Fetch search data on mount if not already loaded
-    this.props.fetchAsyncSearchResultsData();
-  }
-
   componentDidUpdate(prevProps: Readonly<ISearchModalProps>): void {
     if (!prevProps.open && this.props.open) {
+      this.props.fetchAsyncSearchResultsData();
       // Focus input when modal opens
       setTimeout(() => {
         this.inputRef.current?.focus();
@@ -44,7 +41,7 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
 
   handleResultClick = (item: ISearchResultsData) => {
     this.props.router.navigate(
-      "/our-products/" + item.productCategoryId + "/" + item.id
+      resultPath(item)
     );
     this.props.setSearchResultsDataToInitial();
     this.handleClose();
@@ -107,6 +104,8 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
                     <CircularProgress size={40} />
                     <p className={styles.loadingText}>Loading results...</p>
                   </div>
+                ) : this.props.failed ? (
+                  <button onClick={() => this.props.fetchAsyncSearchResultsData()}>Catalogue unavailable. Retry search</button>
                 ) : searchResults.length > 0 ? (
                   <>
                     <div className={styles.resultsHeader}>
@@ -118,19 +117,22 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
                       {searchResults.map((item, index) => (
                         <div
                           key={index}
+                          tabIndex={0}
+                          role="link"
+                          onKeyDown={e => { if (e.key === "Enter") this.handleResultClick(item); }}
                           className={styles.resultItem}
                           onClick={() => this.handleResultClick(item)}
                         >
-                          <img
+                          {item.image && <img
                             className={styles.resultImage}
                             src={item.image}
-                            alt={item.title}
-                          />
+                            alt=""
+                          />}
                           <div className={styles.resultContent}>
                             <h4 className={styles.resultTitle}>{item.title}</h4>
                             <p className={styles.resultCategory}>
                               <span className={styles.categoryName}>{item.productCategory}</span>
-                              <span className={styles.separator}>·</span>
+                              {item.company && <span className={styles.separator}>·</span>}
                               <span className={styles.companyName}>{item.company}</span>
                             </p>
                           </div>
@@ -174,8 +176,7 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
                   {searchVal && searchResults.length > 0 && (
                     <>
                       <span className={styles.separator}>·</span>
-                      <kbd className={styles.kbd}>↑</kbd>
-                      <kbd className={styles.kbd}>↓</kbd> to navigate
+                      <kbd className={styles.kbd}>Tab</kbd> to navigate
                     </>
                   )}
                 </p>

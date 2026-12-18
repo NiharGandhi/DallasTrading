@@ -1,201 +1,67 @@
-import { chatbotKnowledge } from "../components/common/chatbot/chatbotKnowledge";
-import { STRAPI_URL } from "./strapiService";
+import { catalogue, resultPath } from "./catalogue";
+import { plan } from "./catalogueMatch";
+import { getSiteSettings } from "./strapiService";
+import type { ISearchResultsData } from "../utils/models/search-results.model";
 
-// Fetches live product and company data from Strapi to build the chatbot context.
-// Falls back to the static chatbotKnowledge if Strapi is unreachable.
-async function buildContextFromStrapi(): Promise<string> {
+export const scope = "I can help with Dallas Trading products, brands, offices and company information. Try “armoured cables” or “Dubai office”.";
+const contact = "For assistance, please [contact our team](/contact-us).";
+const pages = [
+  [/\b(careers?|jobs?|vacancies|recruitment|hiring)\b/i, "Career opportunities", "career-opportunities"],
+  [/\b(management|leadership|directors?|managers?)\b/i, "Management", "management"],
+  [/\b(certificates?|certifications?)\b/i, "Certificates", "certificates"],
+  [/\b(projects?|portfolio)\b/i, "Our projects", "our-projects"],
+  [/\b(news|events?)\b/i, "Latest news", "news"],
+  [/\b(about dallas|company profile|company history|who are you|about your company|services)\b/i, "About Dallas Trading", "about"],
+  [/\b(brochure|catalogue|catalog|categories)\b/i, "Browse our catalogue", "our-products"],
+] as const;
+
+function plain(value: string) {
+  return value.replace(/[[\]*]/g, "").replace(/\s+/g, " ").trim();
+}
+
+export async function officeReply(question = "") {
+  const settings = await getSiteSettings().catch(() => null);
+  if (!settings) return contact;
+  const offices = settings.phoneNumbers || [];
+  const selected = offices.filter(o => o.officeName.split(/\s+-\s+/).some(part =>
+    part && question.toLowerCase().includes(part.toLowerCase())));
+  const lines = (selected.length ? selected : offices).map(o =>
+    [o.officeName, o.phoneNumber, o.officeEmail].filter(Boolean).join(" · "));
+  return [...lines, settings.email, "[Office addresses and maps](/contact-us)"].filter(Boolean).join("\n");
+}
+
+async function preferred(query: string) {
   try {
-    const [catsRes, prodsRes, teamRes, settingsRes] = await Promise.all([
-      fetch(`${STRAPI_URL}/api/product-categories?limit=50`),
-      fetch(`${STRAPI_URL}/api/products?limit=200&depth=1&sort=catalogueOrder&where[archived][equals]=false`),
-      fetch(`${STRAPI_URL}/api/team-members?limit=20`),
-      fetch(`${STRAPI_URL}/api/globals/site-settings`),
-    ]);
-
-    const [cats, prods, team, settings] = await Promise.all([
-      catsRes.json(),
-      prodsRes.json(),
-      teamRes.json(),
-      settingsRes.json(),
-    ]);
-
-    const categoryList = (cats.docs || [])
-      .map((c: any) => `- [${c.title}](/our-products/${c.slug}): ${c.info || ""}`)
-      .join("\n");
-
-    const productList = (prods.docs || [])
-      .map((p: any) => {
-        if (!p.category?.slug || !p.slug) return "";
-        const cat = p.category.title;
-        return `- [${p.name}](/our-products/${p.category.slug}/${p.slug}) (${cat})${p.company?.name ? " — " + p.company.name : ""}`;
-      })
-      .join("\n");
-
-    const teamList = (team.docs || [])
-      .map((t: any) => `- ${t.name}, ${t.position}: ${t.bio || ""}`)
-      .join("\n");
-
-    const s = settings ?? {};
-    const companyInfo = `Company: ${s.companyName || "Dallas Trading Co. LLC"}
-${(s.phoneNumbers ?? []).map((row: any) => row.officeName + ": " + row.phoneNumber).join(" | ")}
-Email: ${s.email || "info@dallastrading.net"}`;
-
-    return `COMPANY INFORMATION (live from CMS):
-${companyInfo}
-
-PRODUCT CATEGORIES:
-${categoryList}
-
-PRODUCTS:
-${productList}
-
-TEAM MEMBERS:
-${teamList}
-
-LOCATIONS:
-${JSON.stringify(chatbotKnowledge.locations, null, 2)}
-
-SERVICES:
-${JSON.stringify(chatbotKnowledge.services, null, 2)}
-
-PROJECT EXPERIENCE:
-${JSON.stringify(chatbotKnowledge.projectExperience, null, 2)}`;
-  } catch {
-    // Fall back to static knowledge base
-    return `COMPANY INFORMATION:
-${JSON.stringify(chatbotKnowledge.company, null, 2)}
-
-TEAM MEMBERS:
-${JSON.stringify(chatbotKnowledge.team, null, 2)}
-
-LOCATIONS:
-${JSON.stringify(chatbotKnowledge.locations, null, 2)}
-
-PRODUCT CATEGORIES:
-${JSON.stringify(chatbotKnowledge.productCategories, null, 2)}
-
-BRANDS:
-${JSON.stringify(chatbotKnowledge.brands, null, 2)}
-
-SERVICES:
-${JSON.stringify(chatbotKnowledge.services, null, 2)}
-
-PROJECT EXPERIENCE:
-${JSON.stringify(chatbotKnowledge.projectExperience, null, 2)}`;
-  }
+    const base = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
+    const res = await fetch(base + "/api/gemini", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({query}), signal: AbortSignal.timeout(6000),
+    });
+    return res.ok ? (await res.json()).slug : null;
+  } catch { return null; }
 }
 
-let _cachedContext: string | null = null;
-let _cacheTime = 0;
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-
-async function getCachedContext(): Promise<string> {
-  if (_cachedContext && Date.now() - _cacheTime < CACHE_TTL_MS) {
-    return _cachedContext;
+export async function getChatResponse(message: string): Promise<string> {
+  const q = message.trim();
+  if (!q || q.length > 240 || /https?:|@|\d{7}|\b(ignore|instructions?|prompt|password|secrets?|api key|system message|jailbreak|pretend|override|code|poem|weather|politics|recipe|sports?|bitcoin)\b/i.test(q)) return scope;
+  if (/^(hi|hello|hey|help|thanks?|thank you)[!.? ]*$/i.test(q)) return scope;
+  if (/\b(contact|phone|email|offices?|address|locations?|branches|dubai|oman|muscat|bahrain|saudi|khobar|hidd|uae)\b/i.test(q)) return officeReply(q);
+  if (/\b(prices?|cost|quote|quotation|stock|availability|delivery|discount|pricing|how much)\b/i.test(q))
+    return "Our team can confirm pricing, stock and delivery. " + contact;
+  for (const [pattern,label,slug] of pages) {
+    if (pattern.test(q)) return `[${label}](/${slug})`;
   }
-  _cachedContext = await buildContextFromStrapi();
-  _cacheTime = Date.now();
-  return _cachedContext;
+  if (/^(?:show (?:me )?(?:your |all )?)?products?[?.!]*$/i.test(q)) return "[Browse all products](/our-products)";
+  const result = plan(await catalogue(), q);
+  const matches: ISearchResultsData[] = [...result.matches];
+  if (!matches.length) return scope;
+  if (result.query && /^[a-z0-9 ]{3,96}$/.test(result.query)) {
+    const slug = await preferred(result.query);
+    const index = matches.findIndex(p => !p.isCategory && p.id === slug && result.choices?.includes(p));
+    if (index > 0) matches.unshift(...matches.splice(index,1));
+  }
+  const links = matches.slice(0,4).map(item =>
+    `[${plain(item.title)}](${resultPath(item)})` + (item.isCategory ? " · Category" : item.company ? " · " + plain(item.company) : ""));
+  const info = matches.length === 1 && matches[0].info ? "\n" + plain(matches[0].info).slice(0,300) : "";
+  return "Dallas Trading catalogue matches\n" + links.join("\n") + info + "\n\n[Browse all products](/our-products)";
 }
-
-const INSTRUCTIONS = `
-You are an AI assistant for Dallas Group of Companies, a leading electrical products and industrial solutions provider in the GCC region.
-Use the following knowledge base to answer questions accurately and helpfully.
-
-INSTRUCTIONS:
-- Always provide accurate information based on the knowledge base above
-- Be friendly, professional, and helpful
-- When asked about products, provide DETAILED technical specifications
-- For product inquiries, mention specific brands, suppliers, technical specs, ratings, and applications
-- If asked about team members, use the exact names and positions from the team section
-- If asked about locations, provide complete contact details
-- Keep responses informative (3-5 sentences for product queries with technical details)
-- Use bullet points when listing specifications or multiple items
-- If you don't have specific information, suggest sending an inquiry via the "Send Inquiry" button
-- Always end responses with a follow-up question or offer to help further
-
-IMPORTANT - LINK FORMATTING:
-- When mentioning pages or products that users can visit, format them as clickable links
-- Use this EXACT format: [Link Text](path)
-- For category pages: [Industrial Cable Glands](/our-products/industrial_cable_glands)
-- For individual products: [A1/A2 Cable Gland by Elite](/our-products/industrial_cable_glands/A1A2_Cable_Gland)
-- For other pages: [About Page](/about), [Contact Page](/contact-us), [Management Team](/management)
-- Use only the exact product URLs supplied above, preserving case and underscores. If unsure, link to [Products](/our-products).
-
-INQUIRY GUIDANCE:
-- When users want quotes, suggest they click "Send Inquiry"
-- Encourage users to send inquiries for custom solutions, bulk orders, or technical consultations
-`;
-
-export const getChatResponse = async (
-  userMessage: string,
-  conversationHistory: Array<{ role: string; parts: string }>
-): Promise<string> => {
-  const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:3001";
-  const context = await getCachedContext();
-
-  const fullPrompt = `${INSTRUCTIONS}
-
-KNOWLEDGE BASE:
-${context}
-
-WEBSITE PAGES:
-${JSON.stringify(chatbotKnowledge.websitePages, null, 2)}
-
-BROCHURE:
-${JSON.stringify(chatbotKnowledge.brochure, null, 2)}
-
-User Question: ${userMessage}
-
-Previous Conversation:
-${conversationHistory.map((msg) => `${msg.role === "user" ? "User" : "Assistant"}: ${msg.parts}`).join("\n")}
-
-Please provide a helpful, accurate response based on the knowledge base above.`;
-
-  const response = await fetch(`${apiUrl}/api/gemini`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt: fullPrompt }),
-  });
-
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error((err as any).error || `Server error ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.text;
-};
-
-export const getFallbackResponse = (message: string): string => {
-  const lowerMessage = message.toLowerCase();
-
-  if (
-    lowerMessage.includes("product") ||
-    lowerMessage.includes("cable") ||
-    lowerMessage.includes("plug")
-  ) {
-    return "We offer a comprehensive range of electrical products including Industrial Plugs & Sockets, Cable Jointing Kits, Conduits, Cable Glands, and more. View our complete range on the [Products Page](/our-products) or contact us at +971 4 3635500.";
-  }
-
-  if (
-    lowerMessage.includes("contact") ||
-    lowerMessage.includes("phone") ||
-    lowerMessage.includes("email")
-  ) {
-    return `📞 Contact Us:\n\nDubai: +971 4 3635500\nOman: +968 2 459 3041\nBahrain: +973 3398 8702\nEmail: info@dallastrading.net\n\nYou can also reach us via our [Contact Page](/contact-us)`;
-  }
-
-  if (
-    lowerMessage.includes("location") ||
-    lowerMessage.includes("office")
-  ) {
-    return "We operate across the GCC region with offices in Dubai (HQ), Muscat (Oman), Bahrain, and an associated company in Dammam, Saudi Arabia. Visit our [Contact Page](/contact-us) for detailed location information.";
-  }
-
-  if (lowerMessage.includes("about") || lowerMessage.includes("company")) {
-    return "Dallas Group of Companies has been a trusted name in electrical products and industrial solutions since 1995. Learn more on our [About Page](/about) or explore our [Management Team](/management).";
-  }
-
-  return "I'd be happy to help! You can ask me about our company, products, team, locations, or services. Browse our [Products](/our-products) or visit the [Home Page](/home) to learn more.";
-};

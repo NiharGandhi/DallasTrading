@@ -1,5 +1,7 @@
 export interface ISearchResultsData {
   id: string;
+  info?: string;
+  isCategory?: boolean;
   productCategoryId: string;
   productCategory: string;
   title: string;
