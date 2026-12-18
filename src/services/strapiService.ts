@@ -346,6 +346,8 @@ export async function getPartners(): Promise<IPartner[]> {
 // ── Site Settings ─────────────────────────────────────────────────────────────
 
 export interface ISiteSettings {
+  chatbotConfig?: unknown;
+  whatsapp?: string;
   companyName: string;
   tagline: string;
   callLabel?: string;
@@ -374,6 +376,8 @@ export async function getSiteSettings(): Promise<ISiteSettings | null> {
   const phoneNumbers: ISiteSettings["phoneNumbers"] = Array.isArray(a.phoneNumbers) ? a.phoneNumbers : [];
   const dubai = phoneNumbers.find(row => /\bdubai\b/i.test(row.officeName));
   return {
+    chatbotConfig: a.chatbotConfig,
+    whatsapp: a.whatsappEnabled !== false && a.whatsappNumber ? "https://wa.me/" + String(a.whatsappNumber).replace(/\D/g,"") + "?text=" + encodeURIComponent(a.whatsappMessage || "") : undefined,
     callLabel: a.callLabel,
     brochureLabel: a.brochureLabel,
     headerOffice: a.headerOffice,

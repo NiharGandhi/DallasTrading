@@ -2,6 +2,7 @@ export interface IChatbotProps { router?: { location: { pathname: string }; navi
 
 export interface IChatbotStates {
   isOpen: boolean;
+  expanded: boolean;
   isMinimized: boolean;
   messages: IMessage[];
   userInput: string;

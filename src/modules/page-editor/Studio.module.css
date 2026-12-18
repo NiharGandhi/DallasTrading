@@ -1,0 +1,146 @@
+.studio {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(#dae2ec 1px, transparent 1px) 0 0/15px 15px,
+    #f5f8fc;
+  z-index: 9998;
+  overflow: auto;
+  color: #123151;
+  font: 14px/1.5 system-ui;
+}
+.studio * {
+  box-sizing: border-box;
+}
+.bar,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bar {
+  background: white;
+  padding: 14px 3%;
+  border-bottom: 1px solid #dae2ec;
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+}
+.bar img {
+  width: 32px;
+}
+.bar a {
+  color: #456480;
+}
+.bar small {
+  margin-left: auto;
+}
+.bar button,
+.controls button,
+.panel button {
+  background: white;
+  color: #274768;
+  cursor: pointer;
+  border: 1px solid #dde5ee;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font: 600 13px system-ui;
+}
+.bar button,
+.controls button[aria-pressed="true"] {
+  background: #003c75;
+  color: white;
+}
+.bar button:disabled {
+  opacity: 0.5;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  padding: 26px;
+  max-width: 1340px;
+  margin: auto;
+  gap: 24px;
+}
+.panel {
+  min-width: 0;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #dde5ee;
+  padding: 0 22px 18px;
+}
+.panel details {
+  border-bottom: 1px solid #edf0f4;
+  padding: 18px 0;
+  margin-bottom: 8px;
+}
+.panel summary {
+  font-weight: 650;
+  cursor: pointer;
+  font-size: 16px;
+}
+.panel label {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.panel input,
+.panel textarea {
+  width: 100%;
+  display: block;
+  padding: 10px;
+  border: 1px solid #d6dfe9;
+  color: #28445f;
+  border-radius: 9px;
+  font: 14px/1.4 system-ui;
+  margin-top: 6px;
+  resize: vertical;
+}
+.panel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  float: right;
+  margin: 0;
+  accent-color: #003c75;
+}
+.panel input[type="color"] {
+  padding: 2px;
+  height: 36px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  position: sticky;
+  top: 90px;
+  align-self: start;
+  min-width: 0;
+}
+.frame {
+  max-width: 100%;
+}
+.stage small {
+  color: #456480;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 100%;
+    padding: 12px;
+  }
+  .stage {
+    position: static;
+  }
+  .controls {
+    gap: 3px;
+  }
+  .controls button {
+    padding: 8px;
+  }
+  .bar {
+    gap: 6px;
+  }
+}

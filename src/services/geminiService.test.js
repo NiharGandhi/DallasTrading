@@ -101,3 +101,9 @@ test('unknown phrasing routes once to a local answer without sending history',as
     expect(await getChatResponse('Can I join your team?')).toBe(scope);
   } finally { AbortSignal.timeout=timeout; }
 });
+
+test('Studio preview never invokes ranking or classification',async()=>{
+  await getChatResponse('cables','',false);
+  await getChatResponse('what else is available at Dallas Trading','',false);
+  expect(global.fetch).not.toHaveBeenCalled();
+});

@@ -1,3 +1,4 @@
+import Studio from "./Studio";
 import { useSelector } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import logoDefault from "../../images/Dallas_logo_2.png";
@@ -179,6 +180,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
 
   const createPage = async () => {
     if (!newSlug || !newTitle) return;
+    if (newSlug === "chatbot") return setNotice("Choose another slug. Chatbot is reserved for Studio.");
     setCreating(true);
     try {
       const res = await fetch(`${CMS_URL}/api/pages`, {
@@ -205,6 +207,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
         <img src={logo || logoDefault} alt="" />
         <strong>Dallas Trading</strong>
         <span>Website editor</span>
+        <a style={{color:"#003c75",marginLeft:"auto"}} href="/editor/chatbot">Chatbot Studio ↗</a>
         <button onClick={logout}>Sign out</button>
       </div>
       <main>
@@ -354,7 +357,7 @@ export default function PageEditor() {
   // A renewed session must not reload the page over unsaved edits.
   const signedIn = Boolean(token);
   useEffect(() => {
-    if (!slug || !signedIn) return;
+    if (!slug || slug === "chatbot" || !signedIn) return;
     const controller = new AbortController();
     setPuckData(null);
     setPageId(null);
@@ -408,6 +411,12 @@ export default function PageEditor() {
   if (checking) return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#888" }}>Loading…</div>;
   if (!token) return <LoginForm onLogin={login} error={error} />;
 
+  if (slug === "chatbot") return <>
+    <Studio token={token} expired={()=>setReauth(true)} />
+    {reauth && <LoginForm error={error || "Sign in again to publish your edits."} onLogin={async (email,password)=>{
+      if (await login(email,password)) setReauth(false);
+    }}/>}
+  </>;
   if (!slug) {
     return (
       <PageSelector

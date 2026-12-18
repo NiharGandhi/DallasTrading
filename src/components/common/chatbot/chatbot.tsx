@@ -1,3 +1,10 @@
+import { useSelector } from "react-redux";
+import { IStore } from "../../../utils/models/store.model";
+import { STRAPI_URL } from "../../../services/strapiService";
+import { catalogue, resultPath } from "../../../services/catalogue";
+import { scope } from "../../../services/geminiService";
+import { normalize, Config } from "./config";
+import logo from "../../../images/Dallas_logo_2.png";
 import { Component, ReactNode, createRef } from "react";
 import styles from "./chatbot.module.scss";
 import {
@@ -14,26 +21,36 @@ import SendIcon from "@mui/icons-material/Send";
 import EmailIcon from "@mui/icons-material/Email";
 import withRouter from "../withRouterComponent/withRouter";
 
-const onContactPage = (props: IChatbotProps) => /^\/contact-us\/?$/.test(props.router?.location.pathname || '');
+const onContactPage = (props: IChatbotProps) =>
+  /^\/contact-us\/?$/.test(props.router?.location.pathname || "");
 
-class Chatbot extends Component<IChatbotProps, IChatbotStates> {
+type Props = IChatbotProps & {
+  config: Config;
+  preview?: boolean;
+  whatsapp?: string;
+  brand?: string;
+};
+
+class Chatbot extends Component<Props, IChatbotStates> {
+  private pictures = new Map<string, string>();
+  private autoTimer?: number;
   private lastProductQuestion = "";
   private welcomeTimer?: number;
   private notificationTimer?: number;
 
   componentWillUnmount() {
+    window.clearTimeout(this.autoTimer);
     window.clearTimeout(this.welcomeTimer);
     window.clearTimeout(this.notificationTimer);
   }
 
   private messagesEndRef: React.RefObject<HTMLDivElement>;
 
-  constructor(props: IChatbotProps) {
+  constructor(props: Props) {
     super(props);
-    // Only auto-open on desktop (screen width > 768px), not on mobile
-    const isDesktop = window.innerWidth > 768;
     this.state = {
-      isOpen: isDesktop && !onContactPage(props), // Open by default only on desktop
+      isOpen: !!props.preview,
+      expanded: false,
       isMinimized: false,
       messages: [],
       userInput: "",
@@ -69,9 +86,21 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   }
 
   componentDidMount() {
+    if (this.props.preview) {
+      this.setState({ currentStep: "chat" });
+      return;
+    }
+    const { auto, openDelay, tease, delay } = this.props.config;
+    if (auto && window.innerWidth > 768 && !onContactPage(this.props)) {
+      this.autoTimer = window.setTimeout(() => {
+        if (!onContactPage(this.props)) this.setState({ isOpen: true });
+      }, openDelay * 1000);
+    }
     // Check if user details exist in localStorage
-    const savedUserData = localStorage.getItem('dallasUserData');
-    const notificationDismissed = localStorage.getItem('dallasChatbotNotificationDismissed');
+    const savedUserData = localStorage.getItem("dallasUserData");
+    const notificationDismissed = localStorage.getItem(
+      "dallasChatbotNotificationDismissed",
+    );
 
     if (savedUserData) {
       try {
@@ -87,7 +116,10 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
         this.welcomeTimer = window.setTimeout(() => {
           if (this.state.messages.length) return;
           this.addBotMessage(
-            `Welcome back, ${userData.userName}! 👋 How can I assist you today?`
+            this.props.config.returning.replace(
+              "{name}",
+              () => userData.userName,
+            ),
           );
         }, 500);
       } catch (e) {
@@ -101,28 +133,25 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
     // Show notification on mobile devices after 3 seconds if not dismissed and chatbot is closed
     const isMobile = window.innerWidth <= 768;
-    if (isMobile && !this.state.isOpen && !notificationDismissed) {
+    if (tease && isMobile && !this.state.isOpen && !notificationDismissed) {
       this.notificationTimer = window.setTimeout(() => {
-        if (!onContactPage(this.props)) this.setState({ showNotification: true });
-      }, 3000);
+        if (!onContactPage(this.props))
+          this.setState({ showNotification: true });
+      }, delay * 1000);
     }
   }
 
   showInitialWelcome() {
-    this.welcomeTimer = window.setTimeout(() => {
-      if (this.state.messages.length) return;
-      this.addBotMessage(
-        "Hello! 👋 Welcome to Dallas Group of Companies. I'm here to help you with any questions about our electrical products and industrial solutions."
-      );
-    }, 500);
+    this.addBotMessage(this.props.config.welcome);
   }
 
-  componentDidUpdate(
-    _prevProps: IChatbotProps,
-    prevState: IChatbotStates
-  ) {
+  componentDidUpdate(_prevProps: IChatbotProps, prevState: IChatbotStates) {
     if (onContactPage(this.props) && !onContactPage(_prevProps)) {
-      this.setState({ isOpen: false, showNotification: false, showInquiryForm: false });
+      this.setState({
+        isOpen: false,
+        showNotification: false,
+        showInquiryForm: false,
+      });
     }
     if (prevState.messages.length !== this.state.messages.length) {
       this.scrollToBottom();
@@ -143,10 +172,11 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       options,
     };
 
-    this.setState(prev => {
+    this.setState((prev) => {
       const last = prev.messages[prev.messages.length - 1];
-      if (last?.sender === "bot" && last.text === text) return {messages: prev.messages, isTyping: false};
-      return {messages: [...prev.messages, message], isTyping: false};
+      if (last?.sender === "bot" && last.text === text)
+        return { messages: prev.messages, isTyping: false };
+      return { messages: [...prev.messages, message], isTyping: false };
     });
   }
 
@@ -171,6 +201,8 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   }
 
   handleToggle() {
+    window.clearTimeout(this.autoTimer);
+    window.clearTimeout(this.notificationTimer);
     this.setState((prevState) => ({
       isOpen: !prevState.isOpen,
       isMinimized: false,
@@ -181,7 +213,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   handleDismissNotification() {
     this.setState({ showNotification: false });
     // Store in localStorage so it doesn't show again
-    localStorage.setItem('dallasChatbotNotificationDismissed', 'true');
+    localStorage.setItem("dallasChatbotNotificationDismissed", "true");
   }
 
   handleMinimize() {
@@ -204,7 +236,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
     this.simulateTyping(() => {
       this.addBotMessage(
-        `Perfect! Thank you ${this.state.userName}. I'm all set to assist you. How can I help you today? You can ask me about our products, brands, offices and company information.`
+        `Perfect! Thank you ${this.state.userName}. I'm all set to assist you. How can I help you today? You can ask me about our products, brands, offices and company information.`,
       );
       this.setState({ currentStep: "chat" });
     });
@@ -240,43 +272,38 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       userName,
       userEmail,
       userCountry,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
-    localStorage.setItem('dallasUserData', JSON.stringify(userData));
+    localStorage.setItem("dallasUserData", JSON.stringify(userData));
 
     // Send email notification to appropriate office
     this.sendUserDetailsEmail(userName, userEmail, userCountry);
-
-    // Add a system message about the user
-    this.addBotMessage(
-      `Thank you ${userName}! I've noted your details. How can I assist you today? You can ask me about our products, brands, offices and company information.`
-    );
 
     this.setState({ currentStep: "chat" });
   }
 
   async sendUserDetailsEmail(name: string, email: string, country: string) {
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5000";
       const response = await fetch(`${apiUrl}/api/send-user-registration`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userName: name,
           userEmail: email,
-          userCountry: country
-        })
+          userCountry: country,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        console.error('Failed to send user registration email:', data.error);
+        console.error("Failed to send user registration email:", data.error);
       } else {
-        console.log('User registration email sent successfully');
+        console.log("User registration email sent successfully");
       }
     } catch (error) {
-      console.error('Error sending user registration email:', error);
+      console.error("Error sending user registration email:", error);
     }
   }
 
@@ -294,19 +321,27 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       inquiryMessage: "",
       inquiryPhone: "",
       companyName: "",
-      companyLocation: ""
+      companyLocation: "",
     });
   }
 
   async handleInquirySubmit(e: React.FormEvent) {
     e.preventDefault();
-    const { userName, userEmail, userCountry, inquiryMessage, inquiryPhone, companyName, companyLocation } = this.state;
+    const {
+      userName,
+      userEmail,
+      userCountry,
+      inquiryMessage,
+      inquiryPhone,
+      companyName,
+      companyLocation,
+    } = this.state;
 
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5000";
       const response = await fetch(`${apiUrl}/api/send-inquiry`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userName,
           userEmail,
@@ -314,28 +349,28 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
           inquiryPhone,
           inquiryMessage,
           companyName,
-          companyLocation
-        })
+          companyLocation,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        console.error('Failed to send inquiry email:', data.error);
+        console.error("Failed to send inquiry email:", data.error);
         this.addBotMessage(
-          `Sorry ${userName}, there was an issue sending your inquiry. Please try contacting us directly at info@dallastrading.net or call +971 4 3635500.`
+          `Sorry ${userName}, there was an issue sending your inquiry. Please try contacting us directly at info@dallastrading.net or call +971 4 3635500.`,
         );
       } else {
-        console.log('Inquiry email sent successfully');
+        console.log("Inquiry email sent successfully");
         // Show success message
         this.addBotMessage(
-          `Thank you ${userName}! Your inquiry has been sent to our team. We'll get back to you at ${userEmail} within 24 hours. 📧\n\nIs there anything else I can help you with?`
+          `Thank you ${userName}! Your inquiry has been sent to our team. We'll get back to you at ${userEmail} within 24 hours. 📧\n\nIs there anything else I can help you with?`,
         );
       }
     } catch (error) {
-      console.error('Error sending inquiry email:', error);
+      console.error("Error sending inquiry email:", error);
       this.addBotMessage(
-        `Sorry ${userName}, there was an issue sending your inquiry. Please try contacting us directly at info@dallastrading.net or call +971 4 3635500.`
+        `Sorry ${userName}, there was an issue sending your inquiry. Please try contacting us directly at info@dallastrading.net or call +971 4 3635500.`,
       );
     }
 
@@ -366,14 +401,23 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
           <a
             key={`link-${key++}`}
             href={linkPath}
-            className={styles.messageLink}
+            className={
+              linkPath.startsWith("/our-products/")
+                ? styles.product
+                : styles.messageLink
+            }
             onClick={(e) => {
               e.preventDefault();
-              (this.props as any).router?.navigate(linkPath);
+              if (this.props.preview) return;
+              this.props.router?.navigate(linkPath);
+              this.handleToggle();
             }}
           >
+            {this.pictures.get(linkPath) && (
+              <img alt="" src={this.pictures.get(linkPath)} />
+            )}
             {linkText}
-          </a>
+          </a>,
         );
       } else if (match[3]) {
         // This is bold **text**
@@ -404,7 +448,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       this.setState({ userName: userInput });
       this.simulateTyping(() => {
         this.addBotMessage(
-          `Nice to meet you, ${userInput}! 😊 Could you please share your email address?`
+          `Nice to meet you, ${userInput}! 😊 Could you please share your email address?`,
         );
         this.setState({ currentStep: "email" });
       });
@@ -413,7 +457,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       if (!emailRegex.test(userInput)) {
         this.simulateTyping(() => {
           this.addBotMessage(
-            "Please enter a valid email address so I can assist you better."
+            "Please enter a valid email address so I can assist you better.",
           );
         }, 500);
         return;
@@ -423,7 +467,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       this.simulateTyping(() => {
         this.addBotMessage(
           "Great! And which country are you contacting us from?",
-          COUNTRIES
+          COUNTRIES,
         );
         this.setState({ currentStep: "country" });
       });
@@ -432,17 +476,30 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       this.setState({ isTyping: true });
 
       try {
-        const response = await getChatResponse(userInput, this.lastProductQuestion);
-        this.lastProductQuestion = response.includes("](/our-products/") && !response.includes("[View products]")
-          ? userInput : "";
+        const response = await getChatResponse(
+          userInput,
+          this.lastProductQuestion,
+          !this.props.preview,
+        );
+        if (response.includes("](/our-products/")) {
+          for (const item of await catalogue())
+            this.pictures.set(resultPath(item), item.image);
+        }
+        this.lastProductQuestion =
+          response.includes("](/our-products/") &&
+          !response.includes("[View products]")
+            ? userInput
+            : "";
         this.simulateTyping(() => {
-          this.addBotMessage(response);
+          this.addBotMessage(
+            response === scope ? this.props.config.fallback : response,
+          );
         }, 500);
       } catch (error) {
         console.error("Error getting response:", error);
         this.simulateTyping(() => {
           this.addBotMessage(
-            "I apologize, but I'm having trouble processing your request right now. Please try again or [contact our team](/contact-us)."
+            "I apologize, but I'm having trouble processing your request right now. Please try again or [contact our team](/contact-us).",
           );
         }, 500);
       }
@@ -450,8 +507,54 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   }
 
   render(): ReactNode {
-    const { isOpen, isMinimized, messages, userInput, currentStep, isTyping, userName, userEmail, userCountry, showInquiryForm, inquiryMessage, inquiryPhone, companyName, companyLocation, showNotification } =
-      this.state;
+    const { config: c, preview, brand } = this.props;
+    const avatar = (
+      <img
+        className={styles.avatar}
+        src={c.logo ? STRAPI_URL + c.logo : brand || logo}
+        alt=""
+      />
+    );
+    return (
+      <div
+        className={preview ? styles.preview : styles.widget}
+        style={
+          {
+            "--chat": c.color,
+            "--accent": c.accent,
+            "--size": this.state.expanded
+              ? "620px"
+              : c.large
+                ? "460px"
+                : "390px",
+            "--side": c.left ? "auto" : "16px",
+            "--other": c.left ? "16px" : "auto",
+          } as React.CSSProperties
+        }
+      >
+        {this.panel(c, avatar)}
+      </div>
+    );
+  }
+
+  panel(c: Config, avatar: ReactNode) {
+    const {
+      isOpen,
+      isMinimized,
+      messages,
+      userInput,
+      currentStep,
+      isTyping,
+      userName,
+      userEmail,
+      userCountry,
+      showInquiryForm,
+      inquiryMessage,
+      inquiryPhone,
+      companyName,
+      companyLocation,
+      showNotification,
+    } = this.state;
 
     if (!isOpen) {
       return (
@@ -461,15 +564,15 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
             onClick={this.handleToggle}
             aria-label="Open chat"
           >
-            <ChatIcon />
+            {c.logoBubble ? avatar : <ChatIcon />}
           </button>
 
           {showNotification && (
             <div className={styles.chatbotNotification}>
               <div className={styles.notificationContent}>
                 <div className={styles.notificationText}>
-                  <strong>Try Dallas Assistant!</strong>
-                  <p>Get instant answers about our products and services</p>
+                  <strong>{c.name}</strong>
+                  <p>{c.teaser}</p>
                 </div>
                 <button
                   className={styles.dismissButton}
@@ -487,9 +590,12 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
     if (isMinimized) {
       return (
-        <div className={styles.minimizedChat} onClick={() => this.setState({ isMinimized: false })}>
+        <div
+          className={styles.minimizedChat}
+          onClick={() => this.setState({ isMinimized: false })}
+        >
           <ChatIcon />
-          <span>Dallas Assistant</span>
+          <span>{c.name}</span>
         </div>
       );
     }
@@ -497,8 +603,14 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     return (
       <>
         {showInquiryForm && (
-          <div className={styles.inquiryModal} onClick={this.handleCloseInquiryForm}>
-            <div className={styles.inquiryModalContent} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={styles.inquiryModal}
+            onClick={this.handleCloseInquiryForm}
+          >
+            <div
+              className={styles.inquiryModalContent}
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className={styles.inquiryModalHeader}>
                 <h3>Send Inquiry</h3>
                 <button
@@ -509,14 +621,19 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                   <CloseIcon />
                 </button>
               </div>
-              <form onSubmit={this.handleInquirySubmit} className={styles.inquiryForm}>
+              <form
+                onSubmit={this.handleInquirySubmit}
+                className={styles.inquiryForm}
+              >
                 <div className={styles.formGroup}>
                   <label htmlFor="inquiryName">Full Name *</label>
                   <input
                     type="text"
                     id="inquiryName"
                     value={userName}
-                    onChange={(e) => this.setState({ userName: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ userName: e.target.value })
+                    }
                     required
                   />
                 </div>
@@ -526,7 +643,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                     type="email"
                     id="inquiryEmail"
                     value={userEmail}
-                    onChange={(e) => this.setState({ userEmail: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ userEmail: e.target.value })
+                    }
                     required
                   />
                 </div>
@@ -536,7 +655,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                     type="tel"
                     id="inquiryPhone"
                     value={inquiryPhone}
-                    onChange={(e) => this.setState({ inquiryPhone: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ inquiryPhone: e.target.value })
+                    }
                     placeholder="+971 XX XXX XXXX"
                   />
                 </div>
@@ -546,7 +667,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                     type="text"
                     id="companyName"
                     value={companyName}
-                    onChange={(e) => this.setState({ companyName: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ companyName: e.target.value })
+                    }
                     placeholder="Your company name"
                   />
                 </div>
@@ -556,16 +679,22 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                     type="text"
                     id="companyLocation"
                     value={companyLocation}
-                    onChange={(e) => this.setState({ companyLocation: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ companyLocation: e.target.value })
+                    }
                     placeholder="City, Country"
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label htmlFor="inquiryCountry">Region/Branch You Want to Inquire About *</label>
+                  <label htmlFor="inquiryCountry">
+                    Region/Branch You Want to Inquire About *
+                  </label>
                   <select
                     id="inquiryCountry"
                     value={userCountry}
-                    onChange={(e) => this.setState({ userCountry: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ userCountry: e.target.value })
+                    }
                     required
                   >
                     <option value="">Select region/branch</option>
@@ -581,7 +710,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
                   <textarea
                     id="inquiryMessage"
                     value={inquiryMessage}
-                    onChange={(e) => this.setState({ inquiryMessage: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ inquiryMessage: e.target.value })
+                    }
                     placeholder="Please describe your requirements, product inquiries, or questions..."
                     rows={5}
                     required
@@ -598,166 +729,257 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
 
         <div className={styles.chatbotContainer}>
           <div className={styles.chatbotHeader}>
-          <div className={styles.headerInfo}>
-            <ChatIcon />
-            <div className={styles.headerText}>
-              <h3>Dallas Assistant</h3>
-              <span className={styles.status}>
-                <span className={styles.onlineDot}></span> Online
-              </span>
+            <div className={styles.headerInfo}>
+              {avatar}
+              <div className={styles.headerText}>
+                <h3>{c.name}</h3>
+                <span className={styles.status}>
+                  <span className={styles.onlineDot}></span> Online
+                </span>
+              </div>
+            </div>
+            <div className={styles.headerActions}>
+              <button
+                className={styles.iconButton}
+                aria-label="Restart chat"
+                disabled={isTyping}
+                onClick={() => {
+                  window.clearTimeout(this.welcomeTimer);
+                  this.lastProductQuestion = "";
+                  this.setState({ messages: [], userInput: "" }, () => {
+                    if (!this.props.preview) this.showInitialWelcome();
+                  });
+                }}
+              >
+                ↻
+              </button>
+              {!this.props.preview && (
+                <button
+                  className={styles.iconButton}
+                  aria-label="Resize chat"
+                  onClick={() =>
+                    this.setState({ expanded: !this.state.expanded })
+                  }
+                >
+                  ⤢
+                </button>
+              )}
+              <button
+                onClick={this.handleMinimize}
+                className={styles.iconButton}
+                aria-label="Minimize chat"
+              >
+                <MinimizeIcon />
+              </button>
+              <button
+                onClick={this.handleToggle}
+                className={styles.iconButton}
+                aria-label="Close chat"
+              >
+                <CloseIcon />
+              </button>
             </div>
           </div>
-          <div className={styles.headerActions}>
-            <button
-              onClick={this.handleMinimize}
-              className={styles.iconButton}
-              aria-label="Minimize chat"
-            >
-              <MinimizeIcon />
-            </button>
-            <button
-              onClick={this.handleToggle}
-              className={styles.iconButton}
-              aria-label="Close chat"
-            >
-              <CloseIcon />
-            </button>
-          </div>
-        </div>
 
-        {currentStep === "welcome" && (
-          <div className={styles.userFormContainer}>
-            <div className={styles.formWelcome}>
-              <h3>👋 Welcome to Dallas Group!</h3>
-              <p>Please share your details so we can assist you better</p>
+          {currentStep === "welcome" && (
+            <div className={styles.userFormContainer}>
+              <div className={styles.formWelcome}>
+                <h3>{c.welcome}</h3>
+                <p>Please share your details so we can assist you better</p>
+              </div>
+              <form
+                className={styles.userForm}
+                onSubmit={this.handleFormSubmit}
+              >
+                <div className={styles.formGroup}>
+                  <label htmlFor="userName">Full Name *</label>
+                  <input
+                    type="text"
+                    id="userName"
+                    value={userName}
+                    onChange={this.handleNameChange}
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label htmlFor="userEmail">Email Address *</label>
+                  <input
+                    type="email"
+                    id="userEmail"
+                    value={userEmail}
+                    onChange={this.handleEmailChange}
+                    placeholder="your.email@example.com"
+                    required
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label htmlFor="userCountry">
+                    Region/Branch You Want to Inquire About *
+                  </label>
+                  <select
+                    id="userCountry"
+                    value={userCountry}
+                    onChange={this.handleCountryChange}
+                    required
+                  >
+                    <option value="">Select region/branch</option>
+                    {COUNTRIES.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button type="submit" className={styles.formSubmitButton}>
+                  Start Chatting
+                </button>
+              </form>
             </div>
-            <form className={styles.userForm} onSubmit={this.handleFormSubmit}>
-              <div className={styles.formGroup}>
-                <label htmlFor="userName">Full Name *</label>
+          )}
+
+          {currentStep === "chat" && (
+            <>
+              <div className={styles.chatbotMessages}>
+                {this.props.preview && (
+                  <div className={styles.message + " " + styles.botMessage}>
+                    <div className={styles.messageContent}>{c.welcome}</div>
+                  </div>
+                )}
+                {messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`${styles.message} ${
+                      message.sender === "bot"
+                        ? styles.botMessage
+                        : styles.userMessage
+                    }`}
+                  >
+                    <div className={styles.messageContent}>
+                      <p>
+                        {message.sender === "bot"
+                          ? this.renderMessageWithLinks(message.text)
+                          : message.text}
+                      </p>
+                      {message.options && (
+                        <div className={styles.optionsContainer}>
+                          {message.options.map((option, index) => (
+                            <button
+                              key={index}
+                              className={styles.optionButton}
+                              onClick={() => this.handleCountrySelect(option)}
+                            >
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <span className={styles.timestamp}>
+                      {message.timestamp.toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                ))}
+                {isTyping && (
+                  <div className={`${styles.message} ${styles.botMessage}`}>
+                    <div className={styles.typingIndicator}>
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                )}
+                {!messages.some((m) => m.sender === "user") && (
+                  <div className={styles.chips}>
+                    {c.suggestions
+                      .split("\n")
+                      .map((q) => q.trim())
+                      .filter(Boolean)
+                      .slice(0, 5)
+                      .map((q, i) => (
+                        <button
+                          key={i}
+                          onClick={() =>
+                            this.setState({ userInput: q }, this.handleSend)
+                          }
+                        >
+                          {q}
+                        </button>
+                      ))}
+                  </div>
+                )}
+                <div ref={this.messagesEndRef} />
+              </div>
+
+              <div className={styles.chatbotFooter}>
+                {this.props.whatsapp && (this.props.preview ? <span>WhatsApp ↗</span> :
+                  <a
+                    href={this.props.whatsapp}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp ↗
+                  </a>
+                )}
+                <button
+                  className={styles.contactHumanButton}
+                  disabled={this.props.preview}
+                  onClick={this.handleOpenInquiryForm}
+                  aria-label="Send inquiry"
+                >
+                  <EmailIcon />
+                  <span>Send Inquiry</span>
+                </button>
+              </div>
+
+              <div className={styles.chatbotInput}>
                 <input
                   type="text"
-                  id="userName"
-                  value={userName}
-                  onChange={this.handleNameChange}
-                  placeholder="Enter your full name"
-                  required
+                  maxLength={240}
+                  placeholder={c.placeholder}
+                  value={userInput}
+                  onChange={this.handleInputChange}
+                  onKeyDown={this.handleKeyPress}
+                  aria-label="Message input"
                 />
-              </div>
-              <div className={styles.formGroup}>
-                <label htmlFor="userEmail">Email Address *</label>
-                <input
-                  type="email"
-                  id="userEmail"
-                  value={userEmail}
-                  onChange={this.handleEmailChange}
-                  placeholder="your.email@example.com"
-                  required
-                />
-              </div>
-              <div className={styles.formGroup}>
-                <label htmlFor="userCountry">Region/Branch You Want to Inquire About *</label>
-                <select
-                  id="userCountry"
-                  value={userCountry}
-                  onChange={this.handleCountryChange}
-                  required
+                <button
+                  onClick={this.handleSend}
+                  className={styles.sendButton}
+                  disabled={isTyping || !userInput.trim()}
+                  aria-label="Send message"
                 >
-                  <option value="">Select region/branch</option>
-                  {COUNTRIES.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
+                  <SendIcon />
+                </button>
               </div>
-              <button type="submit" className={styles.formSubmitButton}>
-                Start Chatting
-              </button>
-            </form>
-          </div>
-        )}
-
-        {currentStep === "chat" && (
-          <>
-            <div className={styles.chatbotMessages}>
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`${styles.message} ${
-                    message.sender === "bot" ? styles.botMessage : styles.userMessage
-                  }`}
-                >
-                  <div className={styles.messageContent}>
-                    <p>{message.sender === "bot" ? this.renderMessageWithLinks(message.text) : message.text}</p>
-                    {message.options && (
-                      <div className={styles.optionsContainer}>
-                        {message.options.map((option, index) => (
-                          <button
-                            key={index}
-                            className={styles.optionButton}
-                            onClick={() => this.handleCountrySelect(option)}
-                          >
-                            {option}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <span className={styles.timestamp}>
-                    {message.timestamp.toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </div>
-              ))}
-              {isTyping && (
-                <div className={`${styles.message} ${styles.botMessage}`}>
-                  <div className={styles.typingIndicator}>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
-                </div>
-              )}
-              <div ref={this.messagesEndRef} />
-            </div>
-
-            <div className={styles.chatbotFooter}>
-              <button
-                className={styles.contactHumanButton}
-                onClick={this.handleOpenInquiryForm}
-                aria-label="Send inquiry"
-              >
-                <EmailIcon />
-                <span>Send Inquiry</span>
-              </button>
-            </div>
-
-            <div className={styles.chatbotInput}>
-              <input
-                type="text"
-                maxLength={240} placeholder="Ask about our products or offices"
-                value={userInput}
-                onChange={this.handleInputChange}
-                onKeyDown={this.handleKeyPress}
-                aria-label="Message input"
-              />
-              <button
-                onClick={this.handleSend}
-                className={styles.sendButton}
-                disabled={isTyping || !userInput.trim()}
-                aria-label="Send message"
-              >
-                <SendIcon />
-              </button>
-            </div>
-          </>
-        )}
+            </>
+          )}
         </div>
       </>
     );
   }
 }
 
-export default withRouter(Chatbot);
+export default withRouter(function Assistant(
+  props: IChatbotProps & { draft?: Config },
+) {
+  const { settings, loader } = useSelector(
+    (state: IStore) => state.siteSettings,
+  );
+  if (
+    !props.draft &&
+    (loader || /^\/editor(?:\/|$)/.test(props.router?.location.pathname || ""))
+  )
+    return null;
+  return (
+    <Chatbot
+      {...props}
+      config={props.draft || normalize(settings?.chatbotConfig)}
+      preview={!!props.draft}
+      brand={settings?.headerLogo}
+      whatsapp={settings?.whatsapp}
+    />
+  );
+});

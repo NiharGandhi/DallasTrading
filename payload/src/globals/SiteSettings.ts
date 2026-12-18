@@ -7,8 +7,9 @@ export const SiteSettings: GlobalConfig = {
     group: 'Company',
     description: 'Global settings for the website — company info, phone numbers, and social links.',
   },
-  access: { read: () => true },
+  access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   fields: [
+    { name: 'chatbotConfig', type: 'json', admin: { hidden: true } },
     { name: 'sitePreview', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/SiteChrome#SitePreview' } } },
     {
       name: 'companyName',

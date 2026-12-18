@@ -1,10 +1,11 @@
+import {scope} from "./chatScope";
 import { classificationInput, routes } from "./chatIntents";
 import { catalogue, resultPath } from "./catalogue";
 import { plan, words } from "./catalogueMatch";
 import { getSiteSettings, getTeamMembers } from "./strapiService";
 import type { ISearchResultsData } from "../utils/models/search-results.model";
 
-export const scope = "I can help with Dallas Trading products, brands, offices and company information. Try “armoured cables” or “Dubai office”.";
+export {scope};
 const contact = "For assistance, please [contact our team](/contact-us).";
 const pages = [
 
@@ -82,8 +83,8 @@ async function brandReply(tokens: string[], previous: string) {
     : `Brands in our catalogue include ${names}. Which product are you looking for?`;
 }
 
-export async function getChatResponse(message: string, previous = ""): Promise<string> {
-  return respond(message.trim(), previous, true);
+export async function getChatResponse(message: string, previous = "", allowAI = true): Promise<string> {
+  return respond(message.trim(), previous, allowAI);
 }
 
 async function respond(q: string, previous: string, allowAI: boolean): Promise<string> {
