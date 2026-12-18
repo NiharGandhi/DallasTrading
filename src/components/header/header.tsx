@@ -4,6 +4,7 @@ import { Link, NavLink } from "react-router-dom";
 import { Component, Fragment, ReactNode, lazy, Suspense } from "react";
 import { IHeaderProps, IHeaderStates } from "./header.constants";
 import styles from "./header.module.scss";
+import { responsiveImage } from "../../modules/page-editor/blocks/responsiveImage";
 import headerLogo from "./../../images/Dallas_logo_2.png";
 import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
@@ -97,7 +98,7 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
           router={this.props.router}
         /></Suspense>}
         <div className={styles.header}>
-          <Link to="/home"><img className={styles.logo} src={settings?.headerLogo || headerLogo} alt="Dallas logo" /></Link>
+          <Link to="/home"><img {...responsiveImage(settings?.headerLogo || headerLogo)} sizes="4.5em" width={72} height={72} className={styles.logo} src={settings?.headerLogo || headerLogo} alt="Dallas logo" /></Link>
           {this.state.isLargeDevice && (
             <nav className={styles.navLinks}>
               {links.map(({ id, path, name }) => path.startsWith("/") ?

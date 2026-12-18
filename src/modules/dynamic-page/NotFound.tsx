@@ -11,7 +11,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <main className={styles.missing}>
+    <div className={styles.missing}>
       <svg viewBox="0 0 460 166" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="24" strokeLinejoin="round">
         <path d="M81 22 23 103H128 M101 43V151 M389 22 331 103H436 M409 43V151" />
         <rect x="176" y="19" width="108" height="128" rx="54" />
@@ -23,6 +23,6 @@ export default function NotFound() {
         <Link to="/home">Back to Home</Link>
         <Link to="/our-products">Browse Products</Link>
       </div>
-    </main>
+    </div>
   );
 }

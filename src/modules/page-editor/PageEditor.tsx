@@ -214,7 +214,7 @@ function PageSelector({ canManage, token, onSelect, logout }: { canManage: boole
         {canManage && <a style={{color:"#003c75",marginLeft:"auto"}} href="/editor/chatbot">Chatbot Studio ↗</a>}
         <button onClick={logout}>Sign out</button>
       </div>
-      <main>
+      <div>
         <div className={ui.heading}>
           <div>
             <h1>Website pages</h1>
@@ -257,7 +257,7 @@ function PageSelector({ canManage, token, onSelect, logout }: { canManage: boole
           })}
         </div>
         {!loading && !visible.length && <p>{query ? "No matching pages. Try another title or address." : "No pages available."}</p>}
-      </main>
+      </div>
     </div>
   );
 }
@@ -416,7 +416,7 @@ export default function PageEditor() {
   if (!token) return <LoginForm onLogin={login} error={error} />;
 
   if (slug === "chatbot" && !canManage) return <div className={ui.dashboard}>
-    <main><h1>Chatbot Studio requires administrator access</h1><a href="/editor">Back to pages</a></main>
+    <div><h1>Chatbot Studio requires administrator access</h1><a href="/editor">Back to pages</a></div>
   </div>;
   if (slug === "chatbot") return <>
     <Studio token={token} expired={()=>setReauth(true)} />

@@ -76,6 +76,7 @@ class OurPartners extends Component<IOurPartnersProps, IOurPartnersStates> {
                     {partner.logoUrl ? (
                       <img
                         {...responsiveImage(partner.logoUrl)}
+                        sizes="auto, (max-width: 768px) 40vw, 320px"
                         className={styles.partnerImage}
                         src={partner.logoUrl}
                         alt={partner.name}

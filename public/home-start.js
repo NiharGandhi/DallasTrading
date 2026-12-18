@@ -6,7 +6,7 @@
     if (!cms.startsWith("https://") || typeof src !== "string" || !src.startsWith(cms + "/api/media/file/") ||
         !/\.(png|jpe?g|webp)$/i.test(src)) return {};
     const path = encodeURIComponent(new URL(src).pathname);
-    const widths = hero ? [640, 828, 1080, 1200] : [256, 384, 640, 828];
+    const widths = hero ? [640, 828, 1080, 1200] : [96, 128, 256, 384, 640, 828];
     return {
       sizes: hero ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 75vw, 320px",
       srcSet: widths.map(w => cms + "/_next/image?url=" + path + "&w=" + w + "&q=75 " + w + "w").join(", ")
@@ -17,7 +17,7 @@
       !cms.startsWith("https://") || window.homeRequestStarted) return;
 
   const url = cms + "/api/pages?where[slug][equals]=home&depth=1";
-  const response = fetch(url).then(res => res.ok ? res : null).catch(() => null);
+  const response = fetch(url, { priority: "high" }).then(res => res.ok ? res : null).catch(() => null);
   window.homeRequest = { url, response };
   response.then(async res => {
     if (!res) return;

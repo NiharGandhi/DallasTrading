@@ -33,11 +33,11 @@ class Home extends Component<IHomeProps & { fetchAsyncSiteSettings: () => void }
         <div className={styles.home}>
           <BrowserRouter>
             <Header />
-            <div className={styles.homeBody}>
+            <main className={styles.homeBody}>
               <div className={styles.spaceHeader}></div>
               <BrochureButton className={styles.downloadBtn} />
               <AppRoutes />
-            </div>
+            </main>
             <Footer />
             <DeferredChatbot />
           </BrowserRouter>
