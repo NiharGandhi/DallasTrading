@@ -66,21 +66,20 @@ class OurPartners extends Component<IOurPartnersProps, IOurPartnersStates> {
             <CustomLoader />
           ) : (
             <div className={styles.partnersGrid}>
-              {partnersData.map((partner, index) => (
+              {partnersData.map((partner) => (
                 <div
                   key={partner.id}
                   className={styles.partnerCard}
-                  style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <div className={styles.partnerImageContainer}>
                     {partner.logoUrl ? (
                       <img
                         {...responsiveImage(partner.logoUrl)}
-                        sizes="auto, (max-width: 768px) 40vw, 320px"
+                        sizes="(max-width: 768px) 40vw, 220px"
                         className={styles.partnerImage}
                         src={partner.logoUrl}
                         alt={partner.name}
-                        loading="lazy"
+                        loading="eager"
                       />
                     ) : (
                       <span className={styles.partnerName}>{partner.name}</span>
