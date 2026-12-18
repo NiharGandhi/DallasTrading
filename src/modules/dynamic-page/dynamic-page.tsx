@@ -13,8 +13,10 @@ import RichTextBlock from "./blocks/RichTextBlock";
 import ImageBlock from "./blocks/ImageBlock";
 import CardGridBlock from "./blocks/CardGridBlock";
 import StatsBlock from "./blocks/StatsBlock";
-import PuckRenderer from "../page-editor/PuckRenderer";
+import HeroCarouselBlock from "../page-editor/blocks/HeroCarouselBlock";
 import styles from "./dynamic-page.module.scss";
+
+const PuckRenderer = React.lazy(() => import("../page-editor/PuckRenderer"));
 
 interface IProps {
   slug: string;
@@ -62,7 +64,24 @@ class DynamicPage extends Component<IProps> {
 
     // Puck-built page — render full-width with no chrome
     if (!loading && page?.puckLayout) {
-      return <PuckRenderer data={page.puckLayout} />;
+      // Paint the first slide while the remaining CMS blocks download.
+      const layout = page.puckLayout;
+      const first = layout.content?.[0];
+      const root = layout.root?.props;
+      if (this.props.slug === "home" && first?.type === "HeroCarousel" &&
+          first.props?.slides?.length && !root?.originalDesign && !root?.aboutDesign) {
+        return (
+          <>
+            <div data-page-title={root?.title} style={{ width: "100%", overflowX: "hidden" }}>
+              <HeroCarouselBlock slides={first.props.slides} />
+            </div>
+            <React.Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+              <PuckRenderer data={{ ...layout, content: layout.content.slice(1) }} />
+            </React.Suspense>
+          </>
+        );
+      }
+      return <React.Suspense fallback={<CustomLoader />}><PuckRenderer data={layout} /></React.Suspense>;
     }
 
     // No CMS content yet — render the hardcoded fallback component with no

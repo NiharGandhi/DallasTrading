@@ -1,20 +1,21 @@
 import NotFound from "../../modules/dynamic-page/NotFound";
-import { Component, ReactNode } from "react";
+import { Component, ReactNode, lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import HomePage from "../../modules/home-page/home-page";
-import ProductsCategoryList from "../../modules/products-category-list/products-category-list";
-import ProductList from "../../modules/product-list/product-list";
-import ProductDetails from "../../modules/product-details/product-details";
-import AboutPage from "../../modules/about-page/about-page";
-import Certificates from "../../modules/certificates/certificates";
-import OurTeam from "../../modules/our-team-page/our-team";
-import CareerOpportunities from "../../modules/career-opportunities/career-opportunities";
-import ContactUs from "../../modules/contact-us/contact-us";
-import OurProjects from "../../modules/our-projects/our-projects";
-import News from "../../modules/news/news";
-import NewsDetail from "../../modules/news-detail/news-detail";
 import DynamicPageWrapper from "../../modules/dynamic-page/dynamic-page-wrapper";
-import PageEditor from "../../modules/page-editor/PageEditor";
+
+const HomePage = lazy(() => import("../../modules/home-page/home-page"));
+const ProductsCategoryList = lazy(() => import("../../modules/products-category-list/products-category-list"));
+const ProductList = lazy(() => import("../../modules/product-list/product-list"));
+const ProductDetails = lazy(() => import("../../modules/product-details/product-details"));
+const AboutPage = lazy(() => import("../../modules/about-page/about-page"));
+const Certificates = lazy(() => import("../../modules/certificates/certificates"));
+const OurTeam = lazy(() => import("../../modules/our-team-page/our-team"));
+const CareerOpportunities = lazy(() => import("../../modules/career-opportunities/career-opportunities"));
+const ContactUs = lazy(() => import("../../modules/contact-us/contact-us"));
+const OurProjects = lazy(() => import("../../modules/our-projects/our-projects"));
+const News = lazy(() => import("../../modules/news/news"));
+const NewsDetail = lazy(() => import("../../modules/news-detail/news-detail"));
+const PageEditor = lazy(() => import("../../modules/page-editor/PageEditor"));
 
 interface ICustomRoute {
   id: number;
@@ -90,6 +91,7 @@ class AppRoutes extends Component {
   ];
   render(): ReactNode {
     return (
+      <Suspense fallback={<div role="status">Loading…</div>}>
       <Routes>
         <Route path="*" element={<NotFound />} />
         <Route path="/about-us" element={<Navigate replace to="/about" />} />
@@ -108,6 +110,7 @@ class AppRoutes extends Component {
           <Route key={route.id} path={route.path} element={route.element} />
         ))}
       </Routes>
+      </Suspense>
     );
   }
 }

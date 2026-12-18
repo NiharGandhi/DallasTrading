@@ -86,7 +86,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
         <motion.div
           className={styles.slide}
           key={current}
-          initial={{ opacity: 0 }}
+          initial={current === 0 ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
@@ -110,7 +110,10 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
           {/* Image side — blinds mask reveal */}
           <div className={styles.imageWrapper}>
             {slide.imageUrl ? (
-              <SlideImage src={slide.imageUrl} alt={slide.company} />
+              current === 0 ? (
+                <img className={styles.imageSide} src={slide.imageUrl} alt={slide.company}
+                  {...{ fetchpriority: "high" }} />
+              ) : <SlideImage src={slide.imageUrl} alt={slide.company} />
             ) : (
               <div className={styles.imagePlaceholder}>No image set &mdash; paste URL in right panel</div>
             )}
