@@ -29,3 +29,24 @@ Confirm no external clients connect directly to the app ports. Change the Nginx 
 For the Node backend, use DALLAS_LOOPBACK_ONLY=true with PM2 restart --update-env. For a Payload service launched by npm use npm run start:local. For a direct Next process add --hostname 127.0.0.1 to its existing start arguments. Preserve the PM2 working directory, environment and interpreter. Verify listeners with ss and test through Nginx before pm2 save. Roll back using the original command and DALLAS_LOOPBACK_ONLY=false.
 
 Keep the current SSH session open. Verify a second key-authenticated sudo session and provider console access before changing SSH. Check sshd -t and effective settings before reloading. Review service ownership before restricting environment permissions. Keep Strapi available until API, uploads, proxy configuration and scheduled jobs have been checked for legacy dependencies.
+
+### Browser policy rollout
+
+Keep headers.conf as the shared HTTPS snippet, including the enforced frame-ancestors rule.
+Use csp-report-only.conf for observation on the public website before enforcement.
+For enforcement, include website-csp.conf alongside headers.conf in the www HTTPS server
+and any nested locations that define their own add_header directives. Never put the
+website script policy in the shared snippet. Remove the previous report-only line from
+the shared snippet after backing it up. Test nginx -t before reloading.
+
+For /admin, the production Next.js proxy generates a new nonce on each request.
+Preserve its Content-Security-Policy response header alongside Nginx's framing policy.
+Do not cache admin HTML. After building and starting Payload locally, run
+`node payload/scripts/test-csp.mjs 3002` from the repository root. Recheck the
+Payload theme initializer hash after dependency updates. Inspect changed script
+contents before approving a new hash.
+
+Before rollout, test authenticated page and product editing, embedded previews,
+media uploads and saving a test draft. Check browser violations on both origins.
+For rollback, restore the previous Nginx snippets and site config, verify and reload,
+then restore the previous CMS build and restart dallas-payload if needed.
