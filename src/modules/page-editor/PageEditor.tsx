@@ -115,6 +115,12 @@ function LoginForm({ onLogin, error }: { onLogin: (email: string, pw: string) =>
 const RED = "#ee3342";
 const BLUE = "#003c75";
 
+// These routes still render built-in content if their CMS document is removed.
+const builtInPages = new Set([
+  "home", "about", "management", "certificates", "our-products",
+  "our-projects", "news", "contact-us", "career-opportunities",
+]);
+
 function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (slug: string, id: number) => void; logout: () => void }) {
   const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,6 +128,37 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   const [newTitle, setNewTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
+
+  async function deletePage({ id, title, slug }: { id: number; title: string; slug: string }) {
+    if (deleting !== null || builtInPages.has(slug)) return;
+    if (!window.confirm(
+      `Permanently delete “${title}” (/${slug}) and its layout?\n\nThis cannot be undone. Any menu links to this page will remain until you remove them in Site Settings.`
+    )) return;
+
+    setDeleting(id);
+    setNotice("");
+    try {
+      const response = await fetch(`${CMS_URL}/api/pages/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `JWT ${token}` },
+      });
+      if (!response.ok) {
+        setNotice(response.status === 401 || response.status === 403
+          ? "Delete denied. Sign in again or check your CMS permissions."
+          : `Could not delete /${slug} (${response.status}). Refresh the page list and try again.`);
+        return;
+      }
+      setPages(current => current.filter(page => page.id !== id));
+      setNotice(`Deleted /${slug}. Remove any remaining links in Site Settings → Navigation Menu Links.`);
+    } catch {
+      setNotice("Could not confirm deletion. Refresh the page list to check before trying again.");
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   const loadPages = useCallback(() => {
     fetch(`${CMS_URL}/api/pages?limit=100&sort=title&depth=0`, { headers: { Authorization: `JWT ${token}` } })
@@ -171,6 +208,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
           <p style={{ color: "#6b7280", margin: 0, fontSize: 14 }}>Select a page to open in the visual editor, or create a new one.</p>
         </div>
 
+        {notice && <p role="status" style={{ background: "white", padding: 16, color: BLUE, borderRadius: 8 }}>{notice}</p>}
         {/* Page cards grid */}
         {loading ? (
           <div style={{ textAlign: "center", padding: 60, color: "#9ca3af" }}>Loading pages…</div>
@@ -179,7 +217,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
             {pages.map((p) => (
               <div
                 key={p.id}
-                onClick={() => onSelect(p.slug, p.id)}
+                onClick={() => { if (deleting !== p.id) onSelect(p.slug, p.id); }}
                 onMouseEnter={() => setHover(p.id)}
                 onMouseLeave={() => setHover(null)}
                 style={{
@@ -208,7 +246,17 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
                     <span style={{ fontSize: 12, color: p.puckLayout ? "#16a34a" : "#9ca3af" }}>
                       {pageLayout(p)?.content?.length ? pageLayout(p).content.length + " editable sections" : "Blank layout"}
                     </span>
-                    <span style={{ fontSize: 13, color: RED, fontWeight: 600 }}>Edit →</span>
+                    <div style={{ display: "flex", gap: 10 }}>
+                      {!builtInPages.has(p.slug) && (
+                        <button type="button" aria-label={`Delete ${p.title}`} disabled={deleting !== null}
+                          onClick={event => { event.stopPropagation(); void deletePage(p); }}
+                          style={{ background: "#fff1f2", color: "#ac1528", padding: "6px 9px", borderRadius: 6, border: 0, cursor: "pointer" }}>
+                          {deleting === p.id ? "Deleting…" : "Delete"}
+                        </button>
+                      )}
+                      <button type="button" disabled={deleting === p.id} aria-label={`Edit ${p.title}`}
+                        style={{ fontSize: 13, color: BLUE, fontWeight: 600, background: "transparent", border: 0, cursor: "pointer" }}>Edit →</button>
+                    </div>
                   </div>
                 </div>
               </div>
