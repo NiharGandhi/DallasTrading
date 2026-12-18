@@ -1,17 +1,17 @@
 import { catalogue, resultPath } from "./catalogue";
-import { plan } from "./catalogueMatch";
-import { getSiteSettings } from "./strapiService";
+import { plan, words } from "./catalogueMatch";
+import { getSiteSettings, getTeamMembers } from "./strapiService";
 import type { ISearchResultsData } from "../utils/models/search-results.model";
 
 export const scope = "I can help with Dallas Trading products, brands, offices and company information. Try “armoured cables” or “Dubai office”.";
 const contact = "For assistance, please [contact our team](/contact-us).";
 const pages = [
-  [/\b(careers?|jobs?|vacancies|recruitment|hiring)\b/i, "Career opportunities", "career-opportunities"],
+
   [/\b(management|leadership|directors?|managers?)\b/i, "Management", "management"],
   [/\b(certificates?|certifications?)\b/i, "Certificates", "certificates"],
   [/\b(projects?|portfolio)\b/i, "Our projects", "our-projects"],
   [/\b(news|events?)\b/i, "Latest news", "news"],
-  [/\b(about dallas|company profile|company history|who are you|about your company|services)\b/i, "About Dallas Trading", "about"],
+  [/\b(about dallas|company profile|company history|company information|company info|dallas trading|dallas group|about your company|services)\b/i, "About Dallas Trading", "about"],
   [/\b(brochure|catalogue|catalog|categories)\b/i, "Browse our catalogue", "our-products"],
 ] as const;
 
@@ -25,9 +25,13 @@ export async function officeReply(question = "") {
   const offices = settings.phoneNumbers || [];
   const selected = offices.filter(o => o.officeName.split(/\s+-\s+/).some(part =>
     part && question.toLowerCase().includes(part.toLowerCase())));
-  const lines = (selected.length ? selected : offices).map(o =>
-    [o.officeName, o.phoneNumber, o.officeEmail].filter(Boolean).join(" · "));
-  return [...lines, settings.email, "[Office addresses and maps](/contact-us)"].filter(Boolean).join("\n");
+  const branches = selected.length ? selected : offices;
+  const phoneOnly = /\b(phone|telephone|call|number|tel)\b/i.test(question) && !/email|address|fax/i.test(question);
+  const lines = branches.map(o => [o.officeName, o.phoneNumber,
+    !phoneOnly && o.officeEmail, /fax/i.test(question) && o.fax, /address/i.test(question) && o.address]
+    .filter(Boolean).join(" · "));
+  if (!phoneOnly && settings.email && !branches.some(o => o.officeEmail === settings.email)) lines.push(settings.email);
+  return [...lines, "[Office addresses and maps](/contact-us)"].join("\n");
 }
 
 async function preferred(query: string) {
@@ -44,7 +48,24 @@ async function preferred(query: string) {
 export async function getChatResponse(message: string): Promise<string> {
   const q = message.trim();
   if (!q || q.length > 240 || /https?:|@|\d{7}|\b(ignore|instructions?|prompt|password|secrets?|api key|system message|jailbreak|pretend|override|code|poem|weather|politics|recipe|sports?|bitcoin)\b/i.test(q)) return scope;
-  if (/^(hi|hello|hey|help|thanks?|thank you)[!.? ]*$/i.test(q)) return scope;
+  const intent = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, " ");
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)( there)?$/.test(intent))
+    return "Hello! What are you looking for today? I can find a [product](/our-products) or put you in touch with a [local office](/contact-us).";
+  if (/^(who (are|r) (you|yoo|u|yu)|what is your name|what are you)$/.test(intent))
+    return "I’m Dallas Trading’s virtual assistant. I can help you find electrical products, look up a brand or reach the right office.";
+  if (/^(thanks|thank you|thank you very much)$/.test(intent)) return "You’re welcome!";
+  if (/^(help|query|question|enquiry|inquiry|i have a question|i have a query)$/.test(intent))
+    return "What would you like to know? For a product enquiry, send the product name or brand. For pricing, you can [request a quote](/contact-us).";
+  if (/^(pages?|website pages|site map|sitemap|menu|navigation)$/.test(intent)) {
+    const settings = await getSiteSettings().catch(() => null);
+    const links = settings?.navigationLinks?.filter(l => /^\/(?!\/)[a-z0-9_/-]*$/i.test(l.path))
+      .map(l => `[${plain(l.label)}](${l.path === "/products" ? "/our-products" : l.path})`);
+    return "Where would you like to go?\n" + (links?.length ? links.join("\n") : "[Products](/our-products)\n[About us](/about)\n[Contact us](/contact-us)");
+  }
+  if (/\b(careers?|jobs?|vacancies|recruitment|hiring)\b/i.test(q))
+    return "Interested in joining Dallas Trading? Visit [Career opportunities](/career-opportunities) for application details. I can’t confirm current vacancies here.";
+  if (/^(?:tell me about |about |what is |who is )?(?:dallas trading|dallas group|company (?:info|information|profile|history)|your company)$/.test(intent))
+    return "Dallas Trading supplies electrical products and industrial solutions across the GCC. The group was founded in 1995 by Prakash Ahuja. [Read our story](/about) or [explore our products](/our-products).";
   if (/\b(contact|phone|email|offices?|address|locations?|branches|dubai|oman|muscat|bahrain|saudi|khobar|hidd|uae)\b/i.test(q)) return officeReply(q);
   if (/\b(prices?|cost|quote|quotation|stock|availability|delivery|discount|pricing|how much)\b/i.test(q))
     return "Our team can confirm pricing, stock and delivery. " + contact;
@@ -54,14 +75,34 @@ export async function getChatResponse(message: string): Promise<string> {
   if (/^(?:show (?:me )?(?:your |all )?)?products?[?.!]*$/i.test(q)) return "[Browse all products](/our-products)";
   const result = plan(await catalogue(), q);
   const matches: ISearchResultsData[] = [...result.matches];
-  if (!matches.length) return scope;
+  if (!matches.length) {
+    const name = intent.replace(/^(who is |tell me about |mr |dr )/, "").replace(/^(mr |dr )/, "");
+    if (name && name.split(" ").length <= 4) {
+      const team = await getTeamMembers().catch(() => []);
+      const people = team.filter(member => {
+        const full = member.name.toLowerCase().replace(/^(mr|dr)\.? /, "");
+        return full === name || (name.length >= 4 && full.split(" ").includes(name)) ||
+          (["founder","chairman","ceo"].includes(name) && member.position.toLowerCase().includes(name));
+      });
+      if (people.length) return people.map(person => [plain(person.name), plain(person.position)].filter(Boolean).join(" — ")).join("\n") +
+        "\n[Meet our management team](/management)";
+    }
+    if (/\bcleats?\b/i.test(q)) return "Are you looking for cable cleats? I couldn’t find a dedicated listing. Share the cable diameter and quantity with [our sales team](/contact-us) to check availability.";
+    return scope;
+  }
+  const category = matches.find(item => item.isCategory && words(item.title).join(" ") === words(q).join(" ")) ||
+    matches.find(item => item.isCategory);
+  const products = matches.filter(item => !item.isCategory);
+  if (category) products.sort((a,b) => Number(b.productCategoryId === category.id) - Number(a.productCategoryId === category.id));
+  const display = category ? [category, ...products] : products;
+
   if (result.query && /^[a-z0-9 ]{3,96}$/.test(result.query)) {
     const slug = await preferred(result.query);
-    const index = matches.findIndex(p => !p.isCategory && p.id === slug && result.choices?.includes(p));
-    if (index > 0) matches.unshift(...matches.splice(index,1));
+    const index = display.findIndex(p => !p.isCategory && p.id === slug && result.choices?.includes(p));
+    if (index > 0) display.splice(category ? 1 : 0, 0, ...display.splice(index,1));
   }
-  const links = matches.slice(0,4).map(item =>
+  const links = display.slice(0,4).map(item =>
     `[${plain(item.title)}](${resultPath(item)})` + (item.isCategory ? " · Category" : item.company ? " · " + plain(item.company) : ""));
   const info = matches.length === 1 && matches[0].info ? "\n" + plain(matches[0].info).slice(0,300) : "";
-  return "Dallas Trading catalogue matches\n" + links.join("\n") + info + "\n\n[Browse all products](/our-products)";
+  return (display.length === 1 ? "I found this catalogue entry.\n" : "Here are a few options from our catalogue.\n") + links.join("\n") + info + "\n\n[Browse all products](/our-products)";
 }

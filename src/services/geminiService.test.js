@@ -1,7 +1,7 @@
 import {getChatResponse, scope} from './geminiService';
-import {getSiteSettings} from './strapiService';
+import {getTeamMembers,getSiteSettings} from './strapiService';
 import {catalogue} from './catalogue';
-jest.mock('./strapiService',()=>({getSiteSettings:jest.fn()}));
+jest.mock('./strapiService',()=>({getSiteSettings:jest.fn(),getTeamMembers:jest.fn()}));
 jest.mock('./catalogue',()=>({
   ...jest.requireActual('./catalogue'), catalogue:jest.fn()
 }));
@@ -9,6 +9,7 @@ const rows = ['Armoured Cable','Control Cable'].map((title,i)=>({title,id:'c'+i,
 const original = global.fetch;
 beforeEach(()=>{
   global.fetch=jest.fn();
+  getTeamMembers.mockResolvedValue([{name:"Prakash Ahuja",position:"Chairman & Founder"}]);
   catalogue.mockResolvedValue(rows);
 });
 afterEach(()=>{ global.fetch=original; });
@@ -33,4 +34,33 @@ test('only ambiguous keywords go to the ranker and its response cannot supply re
     global.fetch.mockRejectedValue(new Error('offline'));
     expect(await getChatResponse('outdoor cable')).toContain('/our-products/new/c0');
   } finally { AbortSignal.timeout=timeout; }
+});
+
+test('common visitor questions have distinct local replies', async()=>{
+  getSiteSettings.mockResolvedValue({
+    navigationLinks:[{label:'Company',path:'/about'}],
+    phoneNumbers:[{officeName:'Dubai - UAE',phoneNumber:'12345',officeEmail:'info@example.org'}],
+    email:'info@example.org'
+  });
+  for(const [q,expected] of [
+    ['WHo are yoo','virtual assistant'],['Query?','product enquiry'],['Pages','[Company](/about)'],
+    ['Prakash Ahuja','Chairman & Founder'],['Cleats','cable cleats'],['Hello','Hello!'],
+    ['Career opportunities','application details'],['Company information','1995'],
+  ]) expect(await getChatResponse(q)).toContain(expected);
+  expect(await getChatResponse('Dubai office telephone number')).toContain('12345');
+  expect(await getChatResponse('Dubai office telephone number')).not.toContain('info@');
+  expect((await getChatResponse('Dubai office')).match(/info@/g)).toHaveLength(1);
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('broad searches show a category and actual products',async()=>{
+  const categories=['Cables','Cable Glands','Cable Trays','Cable Ties'].map((title,i)=>({
+    title,id:String(i),isCategory:true,productCategoryId:String(i)
+  }));
+  catalogue.mockResolvedValue([...categories,...rows,{title:'BW Cable Gland',id:'bw',productCategoryId:'1'}]);
+  const reply=await getChatResponse('cables');
+  expect(reply).toContain('Armoured Cable');
+  expect(reply.match(/· Category/g)).toHaveLength(1);
+  expect(await getChatResponse('Glands')).toContain('BW Cable Gland');
+  expect(global.fetch).not.toHaveBeenCalled();
 });

@@ -17,6 +17,14 @@ import withRouter from "../withRouterComponent/withRouter";
 const onContactPage = (props: IChatbotProps) => /^\/contact-us\/?$/.test(props.router?.location.pathname || '');
 
 class Chatbot extends Component<IChatbotProps, IChatbotStates> {
+  private welcomeTimer?: number;
+  private notificationTimer?: number;
+
+  componentWillUnmount() {
+    window.clearTimeout(this.welcomeTimer);
+    window.clearTimeout(this.notificationTimer);
+  }
+
   private messagesEndRef: React.RefObject<HTMLDivElement>;
 
   constructor(props: IChatbotProps) {
@@ -75,7 +83,8 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
         });
 
         // Show welcome back message
-        setTimeout(() => {
+        this.welcomeTimer = window.setTimeout(() => {
+          if (this.state.messages.length) return;
           this.addBotMessage(
             `Welcome back, ${userData.userName}! 👋 How can I assist you today?`
           );
@@ -92,14 +101,15 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     // Show notification on mobile devices after 3 seconds if not dismissed and chatbot is closed
     const isMobile = window.innerWidth <= 768;
     if (isMobile && !this.state.isOpen && !notificationDismissed) {
-      setTimeout(() => {
+      this.notificationTimer = window.setTimeout(() => {
         if (!onContactPage(this.props)) this.setState({ showNotification: true });
       }, 3000);
     }
   }
 
   showInitialWelcome() {
-    setTimeout(() => {
+    this.welcomeTimer = window.setTimeout(() => {
+      if (this.state.messages.length) return;
       this.addBotMessage(
         "Hello! 👋 Welcome to Dallas Group of Companies. I'm here to help you with any questions about our electrical products and industrial solutions."
       );
@@ -132,10 +142,11 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
       options,
     };
 
-    this.setState((prevState) => ({
-      messages: [...prevState.messages, message],
-      isTyping: false,
-    }));
+    this.setState(prev => {
+      const last = prev.messages[prev.messages.length - 1];
+      if (last?.sender === "bot" && last.text === text) return {messages: prev.messages, isTyping: false};
+      return {messages: [...prev.messages, message], isTyping: false};
+    });
   }
 
   addUserMessage(text: string) {
