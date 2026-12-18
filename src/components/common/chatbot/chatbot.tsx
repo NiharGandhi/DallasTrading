@@ -444,7 +444,7 @@ class Chatbot extends Component<Props, IChatbotStates> {
     if (
       !offices &&
       !text.includes("](/our-products/") &&
-      !text.includes("\n[")
+      !text.includes("\n[") && !text.startsWith("[")
     ) {
       return this.renderMessageWithLinks(text);
     }

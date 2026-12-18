@@ -6,7 +6,7 @@ import { getSiteSettings, getTeamMembers } from "./strapiService";
 import type { ISearchResultsData } from "../utils/models/search-results.model";
 
 export {scope};
-const contact = "For assistance, please [contact our team](/contact-us).";
+const contact = "\n[Contact our team](/contact-us)";
 const pages = [
 
   [/\b(management|leadership|directors?|managers?)\b/i, "Management", "management"],
@@ -74,7 +74,7 @@ async function brandReply(tokens: string[], previous: string) {
     const brand = plain(row.company || "");
     if (brand && !brands.has(brand.toLowerCase())) brands.set(brand.toLowerCase(), brand);
   }
-  if (!brands.size) return "I couldn’t verify a brand for that product. Could you share the product name or [ask our sales team](/contact-us)?";
+  if (!brands.size) return "I couldn’t verify a brand for that product. Could you share the product name?\n[Ask our sales team](/contact-us)";
   const label = category && direct.length ? plain(category.title) : "these products";
   const link = category && direct.length ? resultPath(category) : "/our-products";
   const names = Array.from(brands.values()).sort().join(", ");
@@ -91,12 +91,12 @@ async function respond(q: string, previous: string, allowAI: boolean): Promise<s
   if (!q || q.length > 240 || /https?:|@|\d{7}|\b(ignore|instructions?|prompt|password|secrets?|api key|system message|jailbreak|pretend|override|code|poem|weather|politics|recipe|sports?|bitcoin)\b/i.test(q)) return scope;
   const intent = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, " ");
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)( there)?$/.test(intent))
-    return "Hello! What are you looking for today? I can find a [product](/our-products) or put you in touch with a [local office](/contact-us).";
+    return "Hello! What are you looking for today? \n[Find a product](/our-products)\n[Contact an office](/contact-us)";
   if (/^(who (are|r) (you|yoo|u|yu)|what is your name|what are you)$/.test(intent))
     return "I’m Dallas Trading’s virtual assistant. I can help you find electrical products, look up a brand or reach the right office.";
   if (/^(thanks|thank you|thank you very much)$/.test(intent)) return "You’re welcome!";
   if (/^(help|query|question|enquiry|inquiry|i have a question|i have a query)$/.test(intent))
-    return "What would you like to know? For a product enquiry, send the product name or brand. For pricing, you can [request a quote](/contact-us).";
+    return "What would you like to know? For a product enquiry, send the product name or brand.\n[Request a quote](/contact-us)";
   if (/\b(pages|site map|sitemap|menu|navigation)\b/.test(intent) || intent === "page") {
     const settings = await getSiteSettings().catch(() => null);
     const links = settings?.navigationLinks?.filter(l => /^\/(?!\/)[a-z0-9_/-]*$/i.test(l.path))
@@ -104,9 +104,9 @@ async function respond(q: string, previous: string, allowAI: boolean): Promise<s
     return "Here are the pages in our website menu.\n" + (links?.length ? links.join("\n") : "[Products](/our-products)\n[About us](/about)\n[Contact us](/contact-us)");
   }
   if (/\b(careers?|jobs?|vacancies|recruitment|hiring)\b/i.test(q))
-    return "Interested in joining Dallas Trading? Visit [Career opportunities](/career-opportunities) for application details. I can’t confirm current vacancies here.";
-  if (/^(?:tell me about |about |what is |who is )?(?:dallas trading|dallas group|company (?:info|information|profile|history)|your company)$/.test(intent))
-    return "Dallas Trading supplies electrical products and industrial solutions across the GCC. The group was founded in 1995 by Prakash Ahuja. [Read our story](/about) or [explore our products](/our-products).";
+    return "Interested in joining Dallas Trading? Visit our careers page for application details.\n[Career opportunities](/career-opportunities)";
+  if (/^(?:tell me about |about |what is |who is )?(?:dallas trading|dallas group|company (?:info|information|profile|history)|this company|your company)$/.test(intent))
+    return "Dallas Trading supplies electrical products and industrial solutions across the GCC. The group was founded in 1995 by Prakash Ahuja.\n[Read our story](/about)\n[Explore products](/our-products)";
   if (/\b(contact|phone|email|offices?|address|locations?|branches|dubai|oman|muscat|bahrain|saudi|khobar|hidd|uae)\b/i.test(q)) return officeReply(q);
   if (/\b(prices?|cost|quote|quotation|stock|availability|delivery|discount|pricing|how much)\b/i.test(q))
     return "Our team can confirm pricing, stock and delivery. " + contact;
@@ -116,7 +116,14 @@ async function respond(q: string, previous: string, allowAI: boolean): Promise<s
   for (const [pattern,label,slug] of pages) {
     if (pattern.test(q)) return `[${label}](/${slug})`;
   }
-  if (/^(?:show (?:me )?(?:your |all )?)?products?[?.!]*$/i.test(q)) return "[Browse all products](/our-products)";
+  if (/^(?:(?:explore|browse|show|view) (?:me )?(?:your |all )?)?products?\s*[?.!]*$/i.test(q.trim())) {
+    const categories = (await catalogue().catch(() => [])).filter(item => item.isCategory).slice(0, 3);
+    return [
+      categories.length ? "Choose a category or type a product name." : "You can search by product name or brand.",
+      ...categories.map(item => `[${plain(item.title)}](${resultPath(item)})`),
+      "[Browse all products](/our-products)",
+    ].join("\n");
+  }
   const result = plan(await catalogue(), q);
   const matches: ISearchResultsData[] = [...result.matches];
   if (!matches.length) {
@@ -131,7 +138,7 @@ async function respond(q: string, previous: string, allowAI: boolean): Promise<s
       if (people.length) return people.map(person => [plain(person.name), plain(person.position)].filter(Boolean).join(" — ")).join("\n") +
         "\n[Meet our management team](/management)";
     }
-    if (/\bcleats?\b/i.test(q)) return "Are you looking for cable cleats? I couldn’t find a dedicated listing. Share the cable diameter and quantity with [our sales team](/contact-us) to check availability.";
+    if (/\bcleats?\b/i.test(q)) return "Are you looking for cable cleats? I couldn’t find a dedicated listing. Share the cable diameter and quantity to check availability.\n[Contact sales](/contact-us)";
     const question = allowAI && classificationInput(q);
     if (!question) return scope;
     const label = (await askBackend({question}))?.intent;

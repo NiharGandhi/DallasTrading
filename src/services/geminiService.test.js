@@ -107,3 +107,14 @@ test('Studio preview never invokes ranking or classification',async()=>{
   await getChatResponse('what else is available at Dallas Trading','',false);
   expect(global.fetch).not.toHaveBeenCalled();
 });
+
+test('company actions and category links occupy separate rows without AI',async()=>{
+  catalogue.mockResolvedValue([{isCategory:true,id:'cables',productCategoryId:'cables',title:'Cables'}]);
+  for(const query of ['Products','Explore products']){
+    const rows=(await getChatResponse(query)).split('\n');
+    expect(rows).toContain('[Cables](/our-products/cables)');
+    expect(rows).toContain('[Browse all products](/our-products)');
+  }
+  expect((await getChatResponse('What is this company ?')).split('\n')).toContain('[Read our story](/about)');
+  expect(global.fetch).not.toHaveBeenCalled();
+});
