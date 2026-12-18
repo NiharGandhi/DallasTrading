@@ -951,3 +951,38 @@
 @media(max-width:480px){
   .widget .chatbotContainer {width:100%;height:100dvh;inset:0;border-radius:0}
 }
+
+.widget,.preview {
+  .chatbotContainer {height:min(580px,90dvh);border-radius:18px;box-shadow:0 12px 48px #102e5024}
+  .chatbotHeader {background:white;color:var(--chat);border-bottom:1px solid #edf0f5;padding:14px 16px}
+  .headerText h3 {color:#142e49;font-size:15px}
+  .headerText .status {color:#617489;font-size:12px}
+  .headerActions .iconButton {color:#64788c;background:transparent}
+  .headerActions .iconButton:hover {background:#f1f5f9;color:var(--chat)}
+  .headerActions .iconButton svg {font-size:17px}
+  .chatbotMessages {background:white;padding:18px;gap:14px}
+  .message .messageContent {font:14px/1.5 system-ui;padding:11px 14px;border:none;box-shadow:none}
+  .botMessage .messageContent {background:#f3f6fa;color:#20364e}
+  .message .timestamp {font-size:10px;margin-top:3px}
+  .chatbotFooter .contactHumanButton,.chatbotFooter a {box-shadow:none;font-size:12px;font-weight:500}
+  .chatbotFooter .contactHumanButton svg {font-size:16px}
+  .chatbotInput {border-radius:14px;padding:6px}
+  .chatbotInput input {font-size:14px}
+  .chatbotInput .sendButton {width:36px;height:36px;border-radius:11px}
+  .message .reply {display:grid;gap:8px;white-space:normal}
+  .reply .branch {display:grid;gap:4px}
+  .branch + .branch {border-top:1px solid #dce4ee;padding-top:9px}
+  .message .branch strong:first-child {margin:0}
+  .reply a {background:none;color:var(--chat);text-decoration:none;padding:0;font-weight:500}
+  .reply a:hover {text-decoration:underline}
+  .reply .messageLink {display:block;font-size:13px}
+  .reply .messageLink:after {content:" →"}
+  .reply .product {margin:0;border:none}
+  .reply small {display:block;color:#63758a;font-size:12px}
+  .reply span:has(> .product) {background:white;border-radius:10px;padding:9px 11px}
+}
+.preview .chatbotContainer {height:100%}
+@media(max-width:480px){
+  .widget .chatbotContainer {height:100dvh;border-radius:0}
+  .widget .chatbotInput input {font-size:16px}
+}

@@ -16,7 +16,10 @@ import {
 import { getChatResponse, officeReply } from "../../../services/geminiService";
 import ChatIcon from "@mui/icons-material/Chat";
 import CloseIcon from "@mui/icons-material/Close";
-import MinimizeIcon from "@mui/icons-material/Minimize";
+import MinimizeIcon from "@mui/icons-material/Remove";
+import Replay from "@mui/icons-material/Replay";
+import Expand from "@mui/icons-material/OpenInFull";
+import Shrink from "@mui/icons-material/CloseFullscreen";
 import SendIcon from "@mui/icons-material/Send";
 import EmailIcon from "@mui/icons-material/Email";
 import withRouter from "../withRouterComponent/withRouter";
@@ -436,6 +439,69 @@ class Chatbot extends Component<Props, IChatbotStates> {
     return parts.length > 0 ? parts : text;
   }
 
+  renderReply(text: string) {
+    const offices = text.endsWith("[Office addresses and maps](/contact-us)");
+    if (
+      !offices &&
+      !text.includes("](/our-products/") &&
+      !text.includes("\n[")
+    ) {
+      return this.renderMessageWithLinks(text);
+    }
+    return (
+      <span className={styles.reply}>
+        {text
+          .split("\n")
+          .filter(Boolean)
+          .map((line, i) => {
+            if (offices && !line.startsWith("[")) {
+              const parts = line.split(" · ");
+              return (
+                <span className={styles.branch} key={i}>
+                  {parts.map((part, j) => {
+                    const phone = /^\+?[\d ()-]{6,}$/.test(part);
+                    const email = /^[\w.+-]+@[\w.-]+$/.test(part);
+                    if (phone || email)
+                      return (
+                        <a
+                          key={j}
+                          href={
+                            this.props.preview
+                              ? "#preview"
+                              : phone
+                                ? "tel:" + part.replace(/[^+\d]/g, "")
+                                : "mailto:" + part
+                          }
+                          onClick={(e) => {
+                            if (this.props.preview) e.preventDefault();
+                          }}
+                        >
+                          {part}
+                        </a>
+                      );
+                    return j === 0 ? (
+                      <strong key={j}>{part}</strong>
+                    ) : (
+                      <span key={j}>{part}</span>
+                    );
+                  })}
+                </span>
+              );
+            }
+            const product = line.match(
+              /^(\[.+?\]\(\/our-products\/[^)]+\))(?: · (.+))?$/,
+            );
+            return (
+              <span key={i}>
+                {this.renderMessageWithLinks(product?.[1] || line)}
+                {product?.[2] && <small>{product[2]}</small>}
+              </span>
+            );
+          })}
+      </span>
+    );
+  }
+
   async handleSend() {
     const { userInput, currentStep } = this.state;
 
@@ -751,7 +817,7 @@ class Chatbot extends Component<Props, IChatbotStates> {
                   });
                 }}
               >
-                ↻
+                <Replay />
               </button>
               {!this.props.preview && (
                 <button
@@ -761,7 +827,7 @@ class Chatbot extends Component<Props, IChatbotStates> {
                     this.setState({ expanded: !this.state.expanded })
                   }
                 >
-                  ⤢
+                  {this.state.expanded ? <Shrink /> : <Expand />}
                 </button>
               )}
               <button
@@ -858,7 +924,7 @@ class Chatbot extends Component<Props, IChatbotStates> {
                     <div className={styles.messageContent}>
                       <p>
                         {message.sender === "bot"
-                          ? this.renderMessageWithLinks(message.text)
+                          ? this.renderReply(message.text)
                           : message.text}
                       </p>
                       {message.options && (
@@ -915,15 +981,18 @@ class Chatbot extends Component<Props, IChatbotStates> {
               </div>
 
               <div className={styles.chatbotFooter}>
-                {this.props.whatsapp && (this.props.preview ? <span>WhatsApp ↗</span> :
-                  <a
-                    href={this.props.whatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    WhatsApp ↗
-                  </a>
-                )}
+                {this.props.whatsapp &&
+                  (this.props.preview ? (
+                    <span>WhatsApp ↗</span>
+                  ) : (
+                    <a
+                      href={this.props.whatsapp}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      WhatsApp ↗
+                    </a>
+                  ))}
                 <button
                   className={styles.contactHumanButton}
                   disabled={this.props.preview}
