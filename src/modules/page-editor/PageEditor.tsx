@@ -1,3 +1,4 @@
+import signIn from "./SignIn.module.css";
 import PageSeo, {PageSeoValues} from "./PageSeo";
 import Studio from "./Studio";
 import { useSelector } from "react-redux";
@@ -58,64 +59,52 @@ function useAuth() {
 
 // ─── Login Form ───────────────────────────────────────────────────────────────
 
-function LoginForm({ onLogin, error }: { onLogin: (email: string, pw: string) => void; error: string }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [focusEmail, setFocusEmail] = useState(false);
-  const [focusPw, setFocusPw] = useState(false);
-
-  const inputStyle = (focused: boolean): React.CSSProperties => ({
-    width: "100%", padding: "11px 14px", borderRadius: 8,
-    border: `1.5px solid ${focused ? "#ee3342" : "#e5e7eb"}`,
-    fontSize: 15, marginBottom: 20, boxSizing: "border-box",
-    outline: "none", transition: "border-color 0.15s", background: "#fafafa",
-  });
-
+function LoginForm({ onLogin, error }: { onLogin: (email: string, pw: string) => Promise<unknown>; error: string }) {
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [networkError, setNetworkError] = useState("");
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
+    setNetworkError("");
+    try {
+      await onLogin(String(fields.get("email")).trim(), String(fields.get("password")));
+    } catch {
+      setNetworkError("Could not connect to the CMS. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #003c75 0%, #001e3c 100%)", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-      <div style={{ background: "white", borderRadius: 16, padding: "52px 44px", width: 400, boxShadow: "0 24px 64px rgba(0,0,0,0.3)" }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ width: 48, height: 48, background: "linear-gradient(135deg, #ee3342, #c8232f)", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 800, color: "white", margin: "0 auto 16px" }}>D</div>
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#003c75", margin: "0 0 6px" }}>Dallas Trading</h1>
-          <p style={{ color: "#9ca3af", margin: 0, fontSize: 13 }}>Page Editor — Sign in to continue</p>
+    <div className={signIn.screen}>
+      <div className={signIn.panel}>
+        <div className={signIn.city}>
+          <div className={signIn.brand}><img src={logoDefault} alt="" />Dallas Trading Co. LLC</div>
+          <div className={signIn.caption}>
+            <span>Since 1995</span>
+            <p>Electrical Products &amp; Industrial Solutions</p>
+          </div>
         </div>
-        {error && (
-          <div style={{ background: "#fef2f2", color: "#b91c1c", padding: "10px 14px", borderRadius: 8, marginBottom: 20, fontSize: 13, border: "1px solid #fecaca" }}>{error}</div>
-        )}
-        <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#6b7280", marginBottom: 6, letterSpacing: "0.05em", textTransform: "uppercase" }}>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && onLogin(email, password)}
-          onFocus={() => setFocusEmail(true)}
-          onBlur={() => setFocusEmail(false)}
-          style={inputStyle(focusEmail)}
-          placeholder="admin@dallastrading.net"
-          autoFocus
-        />
-        <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#6b7280", marginBottom: 6, letterSpacing: "0.05em", textTransform: "uppercase" }}>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && onLogin(email, password)}
-          onFocus={() => setFocusPw(true)}
-          onBlur={() => setFocusPw(false)}
-          style={inputStyle(focusPw)}
-          placeholder="••••••••"
-        />
-        <button
-          onClick={() => onLogin(email, password)}
-          style={{ width: "100%", padding: "13px", background: "linear-gradient(135deg, #ee3342, #c8232f)", color: "white", border: "none", borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: "pointer", letterSpacing: "0.02em", transition: "opacity 0.15s" }}
-          onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.9"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
-        >
-          Sign In →
-        </button>
-        <p style={{ textAlign: "center", marginTop: 20, fontSize: 12, color: "#9ca3af" }}>
-          Use your Payload CMS admin credentials
-        </p>
+        <form onSubmit={submit} className={signIn.form} aria-labelledby="editor-login-title">
+          <h1 id="editor-login-title">Page Editor</h1>
+          <p>Sign in with your Dallas Trading CMS account.</p>
+          {(networkError || error) && <div className={signIn.alert} role="alert">{networkError || error}</div>}
+          <label htmlFor="editor-email">Email address</label>
+          <input type="email" id="editor-email" name="email" autoComplete="username" required placeholder="name@company.com" />
+          <label htmlFor="editor-password">Password</label>
+          <div className={signIn.password}>
+            <input type={visible ? "text" : "password"} id="editor-password" autoComplete="current-password" name="password" required />
+            <button type="button" aria-controls="editor-password" aria-label={visible ? "Hide password" : "Show password"} onClick={()=>setVisible(!visible)}>{visible ? "Hide" : "Show"}</button>
+          </div>
+          <a className={signIn.reset} target="_blank" rel="noopener noreferrer" href={CMS_URL+"/admin/forgot"}>Forgot password?</a>
+          <button className={signIn.submit} type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in →"}</button>
+          <div className={signIn.links}>
+            <a href="/" target="_blank" rel="noopener noreferrer">View website ↗</a>
+            <a href={CMS_URL+"/admin"} target="_blank" rel="noopener noreferrer">CMS dashboard ↗</a>
+          </div>
+        </form>
       </div>
     </div>
   );

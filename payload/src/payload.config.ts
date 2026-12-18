@@ -27,6 +27,14 @@ export default buildConfig({
   email: resend,
   admin: {
     avatar: 'default',
+    meta: { titleSuffix: ' | Dallas Trading' },
+    components: {
+      graphics: {
+        Icon: '/components/Dashboard#Icon',
+        Logo: '/components/Dashboard#Logo',
+      },
+      views: { dashboard: { Component: '/components/Dashboard#Dashboard' } },
+    },
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(__dirname),
