@@ -7,7 +7,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Content',
     defaultColumns: ['title', 'slug', 'updatedAt'],
-    description: 'Website pages with editable content sections (Home, About, Contact, etc.).',
+    description: 'Manage page titles, addresses and search previews here. Open the visual editor to change content and layout.',
     livePreview: {
       url: ({ data }) =>
         `${process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net'}/${data.slug}?preview=true`,
@@ -50,19 +50,30 @@ export const Pages: CollectionConfig = {
       },
     },
     {
+      name: 'pageActions',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '/components/PageActions#PageActions',
+            clientProps: { website: process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net' },
+          },
+        },
+      },
+    },
+    {
       name: 'puckLayout',
       type: 'json',
-      label: 'Visual Editor Layout (do not edit manually)',
-      admin: {
-        description: 'Managed by the visual page editor at /editor. Do not edit this field directly.',
-      },
+      admin: { hidden: true },
     },
     {
       name: 'sections',
       type: 'blocks',
-      label: 'Page Sections',
+      label: 'Legacy page sections',
       admin: {
-        description: 'For pages with a visual layout, edit the live content in Puck at /editor. These sections provide fallback content.',
+        condition: data => !data?.puckLayout && Boolean(data?.sections?.length),
+        initCollapsed: true,
+        description: 'These sections supply content until you publish a visual layout in Puck.',
       },
       blocks: [
         {

@@ -1,3 +1,4 @@
+import { PageActions as PageActions_1118232ef17834d4215817fb9219440f } from '../../components/PageActions'
 import { SitePreview as SitePreview_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
 import { OfficePicker as OfficePicker_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
 import { PagePicker as PagePicker_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
@@ -46,6 +47,7 @@ export const importMap = {
   "/components/InviteUser#InviteUser": InviteUser_3faa30a63c3cd21891d3a0d81581575f,
   "/components/SiteChrome#PagePicker": PagePicker_8c6828e59f98029455af2c4107e79c25,
   "/components/SiteChrome#OfficePicker": OfficePicker_8c6828e59f98029455af2c4107e79c25,
+  "/components/PageActions#PageActions": PageActions_1118232ef17834d4215817fb9219440f,
   "/components/SiteChrome#SitePreview": SitePreview_8c6828e59f98029455af2c4107e79c25,
   "/components/CategoryEditor#CardPreview": CardPreview_93917c1b7d7dbe962db3952a8d974cb0,
   "/components/CategoryEditor#CategoryPosition": CategoryPosition_93917c1b7d7dbe962db3952a8d974cb0,

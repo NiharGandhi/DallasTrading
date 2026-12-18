@@ -1,0 +1,11 @@
+.panel { margin: 1rem 0 2rem; }
+.panel h2 { font-size: 1.35rem; margin: 0; }
+.panel p { margin: .5rem 0 1rem; color: var(--theme-elevation-700); }
+.links, .caption { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.links a, .caption button { color: inherit; font: inherit; font-weight: 600; background: transparent; border: 1px solid var(--theme-elevation-250); border-radius: 6px; padding: .65rem 1rem; text-decoration: none; cursor: pointer; }
+.links a:first-child { color: white; background: #00427d; border-color: #00427d; }
+.links a:hover, .caption button:hover { text-decoration: underline; }
+.caption { margin: 2rem 0 .65rem; justify-content: space-between; }
+.caption button { font-size: .88rem; padding: .4rem .65rem; }
+.preview { position: relative; overflow: hidden; aspect-ratio: 16/10; border-radius: 9px; background: white; }
+.preview iframe { position: absolute; inset: 0; width: 1440px; height: 900px; max-width: none; transform-origin: top left; pointer-events: none; border: 0; }
