@@ -1,0 +1,15 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:www.dallastrading.net:site-guide",
+      "displayName": "Dallas Trading website guide",
+      "type": "text/plain",
+      "url": "https://www.dallastrading.net/llms.txt",
+      "representativeQueries": [
+        "Where can I browse electrical products supplied by Dallas Trading?",
+        "How can I request a quotation from Dallas Trading?"
+      ]
+    }
+  ]
+}
