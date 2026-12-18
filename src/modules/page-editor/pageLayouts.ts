@@ -5,6 +5,7 @@ const titles: Record<string,string> = {
   about:'About Us', management:'Our Team', certificates:'Certificates', 'our-projects':'Our Projects',
   'our-products':'Our Products', 'career-opportunities':'Career Opportunities', 'contact-us':'Contact Us', news:'Latest News',
 }
+const originalPages = ['management','certificates','news','our-projects','career-opportunities']
 const wrappers: Record<string,string> = {
   about:'AboutPage', management:'TeamPage', certificates:'CertificatesPage', 'our-projects':'ProjectsPage',
   'career-opportunities':'CareersPage', 'contact-us':'ContactPage', news:'NewsPage',
@@ -20,7 +21,7 @@ export function pageLayout(page: Page) {
   if (!Object.hasOwnProperty.call(titles,slug)) return saved
   // Recognise the first generated About layout by its stable block IDs.
   if (slug === 'about' && !saved?.root?.props?.aboutDesign && saved?.content?.some((b:any) => b.props?.id === 'PageIntro-about-0')) return aboutLayout(saved)
-  if (saved && ['management','certificates','news'].includes(slug) && !saved.root?.props?.originalDesign &&
+  if (saved && originalPages.includes(slug) && !saved.root?.props?.originalDesign &&
     saved.content?.some((b:any)=>b.props?.id === 'PageIntro-'+slug+'-0')) return originalLayout(saved,slug)
   if (saved && !(saved.content?.length === 1 && old.type === wrappers[slug] &&
     Object.keys(old.props || {}).every(key => key === 'id') && !Object.keys(saved.zones || {}).length)) return saved
@@ -52,9 +53,9 @@ export function pageLayout(page: Page) {
         const [title,description = ''] = line ? clean(line.slice(2)).split(' — ') : [name]
         return {title,description,image:'original:project'+i,link:''}
       })
-      add('Portfolio',{heading:lines[0] || '',items,columns:3,style:'cover'})
+      add('Portfolio',{heading:lines[0] || '',items,columns:3,style:'cover',showDescriptions:'no'})
       const closing = lines.slice(1).filter(l => l.trim() && !l.startsWith('- ')).join('\n')
-      if (closing) add('Story',{body:clean(closing),tone:'intro'})
+      if (closing && closing.trim() !== 'Dallas Group has supplied high-quality electrical products and industrial solutions to some of the most iconic and landmark projects in the UAE.') add('Story',{body:clean(closing),tone:'intro'})
       break
     }
     case 'certificates':
@@ -66,11 +67,13 @@ export function pageLayout(page: Page) {
       break
     case 'career-opportunities': {
       const [role,responsibilities,bullets,...closing] = markdown.split(/\n\n+/)
-      add('Feature',{image:'original:careers',title:'',body:clean(role),side:'left'})
-      add('Vacancy',{title:clean(responsibilities),lines:(bullets || '').replace(/^- /gm,'')})
+      add('JobOpening',{image:'original:careers',title:'',body:clean(role),requirements:'',
+        responsibilities:clean(responsibilities).replace(/:$/,''),lines:(bullets || '').replace(/^- /gm,'')})
       const text = clean(closing.join('\n\n'))
       const email = text.match(/[\w.+-]+@[\w.-]+/)?.[0] || ''
-      add('Apply',{title:'How to apply',body:text,email,button:'Apply by email'})
+      const [instructions,address,...policy] = text.split(/\n\n+/)
+      add('ApplicationContact',{instructions,address:(address||'').replace(/^Email:.*$/mi,'').trim(),
+        email,policy:policy.join('\n\n')})
       break
     }
     case 'contact-us':
@@ -84,7 +87,7 @@ export function pageLayout(page: Page) {
   for (const item of (sections || []).slice(1)) {
     if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(item.content || ''),tone:'blue'})
   }
-  if (slug === 'management' || slug === 'certificates' || slug === 'news') return originalLayout({root,content},slug)
+  if (originalPages.includes(slug)) return originalLayout({root,content},slug)
   return slug === 'about' ? aboutLayout({root,content}) : {root,content}
 }
 
@@ -102,6 +105,15 @@ function aboutLayout(layout:any) {
 function originalLayout(layout:any,slug:string) {
   // Only replace the original seeded copy. Preserve editor-written headings.
   const defaults = (block:any) => {
+    if (slug === 'our-projects') {
+      if (block.type === 'PageIntro' && block.props.subtitle === 'Showcasing our portfolio of successful projects and achievements across the UAE and the wider Middle East region.')
+        return {subtitle:'Showcasing our portfolio of successful projects and achievements'}
+      if (block.type === 'Portfolio') return {
+        items:block.props.items?.map((item:any)=>item.title==='Future Museum (Museum of the Future)'?{...item,title:'Future Museum'}:item),
+        ...(block.props.heading==='Featured Projects'?{heading:''}:{}),
+        showDescriptions:block.props.showDescriptions || 'yes',
+      }
+    }
     if (slug !== 'news' || block.type !== 'PageIntro') return {}
     return {
       ...(block.props.title === 'News' ? {title:'Latest News'} : {}),

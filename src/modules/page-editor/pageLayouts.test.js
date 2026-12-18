@@ -59,3 +59,20 @@ test('News restores the original heading and keeps saved edits and article selec
   expect(updated.content[0].props).toMatchObject(saved.content[0].props)
   expect(updated.content[1].props).toMatchObject({...saved.content[1].props,originalDesign:'news'})
 })
+
+test('Projects starts with the seven original photos and editable captions', () => {
+  const layout = pageLayout({slug:'our-projects',title:'Projects',sections:[{content:'Intro\n## Featured Projects\n- **Al Habtoor City** — Dubai'}]})
+  const gallery = layout.content[1].props
+  expect(gallery.items).toHaveLength(7)
+  expect(gallery.items[0]).toMatchObject({description:'Dubai',image:'original:project0'})
+  expect(gallery.showDescriptions).toBe('no')
+})
+
+test('Careers separates the application address from the repeatable vacancy', () => {
+  const page = {slug:'career-opportunities',title:'Careers',sections:[{content:'Sales\n\nResponsibilities\n\n- Plan\n- Sell\n\nApply here\n\nDubai\nEmail: **hr@example.org**\n\nPolicy'}]}
+  const layout = pageLayout(page)
+  expect(layout.content[1].props).toMatchObject({body:'Sales',lines:'Plan\nSell'})
+  expect(layout.content[2].props).toMatchObject({address:'Dubai',email:'hr@example.org',policy:'Policy'})
+  layout.content[2].props.email='new@example.org'
+  expect(pageLayout({...page,puckLayout:layout}).content[2].props.email).toBe('new@example.org')
+})

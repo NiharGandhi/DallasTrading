@@ -1,6 +1,6 @@
 import { NewsGrid } from '../../news/news'
 import news from '../../news/news.module.scss'
-import { OriginalIntro, Profiles, Documents, Assurance } from './OriginalPage'
+import { JobOpening, ApplicationContact, Projects, OriginalIntro, Profiles, Documents, Assurance } from './OriginalPage'
 import about from '../../about-page/about-page.module.scss'
 import ShadowHeading from '../../../components/common/headings/shadowHeading/shadowHeading'
 import React, { useEffect, useState } from 'react'
@@ -128,10 +128,11 @@ export const websiteSections:Record<string,any> = {
       {image && <img src={imageSource(image)} alt={title || ''}/>}<div>{title && <h2>{title}</h2>}<p>{body}</p></div></div></section>,
   },
   Portfolio:{
-    label:'Project or certificate gallery',fields:{heading:text('Gallery title'),columns,style:choice('Photo sizing',[['Show full image','contain'],['Fill card','cover']]),
+    label:'Project or certificate gallery',fields:{showDescriptions:choice('Show project descriptions',[['Yes','yes'],['No','no']]),heading:text('Gallery title'),columns,style:choice('Photo sizing',[['Show full image','contain'],['Fill card','cover']]),
       items:{type:'array',label:'Cards',getItemSummary:(item:any)=>item.title||'New card',arrayFields:{title:text('Title'),image,description:area('Description'),pdf:{type:'custom',label:'Optional PDF',render:({value,onChange}:any)=><ImageField pdf value={value} onChange={onChange}/>},link:text('Optional page link')},defaultItemProps:{title:'New card',image:'',description:'',link:''}}},
     defaultProps:{heading:'Gallery',columns:3,style:'cover',items:[]},
-    render:({heading,columns,style,items,puck,originalDesign}:any)=>originalDesign==='certificates' ?
+    render:({heading,columns,style,items,puck,originalDesign,showDescriptions}:any)=>originalDesign==='our-projects' ?
+      <Projects {...{heading,columns,style,items,puck,link,showDescriptions}}/> : originalDesign==='certificates' ?
       <Documents {...{heading,columns,style,items,puck,link}}/> : <section className={css.section}>
       {heading && <h2>{heading}</h2>}
       {!items?.length && puck?.isEditing && <p>Add a card to this gallery.</p>}
@@ -139,10 +140,21 @@ export const websiteSections:Record<string,any> = {
         const src = imageSource(item.image)
         const href = link(item.pdf) || link(item.link) || src
         const card = <>{src && <img src={src} style={{objectFit:style,height:style==='contain'?390:245}} alt={item.title}/>}
-          <div><h3>{item.title}</h3><p>{item.description}</p></div></>
+          <div><h3>{item.title}</h3>{showDescriptions!=='no' && <p>{item.description}</p>}</div></>
         return href && !puck?.isEditing ? <a key={i} className={css.card} href={href} target="_blank" rel="noopener noreferrer">{card}</a> :
           <article className={css.card} key={i}>{card}</article>
       })}</div></section>,
+  },
+  JobOpening:{
+    label:'Job opening',fields:{title:text('Position'),image,body:area('Job description'),responsibilities:text('Responsibilities heading'),
+      lines:area('Responsibilities, one per line'),requirements:area('Requirements, one per line')},
+    defaultProps:{title:'New position',image:'',body:'',responsibilities:'Responsibilities',lines:'',requirements:''},
+    render:JobOpening,
+  },
+  ApplicationContact:{
+    label:'Application contact',fields:{instructions:area('Application instructions'),address:area('Postal address'),email:text('Applications email'),policy:area('Employment policy')},
+    defaultProps:{instructions:'How to apply',address:'',email:'',policy:''},
+    render:ApplicationContact,
   },
   Vacancy:{
     label:'Job responsibilities',fields:{title:text('Heading'),lines:area('One responsibility per line')},

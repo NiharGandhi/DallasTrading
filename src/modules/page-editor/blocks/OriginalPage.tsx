@@ -1,3 +1,5 @@
+import projects from '../../our-projects/our-projects.module.scss'
+import careers from '../../career-opportunities/career-opportunities.module.scss'
 import news from '../../news/news.module.scss'
 import React from 'react'
 import { VerifiedUserRounded, WorkspacePremiumRounded } from '@mui/icons-material'
@@ -10,6 +12,8 @@ import { imageSource } from './websiteImages'
 import css from './OriginalPage.module.css'
 
 export function OriginalPage({design,title,children}:any) {
+  if (design==='our-projects' || design==='career-opportunities') return <div data-page-title={title}
+    className={css.page+' '+(design==='our-projects'?projects.ourProjectsContainer:careers.careerOpportunitiesContainer)}>{children}</div>
   if (design==='news') return <section data-page-title={title} className={news.newsContainer+' '+news.editable}>{children}</section>
   const people = design==='management'
   const s = people ? team : cert
@@ -23,6 +27,19 @@ export function OriginalIntro({design,title='',subtitle,breadcrumb,image,align}:
   const people = design==='management'
   const s = people ? team : cert
   const [first,...rest] = title.split(' ')
+  if (design==='our-projects' || design==='career-opportunities') {
+    const gallery = design==='our-projects'
+    return <div>
+      {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
+      <div className={gallery?projects.container:undefined}>
+        <div className={gallery?projects.header:undefined} style={{textAlign:align}}>
+          <ShadowHeading headingText1={first} headingText2={rest.join(' ')} backShadowHeading={false}/>
+          {image && <img src={image} alt="" style={{maxWidth:'100%'}}/>}
+          {subtitle && <p className={gallery?projects.subtitle:undefined}>{subtitle}</p>}
+        </div>
+      </div>
+    </div>
+  }
   if (design==='news') return <div>
     {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
     <div className={news.container+' '+news.headingBlock}>
@@ -89,4 +106,65 @@ export function Assurance({title,body,badge,tone}:any) {
     <VerifiedUserRounded className={cert.infoIcon}/>{badge && <strong>{badge}</strong>}
     <h3 className={cert.infoTitle}>{title}</h3><p className={cert.infoText}>{body}</p>
   </div></div>
+}
+
+export function Projects({items=[],columns,style,heading,showDescriptions,puck,link}:any) {
+  return <section className={projects.container}>
+    {heading && <h2>{heading}</h2>}
+    {!items.length && puck?.isEditing && <p>Add a project to the gallery.</p>}
+    <div className={projects.projectsGrid+' '+css.projects} data-columns={columns}>
+      {items.map((item:any,index:number)=>{
+        const src = imageSource(item.image)
+        const href = link(item.pdf)||link(item.link)||src
+        const card = <>
+          {src && <div className={projects.imageContainer}>
+            <img className={projects.projectImage} src={src} alt={item.title} style={{objectFit:style}}/>
+          </div>}
+          <div className={projects.content}>
+            <h3 className={projects.projectTitle}>{item.title}</h3>
+            {showDescriptions!=='no' && item.description && <p>{item.description}</p>}
+          </div>
+        </>
+        return href && !puck?.isEditing ?
+          <a key={index} href={href} className={projects.projectCard} target="_blank" rel="noopener noreferrer">{card}</a> :
+          <article key={index} className={projects.projectCard}>{card}</article>
+      })}
+    </div>
+  </section>
+}
+
+function JobList({title,lines}: {title:string;lines:string}) {
+  const items = lines?.split('\n').map(line=>line.trim()).filter(Boolean)
+  if (!items?.length) return null
+  return <>{title && <p className={careers.text}>{title}</p>}
+    <ul className={careers.text}>{items.map((line,i)=><li key={i}>{line}</li>)}</ul></>
+}
+
+export function JobOpening({title,body,image,requirements,responsibilities,lines}:any) {
+  return <section className={careers.careerOpportunitiesContainer+' '+css.job}>
+    <div className={careers.infoSection}>
+      {image && <img className={careers.img} src={imageSource(image)} alt={title||'Dallas Group'}/>}
+      <div className={careers.textCont}>
+        {title && <h2>{title}</h2>}
+        {body && <p className={careers.text}>{body}</p>}
+        <JobList title={responsibilities} lines={lines}/>
+        <JobList title="Requirements" lines={requirements}/>
+      </div>
+    </div>
+  </section>
+}
+
+export function ApplicationContact({instructions,address,email,policy,puck}:any) {
+  return <section className={careers.careerOpportunitiesContainer+' '+css.job}>
+    <div className={careers.infoSection+' '+css.contact}>
+      <div className={careers.textCont}>
+        {instructions && <p className={careers.text}>{instructions}</p>}
+        <p className={careers.text}>{address}
+          {email && <><br/>Email : <a className={careers.highlight} href={'mailto:'+email.trim()}
+            onClick={event=>{if(puck?.isEditing)event.preventDefault()}}>{email}</a></>}
+        </p>
+        {policy && <p className={careers.text}>{policy}</p>}
+      </div>
+    </div>
+  </section>
 }
