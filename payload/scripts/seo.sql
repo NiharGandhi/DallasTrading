@@ -21,4 +21,20 @@ BEGIN
   END LOOP;
 END $$;
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS seo_title_template varchar DEFAULT '{title} | {company}';
+-- Preserve legacy strings as JSON strings for the newsContent read hook.
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+    AND table_name='news_articles' AND column_name='content' AND data_type IN ('character varying','text')) THEN
+    LOCK TABLE public.news_articles IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT FROM public.news_articles WHERE content ~ '^[[:space:]]*[{[]') THEN
+      RAISE EXCEPTION 'Inspect possible serialized article documents before conversion';
+    END IF;
+    ALTER TABLE public.news_articles ALTER COLUMN content TYPE jsonb USING to_jsonb(content);
+  END IF;
+  IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+    AND table_name='news_articles' AND column_name='content' AND data_type='jsonb') THEN
+    RAISE EXCEPTION 'Unexpected news content type';
+  END IF;
+END $$;
 COMMIT;
