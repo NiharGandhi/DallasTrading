@@ -26,11 +26,14 @@ class DisplayProducts extends Component<
     }
   }
   render(): ReactNode {
+    const { productsData, sortOrder } = this.props;
+    const products = sortOrder === 1 ? productsData : [...productsData].sort((a,b) =>
+      a.title.localeCompare(b.title, 'en', { numeric: true, sensitivity: 'base' }) * (sortOrder === 2 ? 1 : -1));
     return (
       <div className={styles.displayContainer}>
         <div className={styles.displayRow}>
           {this.props.productsData.length ? (
-            this.props.productsData.map((item) => (
+            products.map((item) => (
               <ProducCard
                 key={item.id}
                 data={item}

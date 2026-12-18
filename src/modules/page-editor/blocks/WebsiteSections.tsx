@@ -1,3 +1,4 @@
+import catalogue from '../../products-category-list/display-product-categories/display-product-categories.module.scss'
 import { NewsGrid } from '../../news/news'
 import news from '../../news/news.module.scss'
 import { JobOpening, ApplicationContact, Projects, OriginalIntro, Profiles, Documents, Assurance } from './OriginalPage'
@@ -58,6 +59,14 @@ function Records({originalDesign,kind,selection=[],columns,limit,heading,puck}:a
   const {rows,failed} = useRecords(kind)
   const navigate = useNavigate()
   const visible = rows?.filter(r => !selection.length || selection.includes(String(r.id))).slice(0,limit>0 ? limit : undefined)
+  if (originalDesign==='our-products' && kind==='CatalogueGrid') return <div className={catalogue.displayContainer}>
+    {heading && <h2>{heading}</h2>}
+    {!visible?.length && <p>{failed ? 'Unable to load categories.' : rows ? 'No matching categories.' : 'Loading categories…'}</p>}
+    <div className={catalogue.displayRow} style={grid(columns)}>
+      {visible?.map(category => <ProductCard key={category.id} data={category as any}
+        handleClick={() => !puck?.isEditing && navigate('/our-products/'+category.id)}/>)}
+    </div>
+  </div>
   if (originalDesign==='news' && kind==='ArticleGrid') return <div className={news.container+' '+news.articlesBlock}>
     {heading && <h2>{heading}</h2>}
     {visible ? <NewsGrid articles={visible as any} columns={columns} editing={puck?.isEditing}/> :

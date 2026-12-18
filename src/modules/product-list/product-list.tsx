@@ -68,7 +68,7 @@ class ProductList extends Component<IProductListProps, IProductListStates> {
               headingText2={productsCatName.slice(1).join(" ")}
             />
             <p className={styles.showingRes}>
-              Showing {this.state.noOfItems} results
+              Showing {this.state.noOfItems} {this.state.noOfItems === 1 ? 'result' : 'results'}
             </p>
           </div>
           <Select
@@ -79,21 +79,8 @@ class ProductList extends Component<IProductListProps, IProductListStates> {
             <MenuItem key={`text_item_${1}`} value={1}>
               Default Sorting
             </MenuItem>
-            <MenuItem key={`text_item_${2}`} value={2}>
-              Sort by popularity
-            </MenuItem>
-            <MenuItem key={`text_item_${3}`} value={3}>
-              Sort by average rating
-            </MenuItem>
-            <MenuItem key={`text_item_${4}`} value={4}>
-              Sort by newness
-            </MenuItem>
-            <MenuItem key={`text_item_${5}`} value={5}>
-              Sort by price: low to high
-            </MenuItem>
-            <MenuItem key={`text_item_${6}`} value={6}>
-              Sort by price: high to low
-            </MenuItem>
+            <MenuItem value={2}>Name A–Z</MenuItem>
+            <MenuItem value={3}>Name Z–A</MenuItem>
           </Select>
         </div>
         {this.props.loader ? (
@@ -102,6 +89,7 @@ class ProductList extends Component<IProductListProps, IProductListStates> {
           </div>
         ) : (
           <DisplayProducts
+            sortOrder={this.state.selectVal}
             setNoOfItems={(noOfItems: number) =>
               this.setState({ noOfItems: noOfItems })
             }

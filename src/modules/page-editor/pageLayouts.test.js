@@ -76,3 +76,17 @@ test('Careers separates the application address from the repeatable vacancy', ()
   layout.content[2].props.email='new@example.org'
   expect(pageLayout({...page,puckLayout:layout}).content[2].props.email).toBe('new@example.org')
 })
+
+test('catalogue layout keeps custom headings and selected categories', () => {
+  const page = {slug:'our-products',title:'Our Products'}
+  const layout = pageLayout(page)
+  expect(layout.content[1].type).toBe('CatalogueGrid')
+  expect(layout.root.props.originalDesign).toBe('our-products')
+  const saved = {content:[
+    {type:'PageIntro',props:{id:'PageIntro-our-products-0',title:'Stock',subtitle:'New range'}},
+    {type:'CatalogueGrid',props:{id:'CatalogueGrid-our-products-1',selection:['cables'],columns:2}},
+  ]}
+  const upgraded = pageLayout({...page,puckLayout:saved})
+  expect(upgraded.content[0].props).toMatchObject(saved.content[0].props)
+  expect(upgraded.content[1].props).toMatchObject(saved.content[1].props)
+})

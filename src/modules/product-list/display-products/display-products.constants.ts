@@ -7,6 +7,7 @@ export interface IDisplayProductsProps {
     navigate: NavigateFunction;
     params: Readonly<Params<string>>;
   };
+  sortOrder: number;
   productsData: IProductsData[];
   setNoOfItems: (noOfItems: number) => void;
 }

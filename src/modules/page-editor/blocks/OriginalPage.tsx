@@ -1,3 +1,4 @@
+import products from '../../products-category-list/products-category-list.module.scss'
 import projects from '../../our-projects/our-projects.module.scss'
 import careers from '../../career-opportunities/career-opportunities.module.scss'
 import news from '../../news/news.module.scss'
@@ -12,6 +13,7 @@ import { imageSource } from './websiteImages'
 import css from './OriginalPage.module.css'
 
 export function OriginalPage({design,title,children}:any) {
+  if (design==='our-products') return <div data-page-title={title} className={css.page+' '+products.productsPage}>{children}</div>
   if (design==='our-projects' || design==='career-opportunities') return <div data-page-title={title}
     className={css.page+' '+(design==='our-projects'?projects.ourProjectsContainer:careers.careerOpportunitiesContainer)}>{children}</div>
   if (design==='news') return <section data-page-title={title} className={news.newsContainer+' '+news.editable}>{children}</section>
@@ -27,7 +29,7 @@ export function OriginalIntro({design,title='',subtitle,breadcrumb,image,align}:
   const people = design==='management'
   const s = people ? team : cert
   const [first,...rest] = title.split(' ')
-  if (design==='our-projects' || design==='career-opportunities') {
+  if (design==='our-projects' || design==='career-opportunities' || design==='our-products') {
     const gallery = design==='our-projects'
     return <div>
       {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}

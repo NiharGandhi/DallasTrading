@@ -5,7 +5,7 @@ const titles: Record<string,string> = {
   about:'About Us', management:'Our Team', certificates:'Certificates', 'our-projects':'Our Projects',
   'our-products':'Our Products', 'career-opportunities':'Career Opportunities', 'contact-us':'Contact Us', news:'Latest News',
 }
-const originalPages = ['management','certificates','news','our-projects','career-opportunities']
+const originalPages = ['our-products','management','certificates','news','our-projects','career-opportunities']
 const wrappers: Record<string,string> = {
   about:'AboutPage', management:'TeamPage', certificates:'CertificatesPage', 'our-projects':'ProjectsPage',
   'career-opportunities':'CareersPage', 'contact-us':'ContactPage', news:'NewsPage',
@@ -105,6 +105,8 @@ function aboutLayout(layout:any) {
 function originalLayout(layout:any,slug:string) {
   // Only replace the original seeded copy. Preserve editor-written headings.
   const defaults = (block:any) => {
+    if (slug === 'our-products' && block.type === 'PageIntro' &&
+        block.props.subtitle === 'Dallas Trading Co. LLC offers a comprehensive range of electrical products from leading global brands. Browse our catalogue to find the right solution for your project.') return {subtitle:''}
     if (slug === 'our-projects') {
       if (block.type === 'PageIntro' && block.props.subtitle === 'Showcasing our portfolio of successful projects and achievements across the UAE and the wider Middle East region.')
         return {subtitle:'Showcasing our portfolio of successful projects and achievements'}

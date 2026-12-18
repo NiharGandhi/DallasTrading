@@ -66,7 +66,7 @@ export default function ProductContent({ product: p, base, media = [] }: {
   function render(s: Section, index: number) {
     const sheet = s.sheet
     if (s.blockType === 'wide') return null
-    return <div key={s.id || index} className={s.blockType === 'brand' ? styles.logo : styles.section}>
+    return <div key={s.id || index} data-block={s.blockType} className={s.blockType === 'brand' ? styles.logo : styles.section}>
       {s.heading && s.blockType !== 'expand' && <h3>{s.heading}</h3>}
       {s.blockType === 'prose' && rich(s.body?.root)}
       {s.blockType === 'bullets' && <ul>{s.lines?.split('\n').filter(Boolean).map((line,i) => <li key={i}>{line}</li>)}</ul>}
@@ -88,7 +88,8 @@ export default function ProductContent({ product: p, base, media = [] }: {
       {source(p.image) && <img className={styles.main} src={source(p.image)} alt={p.name} />}
       <div className={styles.intro}>
         <h2>{p.name || 'Product name'}</h2>
-        <small>{[p.category?.title,p.company?.name].filter(Boolean).join(' · ')}</small>
+        {p.category?.title && <small>{p.category.title}</small>}
+        {p.company?.name && !sections.some(s=>s.blockType==='brand' && source(s.photo)) && <p>{p.company.name}</p>}
         {p.summary && <p>{p.summary}</p>}
         {sections.slice(0,split < 0 ? undefined : split).map(render)}
         {download(source(p.downloadFile),'Download Datasheet')}
