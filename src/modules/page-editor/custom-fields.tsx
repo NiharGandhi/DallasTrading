@@ -1,9 +1,8 @@
 import { safeHtml } from "../../utils/safeHtml";
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { STRAPI_URL } from "../../services/strapiService";
+import { CMS_URL } from "../../services/cmsService";
 
-const CMS_URL = STRAPI_URL;
 
 // ─── Color Picker Field ─────────────────────────────────────────────────────
 

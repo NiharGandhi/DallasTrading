@@ -2,7 +2,7 @@ import {scope} from "./chatScope";
 import { classificationInput, routes } from "./chatIntents";
 import { catalogue, resultPath } from "./catalogue";
 import { plan, words } from "./catalogueMatch";
-import { getSiteSettings, getTeamMembers } from "./strapiService";
+import { getSiteSettings, getTeamMembers } from "./cmsService";
 import type { ISearchResultsData } from "../utils/models/search-results.model";
 
 export {scope};

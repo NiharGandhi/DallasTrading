@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { ISiteSettings, getSiteSettings } from "../../services/strapiService";
+import { ISiteSettings, getSiteSettings } from "../../services/cmsService";
 
 export const fetchAsyncSiteSettings = createAsyncThunk(
   "siteSettings/fetchAsyncSiteSettings",

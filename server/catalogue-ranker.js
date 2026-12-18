@@ -26,7 +26,7 @@ async function publicProducts(request, cms) {
 
 function createRanker({request = fetch, env = process.env, now = Date.now} = {}) {
   const key = env.GEMINI_API_KEY;
-  const cms = env.CATALOGUE_CMS_URL || env.REACT_APP_STRAPI_URL || 'https://cms.dallastrading.net';
+  const cms = env.CATALOGUE_CMS_URL || env.REACT_APP_CMS_URL || env.REACT_APP_STRAPI_URL || 'https://cms.dallastrading.net';
   const model = env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
   const dailyLimit = Math.max(0, Math.floor(Number(env.GEMINI_DAILY_LIMIT ?? 100)) || 0);
   let day, calls = 0, pending, rows, expires = 0, retryAt = 0;

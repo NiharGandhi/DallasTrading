@@ -1,7 +1,7 @@
 import {getChatResponse, scope} from './geminiService';
-import {getTeamMembers,getSiteSettings} from './strapiService';
+import {getTeamMembers,getSiteSettings} from './cmsService';
 import {catalogue} from './catalogue';
-jest.mock('./strapiService',()=>({getSiteSettings:jest.fn(),getTeamMembers:jest.fn()}));
+jest.mock('./cmsService',()=>({getSiteSettings:jest.fn(),getTeamMembers:jest.fn()}));
 jest.mock('./catalogue',()=>({
   ...jest.requireActual('./catalogue'), catalogue:jest.fn()
 }));

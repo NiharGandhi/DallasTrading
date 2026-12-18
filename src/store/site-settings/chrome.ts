@@ -1,4 +1,4 @@
-import type { ISiteSettings } from "../../services/strapiService";
+import type { ISiteSettings } from "../../services/cmsService";
 import type { IContactUsData } from "../../utils/models/contact-us.model";
 import type { IMenuItems } from "../../utils/models/menu.model";
 

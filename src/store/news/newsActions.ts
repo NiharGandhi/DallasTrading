@@ -1,6 +1,6 @@
 import { IStore } from "../../utils/models/store.model";
 
-// Images are now full URLs from Strapi — no path transformation needed.
+// Images are now full URLs from Payload — no path transformation needed.
 export const getNewsData = (state: IStore) => state.news.newsData;
 
 export const getNewsById = (state: IStore, newsId: string) =>

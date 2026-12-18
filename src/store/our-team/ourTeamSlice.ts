@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { IOurTeamDetails } from "../../utils/models/our-team.model";
-import { getTeamMembers } from "../../services/strapiService";
+import { getTeamMembers } from "../../services/cmsService";
 
 export const fetchAsyncOurTeamDetailsData = createAsyncThunk(
   "ourTeam/fetchAsyncOurTeamDetailsData",

@@ -1,4 +1,4 @@
-import { IPageData } from "../../services/strapiService";
+import { IPageData } from "../../services/cmsService";
 
 export interface ICareerOpportunitiesProps {
   page: IPageData | null;

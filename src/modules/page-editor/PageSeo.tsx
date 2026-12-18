@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { STRAPI_URL } from "../../services/strapiService";
+import { CMS_URL } from "../../services/cmsService";
 
 export type PageSeoValues = Record<string, string | boolean | number | null>;
 const labels = {
@@ -29,7 +29,7 @@ export default function PageSeo({value,title,slug,token,apply,close}: Props) {
   useEffect(()=>{
     const controller = new AbortController();
     const timer = setTimeout(()=>{
-      fetch(STRAPI_URL+"/api/media?limit=30&where[mimeType][like]=image&where[filename][like]="+encodeURIComponent(query),
+      fetch(CMS_URL+"/api/media?limit=30&where[mimeType][like]=image&where[filename][like]="+encodeURIComponent(query),
         {signal:controller.signal,headers:{Authorization:"JWT "+token}})
         .then(r=>{if (!r.ok) throw Error(); return r.json();})
         .then(data=>{setMedia(data.docs);setError(false);})

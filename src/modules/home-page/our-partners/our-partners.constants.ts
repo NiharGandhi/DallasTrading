@@ -1,4 +1,4 @@
-import { IPartner } from "../../../services/strapiService";
+import { IPartner } from "../../../services/cmsService";
 
 export interface IOurPartnersProps {
   heading1?: string; heading2?: string; subtitle?: string; backgroundColor?: string; limit?: number;

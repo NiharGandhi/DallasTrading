@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./WhatsAppWidget.module.scss";
-import { STRAPI_URL } from "../../../services/strapiService";
+import { CMS_URL } from "../../../services/cmsService";
 
 const FALLBACK_NUMBER = "";
 const FALLBACK_MESSAGE = "Hello! I'm interested in Dallas Trading products.";
@@ -10,7 +10,7 @@ const WhatsAppWidget: React.FC = () => {
   const [config, setConfig] = useState<{ enabled: boolean; number: string; message: string } | null>(null);
 
   useEffect(() => {
-    fetch(`${STRAPI_URL}/api/globals/site-settings`)
+    fetch(`${CMS_URL}/api/globals/site-settings`)
       .then((r) => r.json())
       .then((data) => {
         setConfig({

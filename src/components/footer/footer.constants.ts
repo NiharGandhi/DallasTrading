@@ -1,4 +1,4 @@
-import { ISiteSettings } from "../../services/strapiService";
+import { ISiteSettings } from "../../services/cmsService";
 
 export interface IFooterProps {
   office?: import("../../utils/models/contact-us.model").IContactUsData;

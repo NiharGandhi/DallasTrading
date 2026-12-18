@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { IPageData, getPage } from "../../services/strapiService";
+import { IPageData, getPage } from "../../services/cmsService";
 
 export const fetchAsyncPage = createAsyncThunk(
   "pages/fetchAsyncPage",

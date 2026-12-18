@@ -28,7 +28,7 @@ Confirm no external clients connect directly to the app ports. Change the Nginx 
 
 For the Node backend, use DALLAS_LOOPBACK_ONLY=true with PM2 restart --update-env. For a Payload service launched by npm use npm run start:local. For a direct Next process add --hostname 127.0.0.1 to its existing start arguments. Preserve the PM2 working directory, environment and interpreter. Verify listeners with ss and test through Nginx before pm2 save. Roll back using the original command and DALLAS_LOOPBACK_ONLY=false.
 
-Keep the current SSH session open. Verify a second key-authenticated sudo session and provider console access before changing SSH. Check sshd -t and effective settings before reloading. Review service ownership before restricting environment permissions. Keep Strapi available until API, uploads, proxy configuration and scheduled jobs have been checked for legacy dependencies.
+Keep the current SSH session open. Verify a second key-authenticated sudo session and provider console access before changing SSH. Check sshd -t and effective settings before reloading. Review service ownership before restricting environment permissions. Build with REACT_APP_CMS_URL=https://cms.dallastrading.net npm run build. Older environments can still use REACT_APP_STRAPI_URL. Before pulling the removal commit on a legacy host, archive the entire strapi directory outside the checkout and verify API, uploads, proxy and scheduled job dependencies. Keep the legacy database intact.
 
 ### Browser policy rollout
 

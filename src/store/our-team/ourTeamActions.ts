@@ -1,6 +1,6 @@
 import { IStore } from "../../utils/models/store.model";
 
-// Photos are now full URLs from Strapi — no local image map lookup needed.
+// Photos are now full URLs from Payload — no local image map lookup needed.
 export const getOurTeamDetailsData = (state: IStore) =>
   state.ourTeam.ourTeamDetailData;
 

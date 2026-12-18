@@ -6,11 +6,11 @@ import {
   normalize,
   Config,
 } from "../../components/common/chatbot/config";
-import { STRAPI_URL } from "../../services/strapiService";
+import { CMS_URL } from "../../services/cmsService";
 import logo from "../../images/Dallas_logo_2.png";
 import css from "./Studio.module.css";
 
-const endpoint = STRAPI_URL + "/api/globals/site-settings?depth=0";
+const endpoint = CMS_URL + "/api/globals/site-settings?depth=0";
 export default function Studio({
   token,
   expired,
@@ -152,11 +152,11 @@ export default function Studio({
               {field("name", "Assistant name")}
               <p>Assistant logo · defaults to the site logo</p>
               <ImageField
-                value={draft.logo ? STRAPI_URL + draft.logo : ""}
+                value={draft.logo ? CMS_URL + draft.logo : ""}
                 onChange={(url) => {
                   set({
                     ...draft,
-                    logo: url ? new URL(url, STRAPI_URL).pathname : "",
+                    logo: url ? new URL(url, CMS_URL).pathname : "",
                   });
                   report("");
                 }}

@@ -1,7 +1,7 @@
 import { ActionCreatorWithPayload, ActionCreatorWithoutPayload } from "@reduxjs/toolkit";
 import { NavigateFunction, Params } from "react-router-dom";
 import { ISearchResultsData } from "../../utils/models/search-results.model";
-import { ISiteSettings } from "../../services/strapiService";
+import { ISiteSettings } from "../../services/cmsService";
 
 export interface IHeaderProps {
   links: import("../../utils/models/menu.model").IMenuItems[];

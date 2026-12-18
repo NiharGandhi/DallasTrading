@@ -3,7 +3,7 @@ import {
   IProductDetailData,
   IProductDetailReviewsData,
 } from "../../utils/models/product-detail.model";
-import { getProductDetail } from "../../services/strapiService";
+import { getProductDetail } from "../../services/cmsService";
 
 export const fetchAsyncProductDetailData = createAsyncThunk(
   "productDetail/fetchAsyncProductDetailData",

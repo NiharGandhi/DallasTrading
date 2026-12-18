@@ -37,7 +37,7 @@ sh scripts/product-builder.sh --apply &&
 sh scripts/product-builder.sh &&
 pm2 restart payload --update-env &&
 cd .. &&
-REACT_APP_STRAPI_URL=https://cms.dallastrading.net npm run build
+REACT_APP_CMS_URL=https://cms.dallastrading.net npm run build
 ```
 
 Verify zero pending, then hard refresh Products and check a cable, a multi-row table, a gallery and the PDF buttons. Test Create New with Hide from website checked. The script converts the original 54 from their current CMS fields and leaves archived extras alone. Previously created products outside the original set retain their older rendering. Product changes are transactional. File uploads occur first and can be reused on retry. Never rerun the old catalogue parity scripts to deploy this feature.

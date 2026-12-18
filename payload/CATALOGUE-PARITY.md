@@ -59,7 +59,7 @@ After Payload is ready, verify the anonymous API and build the public site.
 cd /var/www/DallasTrading/payload
 node scripts/verify-parity.mjs &&
 cd .. &&
-REACT_APP_STRAPI_URL=https://cms.dallastrading.net npm run build
+REACT_APP_CMS_URL=https://cms.dallastrading.net npm run build
 ```
 
 Publish build/ using the existing website deployment process. Check /our-products/industrial_plugs_and_sockets/ for just Industrial Plug & Socket. The lugs category is intentionally empty.

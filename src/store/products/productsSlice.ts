@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { IProductsData } from "../../utils/models/products.model";
-import { getProductsByCategory } from "../../services/strapiService";
+import { getProductsByCategory } from "../../services/cmsService";
 
 export const fetchAsyncProductsData = createAsyncThunk(
   "products/fetchAsyncProductsData",

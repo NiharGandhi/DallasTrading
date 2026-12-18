@@ -36,7 +36,7 @@ Build the website from the repository root with the public CMS URL and publish b
 
 ```bash
 cd /var/www/DallasTrading
-REACT_APP_STRAPI_URL=https://cms.dallastrading.net npm run build
+REACT_APP_CMS_URL=https://cms.dallastrading.net npm run build
 ```
 
 Check /our-products/cable_jointing_kit for six products, search for Heat Shrink Termination, open its detail page, and check the office selector on /contact-us. The footer uses the Dubai office by name. Keep the city before the spaced hyphen in office names so the existing branch maps and addresses match.

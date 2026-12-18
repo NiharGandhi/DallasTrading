@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { INewsArticle } from "../../utils/models/news.model";
-import { getNewsArticles } from "../../services/strapiService";
+import { getNewsArticles } from "../../services/cmsService";
 
 export const fetchAsyncNewsData = createAsyncThunk(
   "news/fetchAsyncNewsData",

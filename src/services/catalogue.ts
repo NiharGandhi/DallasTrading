@@ -1,4 +1,4 @@
-import { getAllProducts, getProductCategories } from "./strapiService";
+import { getAllProducts, getProductCategories } from "./cmsService";
 import { ISearchResultsData } from "../utils/models/search-results.model";
 
 let pending: Promise<ISearchResultsData[]> | undefined;

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { IPartner, getPartners } from "../../services/strapiService";
+import { IPartner, getPartners } from "../../services/cmsService";
 
 export const fetchAsyncPartnersData = createAsyncThunk(
   "partners/fetchAsyncPartnersData",

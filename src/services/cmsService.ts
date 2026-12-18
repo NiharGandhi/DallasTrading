@@ -1,17 +1,5 @@
-/**
- * Payload CMS API client + response transformers.
- *
- * Drop-in replacement for the previous Strapi client.
- * All exported function signatures are identical — no changes needed
- * in the components or Redux slices that import from this file.
- *
- * Payload REST API differences from Strapi:
- *  - Response: { docs: [...] }  (not { data: [{ attributes: {...} }] })
- *  - Images:   doc.image.url    (not doc.attributes.image.data.attributes.url)
- *  - Blocks:   section.blockType (not section.__component)
- *  - Filter:   where[slug][equals]=x  (not filters[slug][$eq]=x)
- *  - Sort:     sort=order  (not sort=order:asc)
- */
+/** Payload CMS API client and response transformers. */
+
 
 import { pageLayout, sectionMarkdown } from "../modules/page-editor/pageLayouts";
 import { marked } from "marked";
@@ -64,8 +52,8 @@ function fallbackImage(slug: string): string {
   return key ? (productsImages[key] ?? '') : '';
 }
 
-export const STRAPI_URL =
-  process.env.REACT_APP_STRAPI_URL || "http://localhost:3002";
+export const CMS_URL =
+  process.env.REACT_APP_CMS_URL || process.env.REACT_APP_STRAPI_URL || "http://localhost:3002";
 
 // ── Base fetcher ──────────────────────────────────────────────────────────────
 
@@ -73,7 +61,7 @@ async function payloadGet(endpoint: string, qs: string = "", allPages = false): 
   const items: any[] = [];
   let page = 1;
   while (true) {
-    const res = await fetch(`${STRAPI_URL}/api/${endpoint}?limit=200${qs}&page=${page}`, {cache: "no-store"});
+    const res = await fetch(`${CMS_URL}/api/${endpoint}?limit=200${qs}&page=${page}`, {cache: "no-store"});
     if (!res.ok) throw new Error(`Payload GET ${endpoint} failed: ${res.status}`);
     const json = await res.json();
     items.push(...(json.docs ?? []));
@@ -90,7 +78,7 @@ function imageUrl(imageField: any): string | null {
   // Payload returns absolute URLs when serverURL is configured
   return imageField.url.startsWith("http")
     ? imageField.url
-    : `${STRAPI_URL}${imageField.url}`;
+    : `${CMS_URL}${imageField.url}`;
 }
 
 // ── Product Categories ────────────────────────────────────────────────────────
@@ -235,7 +223,7 @@ export async function getProductDetail(slug: string): Promise<IProductDetailData
   const downloadFile: string = p.downloadFile?.url
     ? (p.downloadFile.url.startsWith("http")
         ? p.downloadFile.url
-        : `${STRAPI_URL}${p.downloadFile.url}`)
+        : `${CMS_URL}${p.downloadFile.url}`)
     : "";
 
   const original = p.originalData ?? {};
@@ -371,7 +359,7 @@ export interface ISiteSettings {
 }
 
 export async function getSiteSettings(): Promise<ISiteSettings | null> {
-  const res = await fetch(`${STRAPI_URL}/api/globals/site-settings?depth=1`);
+  const res = await fetch(`${CMS_URL}/api/globals/site-settings?depth=1`);
   if (!res.ok) return null;
   const a = await res.json();
   if (!a) return null;
@@ -436,7 +424,7 @@ const BLOCK_TYPE_MAP: Record<string, string> = {
 
 export async function getPage(slug: string, preview = false): Promise<IPageData | null> {
   const draftParam = preview ? "&draft=true" : "";
-  const url = `${STRAPI_URL}/api/pages?where[slug][equals]=${slug}&depth=1${draftParam}`;
+  const url = `${CMS_URL}/api/pages?where[slug][equals]=${slug}&depth=1${draftParam}`;
   let early: Response | null = null;
   if (slug === "home" && !preview && typeof window !== "undefined") {
     const browser = window as Window & {

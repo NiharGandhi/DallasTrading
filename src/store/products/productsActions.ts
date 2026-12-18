@@ -1,6 +1,6 @@
 import { IStore } from "../../utils/models/store.model";
 
-// image field is now a Strapi media URL (or legacy webpack key as fallback)
+// image field is now a Payload media URL (or legacy webpack key as fallback)
 export const getProductsData = (state: IStore) =>
   state.products.productsData;
 

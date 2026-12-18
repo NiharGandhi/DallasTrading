@@ -13,9 +13,8 @@ import { Puck } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { useParams, useNavigate } from "react-router-dom";
 import { puckConfig } from "./puck.config";
-import { STRAPI_URL } from "../../services/strapiService";
+import { CMS_URL } from "../../services/cmsService";
 
-const CMS_URL = STRAPI_URL;
 
 // ─── Auth ──────────────────────────────────────────────────────────────────────
 

@@ -4,7 +4,7 @@ import React from "react";
 import { connect } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
 import { fetchAsyncPage } from "../../store/pages/pagesSlice";
-import { IPageData } from "../../services/strapiService";
+import { IPageData } from "../../services/cmsService";
 import { setSeoMeta } from "../../utils/seo";
 import BreadCrumb from "../../components/common/breadCrumb/breadCrumb";
 import ShadowHeading from "../../components/common/headings/shadowHeading/shadowHeading";

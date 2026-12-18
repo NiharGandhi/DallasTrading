@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { IStore } from "../../../utils/models/store.model";
-import { STRAPI_URL } from "../../../services/strapiService";
+import { CMS_URL } from "../../../services/cmsService";
 import { catalogue, resultPath } from "../../../services/catalogue";
 import { scope } from "../../../services/geminiService";
 import { normalize, Config } from "./config";
@@ -577,7 +577,7 @@ class Chatbot extends Component<Props, IChatbotStates> {
     const avatar = (
       <img
         className={styles.avatar}
-        src={c.logo ? STRAPI_URL + c.logo : brand || logo}
+        src={c.logo ? CMS_URL + c.logo : brand || logo}
         alt=""
       />
     );

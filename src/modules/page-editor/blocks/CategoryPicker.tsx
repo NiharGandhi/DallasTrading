@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProductCategories } from "../../../services/strapiService";
+import { getProductCategories } from "../../../services/cmsService";
 import { IProductsCategoryData } from "../../../utils/models/productsCategory.model";
 
 let pending: Promise<IProductsCategoryData[]> | undefined;

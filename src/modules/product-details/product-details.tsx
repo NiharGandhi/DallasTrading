@@ -1,5 +1,5 @@
 import ProductContent from './ProductContent';
-import { STRAPI_URL } from '../../services/strapiService';
+import { CMS_URL } from '../../services/cmsService';
 import { Component, Fragment, ReactNode } from "react";
 import styles from "./product-details.module.scss";
 import {
@@ -64,7 +64,7 @@ class ProductDetails extends Component<
           </div>
         ) : this.props.product.page ? (
           <Fragment>
-            <ProductContent product={this.props.product.page} base={STRAPI_URL} />
+            <ProductContent product={this.props.product.page} base={CMS_URL} />
             <Reviews />
           </Fragment>
         ) : (
