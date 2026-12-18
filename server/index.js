@@ -306,9 +306,12 @@ app.post('/api/send-contact-form', async (req, res) => {
 
 const rankProduct = require('./catalogue-ranker').createRanker();
 app.post('/api/gemini', geminiLimiter, async (req, res) => {
-  const { query } = req.body || {};
+  const { query, question } = req.body || {};
+  if (typeof question === 'string' && question.length <= 160 && Object.keys(req.body).length === 1) {
+    return res.json({ intent: await rankProduct.classify(question) });
+  }
   if (typeof query !== 'string' || Object.keys(req.body).length !== 1 || !/^[a-z0-9 ]{3,96}$/.test(query)) {
-    return res.status(400).json({ error: 'Expected catalogue keywords only.' });
+    return res.status(400).json({ error: 'Invalid chat request.' });
   }
   return res.json({ slug: await rankProduct(query) });
 });

@@ -1,3 +1,4 @@
+import { classificationInput, routes } from "./chatIntents";
 import { catalogue, resultPath } from "./catalogue";
 import { plan, words } from "./catalogueMatch";
 import { getSiteSettings, getTeamMembers } from "./strapiService";
@@ -34,14 +35,14 @@ export async function officeReply(question = "") {
   return [...lines, "[Office addresses and maps](/contact-us)"].join("\n");
 }
 
-async function preferred(query: string) {
+async function askBackend(input: {query: string} | {question: string}) {
   try {
     const base = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
     const res = await fetch(base + "/api/gemini", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({query}), signal: AbortSignal.timeout(6000),
+      body: JSON.stringify(input), signal: AbortSignal.timeout(6000),
     });
-    return res.ok ? (await res.json()).slug : null;
+    return res.ok ? await res.json() : null;
   } catch { return null; }
 }
 
@@ -82,7 +83,10 @@ async function brandReply(tokens: string[], previous: string) {
 }
 
 export async function getChatResponse(message: string, previous = ""): Promise<string> {
-  const q = message.trim();
+  return respond(message.trim(), previous, true);
+}
+
+async function respond(q: string, previous: string, allowAI: boolean): Promise<string> {
   if (!q || q.length > 240 || /https?:|@|\d{7}|\b(ignore|instructions?|prompt|password|secrets?|api key|system message|jailbreak|pretend|override|code|poem|weather|politics|recipe|sports?|bitcoin)\b/i.test(q)) return scope;
   const intent = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, " ");
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)( there)?$/.test(intent))
@@ -127,7 +131,19 @@ export async function getChatResponse(message: string, previous = ""): Promise<s
         "\n[Meet our management team](/management)";
     }
     if (/\bcleats?\b/i.test(q)) return "Are you looking for cable cleats? I couldn’t find a dedicated listing. Share the cable diameter and quantity with [our sales team](/contact-us) to check availability.";
-    return scope;
+    const question = allowAI && classificationInput(q);
+    if (!question) return scope;
+    const label = (await askBackend({question}))?.intent;
+    if (typeof label !== "string" || !Object.prototype.hasOwnProperty.call(routes, label)) return scope;
+    // Keep product terms local even when Gemini recognises a paraphrase.
+    if (label === "brands" || label === "catalogue") {
+      const rows = await catalogue();
+      const names = new Set(rows.flatMap(row => words([row.title, row.productCategory, row.company].join(" "))));
+      const topic = tokens.filter(w => !brandFiller.has(w) && names.has(w)).join(" ");
+      if (label === "brands") return brandReply([], topic || previous);
+      if (topic) return respond(topic, "", false);
+    }
+    return respond(routes[label as keyof typeof routes], previous, false);
   }
   const category = matches.find(item => item.isCategory && words(item.title).join(" ") === words(q).join(" ")) ||
     matches.find(item => item.isCategory);
@@ -135,8 +151,8 @@ export async function getChatResponse(message: string, previous = ""): Promise<s
   if (category) products.sort((a,b) => Number(b.productCategoryId === category.id) - Number(a.productCategoryId === category.id));
   const display = category ? [category, ...products] : products;
 
-  if (result.query && /^[a-z0-9 ]{3,96}$/.test(result.query)) {
-    const slug = await preferred(result.query);
+  if (allowAI && result.query && /^[a-z0-9 ]{3,96}$/.test(result.query)) {
+    const slug = (await askBackend({query: result.query}))?.slug;
     const index = display.findIndex(p => !p.isCategory && p.id === slug && result.choices?.includes(p));
     if (index > 0) display.splice(category ? 1 : 0, 0, ...display.splice(index,1));
   }

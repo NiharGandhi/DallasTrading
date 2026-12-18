@@ -84,3 +84,20 @@ test('supplier questions use all matching product brands and local follow-up con
   }
   expect(global.fetch).not.toHaveBeenCalled();
 });
+
+test('unknown phrasing routes once to a local answer without sending history',async()=>{
+  const timeout=AbortSignal.timeout;
+  AbortSignal.timeout=()=>undefined;
+  try {
+    global.fetch.mockResolvedValue({ok:true,json:async()=>({intent:'careers',text:'untrusted'})});
+    const reply=await getChatResponse('Can I join your team?', 'personal details');
+    expect(reply).toContain('/career-opportunities');
+    expect(reply).not.toContain('untrusted');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({question:'can i join your team?'});
+    global.fetch.mockResolvedValue({ok:true,json:async()=>({intent:'constructor'})});
+    expect(await getChatResponse('Tell me a joke')).toBe(scope);
+    global.fetch.mockRejectedValue(new Error('offline'));
+    expect(await getChatResponse('Can I join your team?')).toBe(scope);
+  } finally { AbortSignal.timeout=timeout; }
+});
