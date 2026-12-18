@@ -52,13 +52,16 @@ export const getContactUsData = createSelector(
   (branches, settings): IContactUsData[] => {
     if (!settings?.phoneNumbers?.length) return branches;
     return settings.phoneNumbers.map(row => {
-      const branch = branches.find(b => b.name.split(" - ")[0].toLowerCase() ===
-        row.officeName.split(" - ")[0].trim().toLowerCase());
+      const legacy = !row.enquiryTeam ? branches.find(b => b.name.split(' - ')[0].toLowerCase() ===
+        row.officeName.split(' - ')[0].trim().toLowerCase()) : undefined;
+      const address = row.address?.trim() || legacy?.address || '';
+      const embed = row.mapUrl?.trim() || legacy?.location || '';
+      const location = /^https:\/\/(www\.)?google\.com\/maps\/embed[?/]/i.test(embed)
+        ? embed : address ? 'https://www.google.com/maps?q=' + encodeURIComponent(address) + '&output=embed' : '';
       return {
         name: row.officeName, mobileNo: row.phoneNumber, fax: row.fax || undefined,
-        address: branch?.address || "", location: branch?.location || "",
-        email: branch?.email && branch.email !== "info@dallastrading.net"
-          ? branch.email : settings.email || "info@dallastrading.net",
+        address, location, enquiryTeam: row.enquiryTeam,
+        email: row.officeEmail || legacy?.email || settings.email || 'info@dallastrading.net',
       };
     });
   }

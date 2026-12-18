@@ -37,24 +37,13 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setSeoMeta("Contact Us | Dallas Trading Co. LLC", "Get in touch with Dallas Trading Co. LLC — offices in Dubai, Oman, and Bahrain. We're here to help with all your electrical product needs.");
   }
-  componentDidUpdate(
-    prevProps: Readonly<IContactUsProps>,
-    prevState: Readonly<IContactUsStates>
-  ): void {
-    if (prevState.selectVal !== this.state.selectVal) {
-      this.setState({ loader: true });
-      setTimeout(() => {
-        this.setState({ loader: false });
-      }, 500);
-    }
-  }
   async handleSubmit() {
-    if (this.props.editing) return;
+    if (this.props.editing || this.state.loader) return;
     const { name, email, phone, message, answer, selectVal, companyName, companyLocation } = this.state;
     const { contactUsData } = this.props;
 
     // Validate form
-    if (!name || !email || !message) {
+    if (!name.trim() || !email.trim() || !message.trim()) {
       this.setState({
         submitStatus: "error",
         submitMessage: "Please fill in all required fields (Name, Email, Message)"
@@ -88,7 +77,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     this.setState({ loader: true, submitStatus: "", submitMessage: "" });
 
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const apiUrl = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : '');
       const response = await fetch(`${apiUrl}/api/send-contact-form`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -98,6 +87,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
           phone,
           message,
           country,
+          enquiryTeam: selectedLocation.enquiryTeam,
           companyName,
           companyLocation
         })
@@ -109,7 +99,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
         console.error('Failed to send contact form email:', data.error);
         this.setState({
           submitStatus: "error",
-          submitMessage: "Failed to send message. Please try again or contact us directly at info@dallastrading.net",
+          submitMessage: `Failed to send message. Please try again or contact us directly at ${selectedLocation.email}`,
           loader: false
         });
       } else {
@@ -131,7 +121,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
       console.error('Error sending contact form email:', error);
       this.setState({
         submitStatus: "error",
-        submitMessage: "Failed to send message. Please try again or contact us directly at info@dallastrading.net",
+        submitMessage: `Failed to send message. Please try again or contact us directly at ${selectedLocation.email}`,
         loader: false
       });
     }
@@ -141,7 +131,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
     const { settings } = this.props;
     const office = contactUsData[this.state.selectVal - 1] ?? contactUsData[0];
     return (
-      <div className={settings ? styles.embedded : styles.contactUsContainer}>
+      <div className={settings ? styles.embedded : styles.contactUsContainer} data-contact={settings?.originalDesign}>
         {!settings && <>
         <BreadCrumb
           items={[
@@ -163,9 +153,11 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
             </p>
             <Select
               className={styles.selectBox}
+              disabled={this.state.loader}
+              inputProps={{'aria-label':'Office'}}
               value={contactUsData[this.state.selectVal - 1] ? this.state.selectVal : 1}
               fullWidth
-              onChange={(e) => this.setState({ selectVal: +e.target.value })}
+              onChange={(e) => this.setState({ selectVal: +e.target.value, submitStatus: "", submitMessage: "" })}
             >
               {contactUsData.map((office, index) => (
                 <MenuItem key={index} value={index + 1}>{office.name}</MenuItem>
@@ -201,7 +193,7 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
                   <div className={styles.trow}>
                     <MailOutlineIcon className={styles.tdIcon} />
                     <p className={styles.tdText}>
-                      {office?.email}
+                      <a href={"mailto:" + office.email}>{office.email}</a>
                     </p>
                   </div>
                 </div>
@@ -219,12 +211,12 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
           <div className={styles.sendAMessage}>
             <h2 className={styles.heading}>{settings?.formTitle ?? "Send us a message"}</h2>
 
-            <div className={styles.reviewForm}>
+            <form className={styles.reviewForm} onSubmit={event => { event.preventDefault(); this.handleSubmit(); }}>
               <h4 className={styles.text1}>
                 {settings?.intro ?? "For general enquiries please contact us using the form below:"}
               </h4>
               {this.state.submitMessage && (
-                <div
+                <div role="status"
                   style={{
                     padding: "12px",
                     marginBottom: "16px",
@@ -240,7 +232,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${0}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="text"
                 fullWidth
                 value={this.state.name}
@@ -250,7 +241,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${1}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="email"
                 fullWidth
                 label="Email"
@@ -260,7 +250,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${2}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="tel"
                 fullWidth
                 label="Phone"
@@ -270,7 +259,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${3}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="text"
                 fullWidth
                 label="Company Name"
@@ -280,7 +268,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${4}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="text"
                 fullWidth
                 label="Company Location"
@@ -290,7 +277,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${5}`}
                 className={styles.textField}
-                id="outlined-multiline-static"
                 label="Message"
                 type="text"
                 fullWidth
@@ -306,7 +292,6 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
               <TextField
                 key={`text_${6}`}
                 className={styles.textField}
-                id="custom-css-outlined-input"
                 type="number"
                 fullWidth
                 label="Your answer"
@@ -317,10 +302,10 @@ class ContactUs extends Component<IContactUsProps, IContactUsStates> {
                   })
                 }
               />
-              <button className={styles.submitBtn} onClick={this.handleSubmit}>
+              <button type="submit" className={styles.submitBtn} disabled={this.state.loader || this.props.editing}>
                 {settings?.button ?? "Submit"}
               </button>
-            </div>
+            </form>
           </div>
         </div>
       </div>

@@ -342,7 +342,7 @@ export async function getPartners(): Promise<IPartner[]> {
 export interface ISiteSettings {
   companyName: string;
   tagline: string;
-  phoneNumbers: { officeName: string; phoneNumber: string; fax?: string | null }[];
+  phoneNumbers: { address?: string | null; officeEmail?: string | null; mapUrl?: string | null; enquiryTeam?: string; officeName: string; phoneNumber: string; fax?: string | null }[];
   dubaiPhone: string;
   dubaiFax: string;
   email: string;

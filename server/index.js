@@ -1,3 +1,4 @@
+const { contactRecipient } = require('./contact-routing');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -228,16 +229,8 @@ app.post('/api/send-contact-form', async (req, res) => {
       });
     }
 
-    // Determine office email based on country or use Dubai as default
-    let officeEmail = process.env.DALLAS_DUBAI_EMAIL || 'info@dallastrading.net';
-
-    if (country === 'Oman' || country === 'Oman (Muscat Office)') {
-      officeEmail = process.env.DALLAS_OMAN_EMAIL || 'vijay@dallastrading.net';
-    } else if (country === 'Saudi Arabia' || country === 'Saudi Arabia (through an associated company)') {
-      officeEmail = process.env.DALLAS_SAUDI_EMAIL || 'jay@pesgulf.com';
-    } else if (country === 'Bahrain' || country === 'Bahrain (Warehouse)') {
-      officeEmail = process.env.DALLAS_DUBAI_EMAIL || 'info@dallastrading.net';
-    }
+    const officeEmail = contactRecipient(req.body.enquiryTeam, country);
+    if (!officeEmail) return res.status(400).json({ error: 'Unknown enquiry team' });
 
     const { data, error } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'Dallas Contact Form <onboarding@resend.dev>',

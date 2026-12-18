@@ -24,8 +24,8 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'phoneNumbers',
       type: 'array',
-      label: 'Phone Numbers',
-      admin: { description: 'Contact phone numbers for each office. Add as many as needed.' },
+      label: 'Offices & phone numbers',
+      admin: { description: 'Add or reorder branches here. The first branch opens by default on Contact Us.' },
       fields: [
         {
           name: 'officeName',
@@ -46,6 +46,18 @@ export const SiteSettings: GlobalConfig = {
           type: 'text',
           label: 'Fax Number (optional)',
         },
+        { name: 'address', type: 'textarea', label: 'Office address' },
+        { name: 'officeEmail', type: 'email', label: 'Public office email',
+          admin: { description: 'Leave blank to use the main contact email.' } },
+        { name: 'mapUrl', type: 'text', label: 'Google Maps embed URL',
+          admin: { description: 'Optional. Paste the https://www.google.com/maps/embed URL or leave blank to map the office address.' },
+          validate: (value: string | null | undefined) => !value || /^https:\/\/(www\.)?google\.com\/maps\/embed[?/]/i.test(value)
+            || 'Use the Google Maps embed URL or leave blank to use the address.' },
+        { name: 'enquiryTeam', type: 'select', label: 'Send contact form enquiries to', defaultValue: 'dubai', required: true,
+          options: [
+            { label: 'Dubai', value: 'dubai' }, { label: 'Oman', value: 'oman' },
+            { label: 'Bahrain', value: 'bahrain' }, { label: 'Saudi Arabia', value: 'saudi' },
+          ], admin: { description: 'Select the receiving team. The public office email is displayed separately.' } },
       ],
     },
     {

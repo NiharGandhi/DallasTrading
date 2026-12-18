@@ -5,7 +5,7 @@ const titles: Record<string,string> = {
   about:'About Us', management:'Our Team', certificates:'Certificates', 'our-projects':'Our Projects',
   'our-products':'Our Products', 'career-opportunities':'Career Opportunities', 'contact-us':'Contact Us', news:'Latest News',
 }
-const originalPages = ['our-products','management','certificates','news','our-projects','career-opportunities']
+const originalPages = ['contact-us','our-products','management','certificates','news','our-projects','career-opportunities']
 const wrappers: Record<string,string> = {
   about:'AboutPage', management:'TeamPage', certificates:'CertificatesPage', 'our-projects':'ProjectsPage',
   'career-opportunities':'CareersPage', 'contact-us':'ContactPage', news:'NewsPage',

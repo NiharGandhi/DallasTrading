@@ -1,4 +1,4 @@
-export interface IChatbotProps {}
+export interface IChatbotProps { router?: { location: { pathname: string }; navigate: (path: string) => void } }
 
 export interface IChatbotStates {
   isOpen: boolean;

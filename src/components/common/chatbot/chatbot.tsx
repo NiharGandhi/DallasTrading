@@ -14,6 +14,8 @@ import SendIcon from "@mui/icons-material/Send";
 import EmailIcon from "@mui/icons-material/Email";
 import withRouter from "../withRouterComponent/withRouter";
 
+const onContactPage = (props: IChatbotProps) => /^\/contact-us\/?$/.test(props.router?.location.pathname || '');
+
 class Chatbot extends Component<IChatbotProps, IChatbotStates> {
   private messagesEndRef: React.RefObject<HTMLDivElement>;
 
@@ -22,7 +24,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     // Only auto-open on desktop (screen width > 768px), not on mobile
     const isDesktop = window.innerWidth > 768;
     this.state = {
-      isOpen: isDesktop, // Open by default only on desktop
+      isOpen: isDesktop && !onContactPage(props), // Open by default only on desktop
       isMinimized: false,
       messages: [],
       userInput: "",
@@ -92,7 +94,7 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     const isMobile = window.innerWidth <= 768;
     if (isMobile && !this.state.isOpen && !notificationDismissed) {
       setTimeout(() => {
-        this.setState({ showNotification: true });
+        if (!onContactPage(this.props)) this.setState({ showNotification: true });
       }, 3000);
     }
   }
@@ -109,6 +111,9 @@ class Chatbot extends Component<IChatbotProps, IChatbotStates> {
     _prevProps: IChatbotProps,
     prevState: IChatbotStates
   ) {
+    if (onContactPage(this.props) && !onContactPage(_prevProps)) {
+      this.setState({ isOpen: false, showNotification: false, showInquiryForm: false });
+    }
     if (prevState.messages.length !== this.state.messages.length) {
       this.scrollToBottom();
     }

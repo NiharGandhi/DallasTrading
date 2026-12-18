@@ -90,3 +90,14 @@ test('catalogue layout keeps custom headings and selected categories', () => {
   expect(upgraded.content[0].props).toMatchObject(saved.content[0].props)
   expect(upgraded.content[1].props).toMatchObject(saved.content[1].props)
 })
+
+test('Contact Us keeps saved form labels and map settings when restoring the original design', () => {
+  const page = {slug:'contact-us',title:'Contact Us'}
+  const saved = {content:[
+    {type:'PageIntro',props:{id:'PageIntro-contact-us-0',title:'Visit us'}},
+    {type:'Enquiry',props:{id:'Enquiry-contact-us-1',button:'Send',showMap:'no',layout:'stack'}},
+  ]}
+  const layout = pageLayout({...page,puckLayout:saved})
+  expect(layout.root.props.originalDesign).toBe(page.slug)
+  expect(layout.content[1].props).toMatchObject({...saved.content[1].props,originalDesign:page.slug})
+})
