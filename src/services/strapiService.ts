@@ -434,9 +434,19 @@ const BLOCK_TYPE_MAP: Record<string, string> = {
 
 export async function getPage(slug: string, preview = false): Promise<IPageData | null> {
   const draftParam = preview ? "&draft=true" : "";
-  const res = await fetch(
-    `${STRAPI_URL}/api/pages?where[slug][equals]=${slug}&depth=1${draftParam}`
-  );
+  const url = `${STRAPI_URL}/api/pages?where[slug][equals]=${slug}&depth=1${draftParam}`;
+  let early: Response | null = null;
+  if (slug === "home" && !preview && typeof window !== "undefined") {
+    const browser = window as Window & {
+      homeRequestStarted?: boolean;
+      homeRequest?: { url: string; response: Promise<Response | null> };
+    };
+    browser.homeRequestStarted = true;
+    const pending = browser.homeRequest;
+    delete browser.homeRequest;
+    if (pending?.url === url) early = await pending.response;
+  }
+  const res = early ?? await fetch(url);
   if (!res.ok) return null;
   const json = await res.json();
   const docs = json.docs ?? [];

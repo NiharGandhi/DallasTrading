@@ -20,7 +20,7 @@ export default function TributeSectionBlock({
     <div className={styles.tributeContainer}>
       <div className={styles.inner}>
         {photoUrl ? (
-          <img className={styles.photo} src={photoUrl} alt={photoAlt} />
+          <img loading="lazy" decoding="async" className={styles.photo} src={photoUrl} alt={photoAlt} />
         ) : (
           <div className={styles.photoPlaceholder}>Add photo URL in editor</div>
         )}

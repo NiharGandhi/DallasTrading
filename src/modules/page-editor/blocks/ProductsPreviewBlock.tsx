@@ -51,7 +51,7 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
           >
             {product.imageUrl && (
               <div className={styles.cardLeft}>
-                <img src={product.imageUrl} alt={product.altText || product.info} />
+                <img loading="lazy" decoding="async" src={product.imageUrl} alt={product.altText || product.info} />
               </div>
             )}
             <div className={styles.cardRight} style={product.imageUrl ? undefined : { width: "100%" }}>
