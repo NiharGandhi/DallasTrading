@@ -26,6 +26,7 @@ if (process.env.NODE_ENV === 'development') {
 export default buildConfig({
   email: resend,
   admin: {
+    avatar: 'default',
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(__dirname),
