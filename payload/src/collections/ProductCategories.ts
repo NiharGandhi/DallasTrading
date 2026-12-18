@@ -1,3 +1,4 @@
+import { seoFields } from '../seoFields'
 import { APIError, type CollectionConfig } from 'payload'
 import { randomUUID } from 'node:crypto'
 
@@ -44,6 +45,7 @@ export const ProductCategories: CollectionConfig = {
     }],
   },
   fields: [
+    seoFields(),
     { name: 'title', type: 'text', required: true, label: 'Category name',
       admin: { placeholder: 'e.g. Industrial Plugs & Sockets' } },
     { name: 'slug', type: 'text', required: true, unique: true,

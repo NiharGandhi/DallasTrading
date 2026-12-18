@@ -1,3 +1,4 @@
+import { siteSeo } from '../seoFields'
 import { isManager } from '../roles'
 import type { GlobalConfig } from 'payload'
 
@@ -11,6 +12,7 @@ export const SiteSettings: GlobalConfig = {
   },
   access: { read: () => true, update: ({ req }) => isManager(req.user) },
   fields: [
+    siteSeo,
     { name: 'chatbotConfig', type: 'json', admin: { hidden: true } },
     { name: 'sitePreview', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/SiteChrome#SitePreview' } } },
     {

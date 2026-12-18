@@ -1,3 +1,4 @@
+import RouteMetadata from "./RouteMetadata";
 import BrochureButton from "../common/BrochureButton";
 import { Component, Fragment, ReactNode, lazy, Suspense, useEffect, useState } from "react";
 import { IHomeProps, IHomeStates } from "./home.constants";
@@ -32,6 +33,7 @@ class Home extends Component<IHomeProps & { fetchAsyncSiteSettings: () => void }
       <Fragment>
         <div className={styles.home}>
           <BrowserRouter>
+            <RouteMetadata />
             <Header />
             <main className={styles.homeBody}>
               <div className={styles.spaceHeader}></div>

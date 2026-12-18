@@ -1,0 +1,13 @@
+[Unit]
+Description=Generate public SEO metadata and sitemap from Payload
+
+[Service]
+Type=oneshot
+User=dallas-home
+WorkingDirectory=/var/www/DallasTrading
+ExecStart=/opt/dallas-home/node scripts/refresh-seo.cjs
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/DallasTrading/build
+PrivateTmp=true
+TimeoutStartSec=120

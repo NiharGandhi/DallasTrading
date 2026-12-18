@@ -18,7 +18,8 @@ function render(html, cms, page) {
 }
 
 async function refresh(root, request = fetch) {
-  const index = path.join(root, 'index.html')
+  const optimized = path.join(root, 'seo-current/home.html')
+  const index = fs.existsSync(optimized) ? optimized : path.join(root, 'index.html')
   const target = path.join(root, 'home-entry.html')
   const html = fs.readFileSync(index, 'utf8')
   const cms = html.match(/data-cms="(https:\/\/[^"]+)"/)?.[1]

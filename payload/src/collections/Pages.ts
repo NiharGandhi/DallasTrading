@@ -1,3 +1,4 @@
+import { seoFields } from '../seoFields'
 import { builtIns, isManager } from '../roles'
 import type { CollectionConfig } from 'payload'
 import { convertLexicalToMarkdown, convertMarkdownToLexical, editorConfigFactory, lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -19,6 +20,7 @@ export const Pages: CollectionConfig = {
     delete: ({ req }) => isManager(req.user) ? { slug: { not_in: builtIns } } : false,
   },
   fields: [
+    seoFields(),
     {
       name: 'title',
       type: 'text',
@@ -34,24 +36,6 @@ export const Pages: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: '⚠️ Do not change this. It determines the page URL (e.g. "contact-us" → /contact-us).',
-      },
-    },
-    {
-      name: 'seoTitle',
-      type: 'text',
-      label: 'SEO Title',
-      admin: {
-        position: 'sidebar',
-        description: 'Title shown in Google search results. Keep under 60 characters. Leave blank to use the page title.',
-      },
-    },
-    {
-      name: 'seoDescription',
-      type: 'textarea',
-      label: 'SEO Description',
-      admin: {
-        position: 'sidebar',
-        description: 'Short description shown under the page title in Google search results. Keep under 160 characters.',
       },
     },
     {

@@ -3,7 +3,7 @@ export interface INewsArticle {
   title: string;
   tagline: string;
   date: string;
-  content: string;
+  content: string | { root?: object };
   images: string[];
   mainImage: string;
 }

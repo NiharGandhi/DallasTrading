@@ -1,3 +1,4 @@
+import { SeoPreview } from '../../components/SeoPreview'
 import { PageActions as PageActions_1118232ef17834d4215817fb9219440f } from '../../components/PageActions'
 import { SitePreview as SitePreview_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
 import { OfficePicker as OfficePicker_8c6828e59f98029455af2c4107e79c25 } from '../../components/SiteChrome'
@@ -44,6 +45,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/SeoPreview#SeoPreview": SeoPreview,
   "/components/InviteUser#InviteUser": InviteUser_3faa30a63c3cd21891d3a0d81581575f,
   "/components/SiteChrome#PagePicker": PagePicker_8c6828e59f98029455af2c4107e79c25,
   "/components/SiteChrome#OfficePicker": OfficePicker_8c6828e59f98029455af2c4107e79c25,

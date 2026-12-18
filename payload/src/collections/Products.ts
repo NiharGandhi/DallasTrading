@@ -1,3 +1,4 @@
+import { seoFields } from '../seoFields'
 import { productContent } from './productContent'
 import { randomUUID } from 'node:crypto'
 import type { CollectionConfig } from 'payload'
@@ -27,6 +28,7 @@ export const Products: CollectionConfig = {
   },
   access: { read: ({ req }) => req.user ? true : { archived: { equals: false } } },
   fields: [
+    seoFields(),
     { name: 'preview', type: 'ui', admin: { position: 'sidebar', components: {
       Field: { path: '/components/ProductEditor#Preview', clientProps: { website: process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net' } },
     } } },

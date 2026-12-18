@@ -1,3 +1,4 @@
+import PageSeo, {PageSeoValues} from "./PageSeo";
 import Studio from "./Studio";
 import { useSelector } from "react-redux";
 import { IStore } from "../../utils/models/store.model";
@@ -349,6 +350,9 @@ export default function PageEditor() {
     return () => { document.getElementById("dt-puck-theme")?.remove(); };
   }, []);
   const [pageId, setPageId] = useState<number | null>(null);
+  const [seoOpen,setSeoOpen] = useState(false);
+  const [seoBase,setSeoBase] = useState<PageSeoValues>({});
+  const [seoPatch,setSeoPatch] = useState<PageSeoValues>({});
   const [pageTitle, setPageTitle] = useState("");
   const [preview, setPreview] = useState<any>(null);
   const [puckData, setPuckData] = useState<any>(null);
@@ -376,6 +380,9 @@ export default function PageEditor() {
         const page = d.docs?.[0];
         if (!page) { setLoading(false); return; }
         setPageId(page.id);
+        setSeoBase({...page,seoImage:page.seoImage?.id ?? page.seoImage});
+        setSeoPatch({});
+        setSeoOpen(false);
         setPageTitle(page.title);
         setPuckData(pageLayout(page) ?? { content: [], root: { props: { title: page.title } } });
         setLoading(false);
@@ -391,7 +398,7 @@ export default function PageEditor() {
       const res = await fetch(`${CMS_URL}/api/pages/${pageId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
-        body: JSON.stringify({ puckLayout: data }),
+        body: JSON.stringify({ puckLayout: data, ...seoPatch }),
       });
       if (res.status === 401 || res.status === 403) {
         setFailure("Publish denied. Check CMS permissions.");
@@ -402,6 +409,10 @@ export default function PageEditor() {
         if (me.status === 401 || (me.ok && !(await me.json()).user)) setReauth(true);
         return;
       }
+      if (res.ok) {
+        setSeoBase(previous=>({...previous,...seoPatch}));
+        setSeoPatch(previous=>previous===seoPatch ? {} : previous);
+      }
       setFailure(`Publish failed (${res.status})`);
       setSaveStatus(res.ok ? "saved" : "error");
       setTimeout(() => setSaveStatus("idle"), 3000);
@@ -410,7 +421,7 @@ export default function PageEditor() {
       setSaveStatus("error");
       setTimeout(() => setSaveStatus("idle"), 3000);
     }
-  }, [pageId, token]);
+  }, [pageId, token, seoPatch]);
 
   if (checking) return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#888" }}>Loading…</div>;
   if (!token) return <LoginForm onLogin={login} error={error} />;
@@ -453,6 +464,7 @@ export default function PageEditor() {
         overrides={{
           headerActions: ({ children }: any) => (
             <>
+              <button type="button" onClick={()=>setSeoOpen(true)}>SEO</button>
               <PreviewButton open={setPreview} />
               {saveStatus !== "idle" && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: saveStatus === "error" ? "#ef4444" : saveStatus === "saved" ? "#16a34a" : "#6b7280" }}>
@@ -484,6 +496,8 @@ export default function PageEditor() {
           ),
         }}
       />
+      {seoOpen && <PageSeo value={{...seoBase,...seoPatch}} title={pageTitle} slug={slug} token={token}
+        close={()=>setSeoOpen(false)} apply={patch=>setSeoPatch(previous=>({...previous,...patch}))} />}
       {preview && <LayoutPreview data={preview} close={() => setPreview(null)} />}
       {reauth && <LoginForm error={error || "Session expired. Sign in, then click Publish again. Your edits are still here."}
         onLogin={async (email, password) => {

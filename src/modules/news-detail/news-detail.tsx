@@ -1,3 +1,4 @@
+import ArticleBody from "./ArticleBody";
 import { Component, ReactNode } from "react";
 import { connect } from "react-redux";
 import { Link } from "react-router-dom";
@@ -34,6 +35,8 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
     if (!this.props.allNews || this.props.allNews.length === 0) {
       this.props.fetchAsyncNewsData();
     }
+    const article = this.props.allNews.find(n => n.id === newsId);
+    if (article) setSeoMeta(article.title + " | Dallas Trading News", article.tagline);
     this.startImageCarousel();
   }
 
@@ -47,7 +50,7 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
     }
 
     const currentNews = this.props.allNews.find((n) => n.id === currentNewsId);
-    if (currentNews && prevNewsId !== currentNewsId) {
+    if (currentNews && (prevNewsId !== currentNewsId || prevProps.allNews !== this.props.allNews)) {
       setSeoMeta(`${currentNews.title} | Dallas Trading News`, currentNews.tagline);
     }
   }
@@ -216,16 +219,7 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
               <div className={styles.contentSection}>
                 <p className={styles.tagline}>{currentNews.tagline}</p>
                 <div className={styles.content}>
-                  {currentNews.content.split('\n\n').map((paragraph, index) => (
-                    <p key={index}>
-                      {paragraph.split('\n').map((line, lineIndex) => (
-                        <span key={lineIndex}>
-                          {line}
-                          {lineIndex < paragraph.split('\n').length - 1 && <br />}
-                        </span>
-                      ))}
-                    </p>
-                  ))}
+                  <ArticleBody content={currentNews.content} />
                 </div>
               </div>
             </div>

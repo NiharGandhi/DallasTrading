@@ -294,6 +294,13 @@
           }
 
           .content {
+            overflow-wrap: anywhere;
+            h2, h3, h4, h5, h6 { line-height: 1.3; margin: 1.3em 0 .6em; }
+            ol, ul { padding-inline-start: 1.6em; margin-bottom: 1em; }
+            ul { list-style: disc; }
+            ol { list-style: decimal; }
+            a { color: #154877; text-decoration: underline; }
+            blockquote { margin: 1em 0; padding-inline-start: 1em; border-inline-start: 3px solid #b4c6d6; }
             font-size: 1.1rem;
             line-height: 1.8;
             color: #2c2c2c;

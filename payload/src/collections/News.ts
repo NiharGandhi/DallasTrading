@@ -1,3 +1,5 @@
+import { seoFields } from '../seoFields'
+import { newsContent } from './newsContent'
 import type { CollectionConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
@@ -11,6 +13,7 @@ export const News: CollectionConfig = {
   },
   access: { read: () => true },
   fields: [
+    seoFields(),
     {
       name: 'title',
       type: 'text',
@@ -47,6 +50,10 @@ export const News: CollectionConfig = {
       type: 'richText',
       label: 'Full Article Content',
       editor: lexicalEditor({}),
+      hooks: {
+        afterRead: [({ value }) => newsContent(value)],
+        beforeValidate: [({ value }) => newsContent(value)],
+      },
       admin: { description: 'Write the full article here. Use the toolbar to add bold, headings, bullet lists, and links.' },
     },
     {
