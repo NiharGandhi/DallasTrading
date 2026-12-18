@@ -1,5 +1,6 @@
 'use client'
 
+import { useAuth } from '@payloadcms/ui'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -7,9 +8,11 @@ export function InviteUser() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const router = useRouter()
+  const { user } = useAuth()
+  if (!user || !['admin', 'super-admin'].includes(user.role)) return null
   return <section style={{ padding: '1rem', background: 'var(--theme-elevation-50)', marginBottom: '1rem' }}>
     <h3>Invite user</h3>
-    <p>Invited users have full CMS access. To resend, enter the pending user’s email.</p>
+    <p>New users join as Editors. A Super Admin can change their role after activation. To resend, enter the pending user’s email.</p>
     <form style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}
       onSubmit={async event => {
         event.preventDefault()

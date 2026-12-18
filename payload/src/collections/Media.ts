@@ -1,3 +1,4 @@
+import { managerOnly } from '../roles'
 import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
@@ -5,7 +6,7 @@ export const Media: CollectionConfig = {
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'],
   },
-  access: { read: () => true },
+  access: { read: () => true, delete: managerOnly },
   fields: [
     { name: 'alt', type: 'text' },
   ],

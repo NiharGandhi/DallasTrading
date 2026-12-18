@@ -1,3 +1,4 @@
+import { builtIns, isManager } from '../roles'
 import type { CollectionConfig } from 'payload'
 import { convertLexicalToMarkdown, convertMarkdownToLexical, editorConfigFactory, lexicalEditor } from '@payloadcms/richtext-lexical'
 
@@ -13,7 +14,10 @@ export const Pages: CollectionConfig = {
         `${process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net'}/${data.slug}?preview=true`,
     },
   },
-  access: { read: () => true },
+  access: {
+    read: () => true,
+    delete: ({ req }) => isManager(req.user) ? { slug: { not_in: builtIns } } : false,
+  },
   fields: [
     {
       name: 'title',
@@ -23,6 +27,7 @@ export const Pages: CollectionConfig = {
     },
     {
       name: 'slug',
+      access: { update: ({ doc, req }) => isManager(req.user) && !builtIns.includes(doc?.slug) },
       type: 'text',
       required: true,
       unique: true,

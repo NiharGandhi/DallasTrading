@@ -18,6 +18,7 @@ const CMS_URL = STRAPI_URL;
 // ─── Auth ──────────────────────────────────────────────────────────────────────
 
 function useAuth() {
+  const [canManage, setManage] = useState(false);
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("dt_editor_token"));
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState("");
@@ -25,7 +26,9 @@ function useAuth() {
   useEffect(() => {
     if (!token) { setChecking(false); return; }
     fetch(`${CMS_URL}/api/users/me`, { headers: { Authorization: `JWT ${token}` } })
-      .then(async (r) => { if (!r.ok || !(await r.json()).user) { setToken(null); sessionStorage.removeItem("dt_editor_token"); } })
+      .then(async (r) => { const user = r.ok ? (await r.json()).user : null;
+        setManage(["admin","super-admin"].includes(user?.role));
+        if (!user) { setToken(null); sessionStorage.removeItem("dt_editor_token"); } })
       .catch(() => { setToken(null); sessionStorage.removeItem("dt_editor_token"); })
       .finally(() => setChecking(false));
   }, []); // eslint-disable-line
@@ -42,13 +45,14 @@ function useAuth() {
     const t = data.token;
     if (!t) { setError("No CMS session received."); return; }
     sessionStorage.setItem("dt_editor_token", t);
+    setManage(["admin","super-admin"].includes(data.user?.role));
     setToken(t);
     return true;
   };
 
   const logout = () => { sessionStorage.removeItem("dt_editor_token"); setToken(null); };
 
-  return { token, checking, error, login, logout };
+  return { canManage, token, checking, error, login, logout };
 }
 
 // ─── Login Form ───────────────────────────────────────────────────────────────
@@ -126,7 +130,7 @@ const builtInPages = new Set([
   "our-projects", "news", "contact-us", "career-opportunities",
 ]);
 
-function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (slug: string, id: number) => void; logout: () => void }) {
+function PageSelector({ canManage, token, onSelect, logout }: { canManage: boolean; token: string; onSelect: (slug: string, id: number) => void; logout: () => void }) {
   const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [newSlug, setNewSlug] = useState("");
@@ -141,7 +145,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
   const [notice, setNotice] = useState("");
 
   async function deletePage({ id, title, slug }: { id: number; title: string; slug: string }) {
-    if (deleting !== null || builtInPages.has(slug)) return;
+    if (!canManage || deleting !== null || builtInPages.has(slug)) return;
     if (!window.confirm(
       `Permanently delete “${title}” (/${slug}) and its layout?\n\nThis cannot be undone. Any menu links to this page will remain until you remove them in Site Settings.`
     )) return;
@@ -207,7 +211,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
         <img src={logo || logoDefault} alt="" />
         <strong>Dallas Trading</strong>
         <span>Website editor</span>
-        <a style={{color:"#003c75",marginLeft:"auto"}} href="/editor/chatbot">Chatbot Studio ↗</a>
+        {canManage && <a style={{color:"#003c75",marginLeft:"auto"}} href="/editor/chatbot">Chatbot Studio ↗</a>}
         <button onClick={logout}>Sign out</button>
       </div>
       <main>
@@ -244,7 +248,7 @@ function PageSelector({ token, onSelect, logout }: { token: string; onSelect: (s
               </button>
               <div className={ui.actions}>
                 <span>{count ? count + (count === 1 ? " section" : " sections") : "Blank layout"}</span>
-                {!builtInPages.has(p.slug) && <button aria-label={`Delete ${p.title}`} disabled={deleting !== null} onClick={()=>void deletePage(p)}>
+                {canManage && !builtInPages.has(p.slug) && <button aria-label={`Delete ${p.title}`} disabled={deleting !== null} onClick={()=>void deletePage(p)}>
                   {deleting === p.id ? "Deleting…" : "Delete"}
                 </button>}
                 <a href={"/"+encodeURIComponent(p.slug)} target="_blank" rel="noreferrer" aria-label={`View ${p.title} in a new tab`}>View page ↗</a>
@@ -332,7 +336,7 @@ const PUCK_THEME_CSS = `
 export default function PageEditor() {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const { token, checking, error, login, logout } = useAuth();
+  const { canManage, token, checking, error, login, logout } = useAuth();
 
   // Inject dark-sidebar theme when editor is active
   useEffect(() => {
@@ -411,6 +415,9 @@ export default function PageEditor() {
   if (checking) return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#888" }}>Loading…</div>;
   if (!token) return <LoginForm onLogin={login} error={error} />;
 
+  if (slug === "chatbot" && !canManage) return <div className={ui.dashboard}>
+    <main><h1>Chatbot Studio requires administrator access</h1><a href="/editor">Back to pages</a></main>
+  </div>;
   if (slug === "chatbot") return <>
     <Studio token={token} expired={()=>setReauth(true)} />
     {reauth && <LoginForm error={error || "Sign in again to publish your edits."} onLogin={async (email,password)=>{
@@ -420,6 +427,7 @@ export default function PageEditor() {
   if (!slug) {
     return (
       <PageSelector
+        canManage={canManage}
         token={token}
         logout={logout}
         onSelect={(s, id) => {

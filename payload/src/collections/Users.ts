@@ -1,5 +1,6 @@
+import { isManager, isSuper } from '../roles'
 import { randomBytes } from 'node:crypto'
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { mailReady, passwordEmail } from '../email'
 
 export const Users: CollectionConfig = {
@@ -11,13 +12,37 @@ export const Users: CollectionConfig = {
     },
   },
   // First-user registration and the invite endpoint use the trusted local API.
-  access: { create: () => false },
+  access: {
+    create: () => false,
+    read: ({ req: { user } }): boolean | Where => {
+      if (!user) return false
+      if (isSuper(user)) return true
+      if (isManager(user)) return { or: [{ id: { equals: user.id } }, { role: { equals: 'editor' } }] }
+      return { id: { equals: user.id } }
+    },
+    update: ({ req: { user } }) => isSuper(user) || (user ? { id: { equals: user.id } } : false),
+    delete: ({ req: { user } }) => user && isSuper(user) ? { id: { not_equals: user.id } } : false,
+  },
   admin: {
+    hidden: ({ user }) => !isManager(user),
     useAsTitle: 'email',
-    defaultColumns: ['email', 'name', 'invitationStatus'],
+    defaultColumns: ['email', 'name', 'role', 'invitationStatus'],
     components: { beforeListTable: ['/components/InviteUser#InviteUser'] },
   },
   fields: [
+    {
+      name: 'role', type: 'select', required: true, defaultValue: 'editor',
+      options: [
+        { value: 'editor', label: 'Editor' },
+        { value: 'admin', label: 'Admin' },
+        { value: 'super-admin', label: 'Super Admin' },
+      ],
+      access: {
+        update: ({ req, id, doc }) => isSuper(req.user) &&
+          String(id ?? doc?.id) !== String(req.user?.id) && doc?.invitationStatus !== 'Pending',
+      },
+      admin: { description: 'Only a Super Admin can change another active user’s role.' },
+    },
     { name: 'name', type: 'text' },
     {
       name: 'invitationStatus', type: 'text', defaultValue: 'Active',
@@ -41,7 +66,7 @@ export const Users: CollectionConfig = {
     path: '/invite', method: 'post',
     handler: async req => {
       const reply = (message: string, status: number) => Response.json({ message }, { status })
-      if (req.user?.collection !== 'users') return reply('Sign in to invite users.', 403)
+      if (!isManager(req.user)) return reply('Sign in to invite users.', 403)
       if (!mailReady()) return reply('Configure Resend and the HTTPS CMS URL first.', 503)
       if (!req.headers.get('content-type')?.startsWith('application/json')) return reply('Expected JSON.', 415)
       const body = await req.json?.()
@@ -50,6 +75,8 @@ export const Users: CollectionConfig = {
       const { docs: [existing] } = await req.payload.find({
         collection: 'users', where: { email: { equals: email } }, limit: 1, depth: 0, req,
       })
+      if (body.role && body.role !== 'editor') return reply('Invitations are for editors only.', 403)
+      if (existing && existing.role !== 'editor' && !isSuper(req.user)) return reply('Access denied.', 403)
       if (body.resend === true) {
         if (existing?.invitationStatus !== 'Pending') return reply('No pending invitation for this email.', 409)
       } else {
@@ -57,7 +84,7 @@ export const Users: CollectionConfig = {
         await req.payload.create({
           collection: 'users', req, overrideAccess: true,
           data: {
-            email, name: typeof body.name === 'string' ? body.name.trim() : '',
+            email, role: 'editor', name: typeof body.name === 'string' ? body.name.trim() : '',
             password: randomBytes(32).toString('hex'), invitationStatus: 'Pending',
           },
         })

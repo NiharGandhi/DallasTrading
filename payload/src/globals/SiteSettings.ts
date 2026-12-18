@@ -1,13 +1,15 @@
+import { isManager } from '../roles'
 import type { GlobalConfig } from 'payload'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Settings',
   admin: {
+    hidden: ({ user }) => !isManager(user),
     group: 'Company',
     description: 'Global settings for the website — company info, phone numbers, and social links.',
   },
-  access: { read: () => true, update: ({ req }) => Boolean(req.user) },
+  access: { read: () => true, update: ({ req }) => isManager(req.user) },
   fields: [
     { name: 'chatbotConfig', type: 'json', admin: { hidden: true } },
     { name: 'sitePreview', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/SiteChrome#SitePreview' } } },
