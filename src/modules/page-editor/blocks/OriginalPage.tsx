@@ -1,3 +1,4 @@
+import news from '../../news/news.module.scss'
 import React from 'react'
 import { VerifiedUserRounded, WorkspacePremiumRounded } from '@mui/icons-material'
 import BreadCrumb from '../../../components/common/breadCrumb/breadCrumb'
@@ -9,6 +10,7 @@ import { imageSource } from './websiteImages'
 import css from './OriginalPage.module.css'
 
 export function OriginalPage({design,title,children}:any) {
+  if (design==='news') return <section data-page-title={title} className={news.newsContainer+' '+news.editable}>{children}</section>
   const people = design==='management'
   const s = people ? team : cert
   return <div data-page-title={title} className={css.page+' '+(people?team.ourTeamPageContainer:cert.certificatesContainer)}>
@@ -21,6 +23,16 @@ export function OriginalIntro({design,title='',subtitle,breadcrumb,image,align}:
   const people = design==='management'
   const s = people ? team : cert
   const [first,...rest] = title.split(' ')
+  if (design==='news') return <div>
+    {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
+    <div className={news.container+' '+news.headingBlock}>
+      <div className={news.header} style={{textAlign:align}}>
+        <ShadowHeading headingText1={first} headingText2={rest.join(' ')} backShadowHeading={false}/>
+        {image && <img src={image} alt="" style={{maxWidth:'100%'}}/>}
+        {subtitle && <p className={news.subtitle}>{subtitle}</p>}
+      </div>
+    </div>
+  </div>
   return <>
     {breadcrumb && <BreadCrumb items={[{moduleName:'Home',link:'/home'},{moduleName:breadcrumb,link:''}]}/>}
     <div className={s.headerSection} style={{textAlign:align}}>

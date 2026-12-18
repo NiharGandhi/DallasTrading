@@ -20,7 +20,7 @@ export function pageLayout(page: Page) {
   if (!Object.hasOwnProperty.call(titles,slug)) return saved
   // Recognise the first generated About layout by its stable block IDs.
   if (slug === 'about' && !saved?.root?.props?.aboutDesign && saved?.content?.some((b:any) => b.props?.id === 'PageIntro-about-0')) return aboutLayout(saved)
-  if (saved && ['management','certificates'].includes(slug) && !saved.root?.props?.originalDesign &&
+  if (saved && ['management','certificates','news'].includes(slug) && !saved.root?.props?.originalDesign &&
     saved.content?.some((b:any)=>b.props?.id === 'PageIntro-'+slug+'-0')) return originalLayout(saved,slug)
   if (saved && !(saved.content?.length === 1 && old.type === wrappers[slug] &&
     Object.keys(old.props || {}).every(key => key === 'id') && !Object.keys(saved.zones || {}).length)) return saved
@@ -84,7 +84,7 @@ export function pageLayout(page: Page) {
   for (const item of (sections || []).slice(1)) {
     if (item.content || item.heading) add('Story',{title:item.heading || '',body:clean(item.content || ''),tone:'blue'})
   }
-  if (slug === 'management' || slug === 'certificates') return originalLayout({root,content},slug)
+  if (slug === 'management' || slug === 'certificates' || slug === 'news') return originalLayout({root,content},slug)
   return slug === 'about' ? aboutLayout({root,content}) : {root,content}
 }
 
@@ -100,7 +100,16 @@ function aboutLayout(layout:any) {
 }
 
 function originalLayout(layout:any,slug:string) {
+  // Only replace the original seeded copy. Preserve editor-written headings.
+  const defaults = (block:any) => {
+    if (slug !== 'news' || block.type !== 'PageIntro') return {}
+    return {
+      ...(block.props.title === 'News' ? {title:'Latest News'} : {}),
+      ...(block.props.subtitle === 'Stay up to date with the latest news and updates from Dallas Trading Co. LLC.'
+        ? {subtitle:'Stay updated with our latest partnerships, achievements, and industry insights'} : {}),
+    }
+  }
   return {...layout,root:{...layout.root,props:{...layout.root?.props,originalDesign:slug}},
     content:layout.content.map((block:any) => block.props.id?.startsWith(block.type+'-'+slug+'-')
-      ? {...block,props:{...block.props,originalDesign:slug}} : block)}
+      ? {...block,props:{...block.props,...defaults(block),originalDesign:slug}} : block)}
 }

@@ -46,3 +46,16 @@ test('certificate gallery retains CMS descriptions, media and custom PDFs', () =
   item.pdf='/updated.pdf'
   expect(pageLayout({...page,puckLayout:layout}).content[1].props.items[0].pdf).toBe('/updated.pdf')
 })
+
+test('News restores the original heading and keeps saved edits and article selections', () => {
+  const page = {slug:'news', title:'News', sections:[{blockType:'introBlock',heading:'News'}]}
+  const layout = pageLayout(page)
+  expect(layout.content[0].props.title).toBe('Latest News')
+  const saved = {content:[
+    {type:'PageIntro',props:{id:'PageIntro-news-0',title:'Events',subtitle:'Local events'}},
+    {type:'ArticleGrid',props:{id:'ArticleGrid-news-1',selection:['PCE'],columns:1}},
+  ]}
+  const updated = pageLayout({...page,puckLayout:saved})
+  expect(updated.content[0].props).toMatchObject(saved.content[0].props)
+  expect(updated.content[1].props).toMatchObject({...saved.content[1].props,originalDesign:'news'})
+})

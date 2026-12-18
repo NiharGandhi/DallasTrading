@@ -1,3 +1,5 @@
+import { NewsGrid } from '../../news/news'
+import news from '../../news/news.module.scss'
 import { OriginalIntro, Profiles, Documents, Assurance } from './OriginalPage'
 import about from '../../about-page/about-page.module.scss'
 import ShadowHeading from '../../../components/common/headings/shadowHeading/shadowHeading'
@@ -56,6 +58,11 @@ function Records({originalDesign,kind,selection=[],columns,limit,heading,puck}:a
   const {rows,failed} = useRecords(kind)
   const navigate = useNavigate()
   const visible = rows?.filter(r => !selection.length || selection.includes(String(r.id))).slice(0,limit>0 ? limit : undefined)
+  if (originalDesign==='news' && kind==='ArticleGrid') return <div className={news.container+' '+news.articlesBlock}>
+    {heading && <h2>{heading}</h2>}
+    {visible ? <NewsGrid articles={visible as any} columns={columns} editing={puck?.isEditing}/> :
+      <p>{failed ? 'Unable to load news.' : 'Loading news…'}</p>}
+  </div>
   if (originalDesign==='management' && visible?.length && Number(columns)===1)
     return <Profiles rows={visible} heading={heading}/>
   return <section className={css.section}>
