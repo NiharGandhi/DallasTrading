@@ -1,3 +1,4 @@
+import { safeHtml } from "../../../utils/safeHtml";
 import styles from "./blocks.module.scss";
 
 interface IProps {
@@ -12,7 +13,7 @@ export default function RichTextBlock({ heading, content }: IProps) {
       {content && (
         <div
           className={styles.content}
-          dangerouslySetInnerHTML={{ __html: content }}
+          dangerouslySetInnerHTML={{ __html: safeHtml(content) }}
         />
       )}
     </div>

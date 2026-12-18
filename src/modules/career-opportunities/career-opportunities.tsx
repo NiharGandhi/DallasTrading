@@ -1,3 +1,4 @@
+import { safeHtml } from "../../utils/safeHtml";
 import { Component, ReactNode } from "react";
 import styles from "./career-opportunities.module.scss";
 import {
@@ -58,7 +59,7 @@ class CareerOpportunities extends Component<
                 <div
                   key={section.id}
                   className={styles.text}
-                  dangerouslySetInnerHTML={{ __html: section.content ?? "" }}
+                  dangerouslySetInnerHTML={{ __html: safeHtml(section.content ?? "") }}
                 />
               ))
             ) : (

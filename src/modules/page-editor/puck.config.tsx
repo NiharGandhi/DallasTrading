@@ -1,3 +1,4 @@
+import { safeHtml } from "../../utils/safeHtml";
 import { OriginalPage } from './blocks/OriginalPage'
 import about from '../about-page/about-page.module.scss'
 import React, { useState } from "react";
@@ -143,7 +144,7 @@ const TextSectionBlock: React.FC<{
   <div style={section(backgroundColor, paddingY)}>
     <div style={{ maxWidth, margin: "0 auto", textAlign: alignment }}>
       {heading && <h2 style={{ fontSize: 32, fontWeight: 700, color: textColor, marginBottom: 20 }}>{heading}</h2>}
-      {body && <div style={{ fontSize: 16, lineHeight: 1.8, color: textColor }} dangerouslySetInnerHTML={{ __html: body }} />}
+      {body && <div style={{ fontSize: 16, lineHeight: 1.8, color: textColor }} dangerouslySetInnerHTML={{ __html: safeHtml(body) }} />}
     </div>
   </div>
 );

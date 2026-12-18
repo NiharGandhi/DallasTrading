@@ -18,6 +18,11 @@ import { SiteSettings } from './globals/SiteSettings'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+const frontendOrigins = ['https://dallastrading.net', 'https://www.dallastrading.net']
+if (process.env.NODE_ENV === 'development') {
+  frontendOrigins.push(process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'http://localhost:3000')
+}
+
 export default buildConfig({
   email: resend,
   admin: {
@@ -60,14 +65,6 @@ export default buildConfig({
     limits: { fileSize: 10_000_000 }, // 10 MB
   },
   serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3002',
-  cors: [
-    process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net',
-    'https://www.dallastrading.net',
-    'http://localhost:3000',
-  ],
-  csrf: [
-    process.env.PAYLOAD_PUBLIC_FRONTEND_URL || 'https://dallastrading.net',
-    'https://www.dallastrading.net',
-    'http://localhost:3000',
-  ],
+  cors: frontendOrigins,
+  csrf: frontendOrigins,
 })

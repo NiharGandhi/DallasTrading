@@ -1,3 +1,4 @@
+import { safeHtml } from "../../../../utils/safeHtml";
 import { Component, ReactNode } from "react";
 import styles from "./accordian.module.scss";
 import { IAccordianProps, IAccordianStates } from "./accordian.constants";
@@ -37,7 +38,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
             <AccordionDetails sx={{ maxWidth: "100%" }}>
               <div
                 className={styles.text}
-                dangerouslySetInnerHTML={{ __html: designFeatures }}
+                dangerouslySetInnerHTML={{ __html: safeHtml(designFeatures) }}
               ></div>
             </AccordionDetails>
           </Accordion>
@@ -55,7 +56,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
             <AccordionDetails sx={{ maxWidth: "100%" }}>
               <div
                 className={styles.text}
-                dangerouslySetInnerHTML={{ __html: application }}
+                dangerouslySetInnerHTML={{ __html: safeHtml(application) }}
               ></div>
             </AccordionDetails>
           </Accordion>
@@ -79,7 +80,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                       <td className={styles.th}>{entry[0]}</td>
                       <td
                         className={styles.td}
-                        dangerouslySetInnerHTML={{ __html: entry[1] }}
+                        dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                       ></td>
                     </tr>
                   ))}
@@ -108,7 +109,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                         <td className={styles.th}>{entry[0]}</td>
                         <td
                           className={styles.td}
-                          dangerouslySetInnerHTML={{ __html: entry[1] }}
+                          dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                         ></td>
                       </tr>
                     )
@@ -138,7 +139,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                         <td className={styles.th}>{entry[0]}</td>
                         <td
                           className={styles.td}
-                          dangerouslySetInnerHTML={{ __html: entry[1] }}
+                          dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                         ></td>
                       </tr>
                     )
@@ -166,7 +167,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                       <td className={styles.th}>{entry[0]}</td>
                       <td
                         className={styles.td}
-                        dangerouslySetInnerHTML={{ __html: entry[1] }}
+                        dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                       ></td>
                     </tr>
                   ))}
@@ -195,7 +196,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                         <td className={styles.th}>{entry[0]}</td>
                         <td
                           className={styles.td}
-                          dangerouslySetInnerHTML={{ __html: entry[1] }}
+                          dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                         ></td>
                       </tr>
                     )
@@ -225,7 +226,7 @@ class CustomAccordian extends Component<IAccordianProps, IAccordianStates> {
                         <td className={styles.th}>{entry[0]}</td>
                         <td
                           className={styles.td}
-                          dangerouslySetInnerHTML={{ __html: entry[1] }}
+                          dangerouslySetInnerHTML={{ __html: safeHtml(entry[1]) }}
                         ></td>
                       </tr>
                     )

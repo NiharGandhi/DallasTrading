@@ -1,3 +1,4 @@
+import { safeHtml } from "../../utils/safeHtml";
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { STRAPI_URL } from "../../services/strapiService";
@@ -152,7 +153,7 @@ export function ImageField({ value, onChange, pdf = false }: { pdf?: boolean; va
             <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#111827" }}>Media Library</h3>
               <div style={{ display: "flex", gap: 8 }}>
-                <input ref={fileRef} type="file" accept={pdf ? "application/pdf" : "image/*"} onChange={handleUpload} style={{ display: "none" }} />
+                <input ref={fileRef} type="file" accept={pdf ? "application/pdf" : "image/png,image/jpeg,image/gif,image/webp"} onChange={handleUpload} style={{ display: "none" }} />
                 <button
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
@@ -235,7 +236,7 @@ export function RichTextField({ value, onChange }: { value: string; onChange: (v
 
   useEffect(() => {
     if (editorRef.current && !initialized.current) {
-      editorRef.current.innerHTML = value || "";
+      editorRef.current.innerHTML = safeHtml(value);
       initialized.current = true;
     }
   }, [value]);
@@ -247,7 +248,7 @@ export function RichTextField({ value, onChange }: { value: string; onChange: (v
   };
 
   const flush = () => {
-    if (editorRef.current) onChange(editorRef.current.innerHTML);
+    if (editorRef.current) onChange(safeHtml(editorRef.current.innerHTML));
   };
 
   return (
@@ -296,7 +297,7 @@ export function RichTextField({ value, onChange }: { value: string; onChange: (v
             </div>
           )}
         </div>
-        <button style={TOOLBAR_BTN} onClick={() => { const url = prompt("Enter link URL:"); if (url) exec("createLink", url); }} title="Insert Link">&#128279;</button>
+        <button style={TOOLBAR_BTN} onClick={() => { const url = prompt("Enter link URL:"); if (url && /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(url)) exec("createLink", url); }} title="Insert Link">&#128279;</button>
         <button style={TOOLBAR_BTN} onClick={() => exec("removeFormat")} title="Clear Formatting">&#10006;</button>
       </div>
 
@@ -304,6 +305,13 @@ export function RichTextField({ value, onChange }: { value: string; onChange: (v
       <div
         ref={editorRef}
         contentEditable
+        onDrop={event => event.preventDefault()}
+        onPaste={event => {
+          event.preventDefault();
+          const html = event.clipboardData.getData("text/html");
+          if (html) exec("insertHTML", safeHtml(html));
+          else exec("insertText", event.clipboardData.getData("text/plain"));
+        }}
         onInput={flush}
         onBlur={flush}
         style={{

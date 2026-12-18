@@ -1,3 +1,4 @@
+import { safeHtml } from "../../../utils/safeHtml";
 import { Component, Fragment, ReactNode } from "react";
 import styles from "./detailDescription.module.scss";
 import {
@@ -29,7 +30,7 @@ class DetailDescription extends Component<
               <Fragment key={jindex}>
                 <h2
                   className={styles.title}
-                  dangerouslySetInnerHTML={{ __html: data.title }}
+                  dangerouslySetInnerHTML={{ __html: safeHtml(data.title) }}
                   style={{ marginBottom: "-1em" }}
                 ></h2>
                 <div className={styles.images}>
@@ -44,7 +45,7 @@ class DetailDescription extends Component<
                 </div>
                 <div className={styles.dataAfterTable}>
                   {data?.content?.map((d, k) => (
-                    <p key={k} dangerouslySetInnerHTML={{ __html: d }}></p>
+                    <p key={k} dangerouslySetInnerHTML={{ __html: safeHtml(d) }}></p>
                   ))}
                 </div>
                 {data?.table?.length ? (
@@ -120,7 +121,7 @@ class DetailDescription extends Component<
                 </div>
                 <div className={styles.dataAfterTable}>
                   {data?.DataAfterTable?.map((d, k) => (
-                    <p key={k} dangerouslySetInnerHTML={{ __html: d }}></p>
+                    <p key={k} dangerouslySetInnerHTML={{ __html: safeHtml(d) }}></p>
                   ))}
                 </div>
                 {data?.downloadFile && data?.downloadFile !== "" ? (

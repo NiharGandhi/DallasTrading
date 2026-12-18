@@ -1,3 +1,4 @@
+import { safeHtml } from "../../../utils/safeHtml";
 import { Component, Fragment, ReactNode } from "react";
 import styles from "./details.module.scss";
 import { connect } from "react-redux";
@@ -59,7 +60,7 @@ class Details extends Component<IDetailsProps, IDetailsStates> {
             <p
               key={i}
               className={styles.details}
-              dangerouslySetInnerHTML={{ __html: det }}
+              dangerouslySetInnerHTML={{ __html: safeHtml(det) }}
             ></p>
           ))}
           {details?.description?.length ? (
@@ -89,7 +90,7 @@ class Details extends Component<IDetailsProps, IDetailsStates> {
                               marginLeft: "-1.8em",
                             }}
                             dangerouslySetInnerHTML={{
-                              __html: String(entry[1]).replace(/<(?!\/?(?:ul|li|strong)>|br ?\/>)/gi, "&lt;"),
+                              __html: safeHtml(String(entry[1]).replace(/<(?!\/?(?:ul|li|strong)>|br ?\/>)/gi, "&lt;"),)
                             }}
                           ></p>
                         );

@@ -1,3 +1,4 @@
+import { safeHtml } from "../../../utils/safeHtml";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -92,7 +93,7 @@ export const ParagraphBlock: React.FC<ParagraphBlockProps> = ({
         lineHeight: 1.75,
         maxWidth: maxWidth ? `${maxWidth}px` : undefined,
         margin: align === "center" ? "0 auto" : "0",
-      }} dangerouslySetInnerHTML={{ __html: text }} />
+      }} dangerouslySetInnerHTML={{ __html: safeHtml(text) }} />
     </div>
   );
 };
@@ -301,7 +302,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         <h2 style={{ color: tc, fontWeight: 700, fontSize: "2rem", marginBottom: "1rem", textAlign, margin: `0 0 1rem` }}>{heading}</h2>
       )}
       {body && (
-        <div style={{ color: tc, fontSize: "1.1rem", lineHeight: 1.75, textAlign, margin: 0 }} dangerouslySetInnerHTML={{ __html: body }} />
+        <div style={{ color: tc, fontSize: "1.1rem", lineHeight: 1.75, textAlign, margin: 0 }} dangerouslySetInnerHTML={{ __html: safeHtml(body) }} />
       )}
     </div>
   );

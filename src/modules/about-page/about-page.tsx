@@ -1,3 +1,4 @@
+import { safeHtml } from "../../utils/safeHtml";
 import { Component, ReactNode } from "react";
 import styles from "./about-page.module.scss";
 import { IAboutPageProps, IAboutPageStates } from "./about-page.constants";
@@ -84,7 +85,7 @@ class AboutPage extends Component<IAboutPageProps, IAboutPageStates> {
           {page?.sections?.length ? (
             <div
               className={styles.cmsContent}
-              dangerouslySetInnerHTML={{ __html: page.sections.map(s => s.content ?? "").join("") }}
+              dangerouslySetInnerHTML={{ __html: safeHtml(page.sections.map(s => s.content ?? "").join("")) }}
             />
           ) : (
             <div className={styles.contentSection}>
