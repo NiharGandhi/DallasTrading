@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PuckRenderer from "./PuckRenderer";
-import { copyPreviewStyles } from "./LayoutPreview";
+import { copyPreviewStyles, PreviewStyles } from "./LayoutPreview";
 import ui from "./Pages.module.css";
 
 // A broken custom block should never prevent opening the editor.
@@ -34,7 +34,7 @@ export default function PageThumbnail({ layout }: {layout: any}) {
             doc.body.style.overflow = "hidden";
             setBody(doc.body);
           }} />
-        {body?.isConnected && createPortal(<PuckRenderer data={{ ...layout, content: layout.content.slice(0, 3) }} />, body)}
+        {body?.isConnected && createPortal(<PreviewStyles body={body}><PuckRenderer data={{ ...layout, content: layout.content.slice(0, 3) }} /></PreviewStyles>, body)}
       </PreviewBoundary>}
   </span>;
 }

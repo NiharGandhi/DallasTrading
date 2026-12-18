@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useGetPuck } from '@measured/puck'
+import createCache from '@emotion/cache'
+import { CacheProvider } from '@emotion/react'
 import PuckRenderer from './PuckRenderer'
 import styles from './LayoutPreview.module.css'
 
@@ -41,9 +43,9 @@ export function LayoutPreview({ data, close }: {data: any; close: () => void}) {
           setTarget(doc.body)
         }} srcDoc="<!doctype html><html><head></head><body></body></html>" />
     </div>
-    {target && createPortal(<div onClickCapture={event => {
+    {target && createPortal(<PreviewStyles key="layout" body={target}><div onClickCapture={event => {
       if ((event.target as Element).closest('a,button')) { event.stopPropagation(); event.preventDefault() }
-    }} onSubmitCapture={event=>event.preventDefault()}><PuckRenderer data={data}/></div>,target)}
+    }} onSubmitCapture={event=>event.preventDefault()}><PuckRenderer data={data}/></div></PreviewStyles>,target)}
   </dialog>
 }
 
@@ -58,4 +60,12 @@ export function copyPreviewStyles(doc: Document) {
   const style = doc.createElement('style')
   style.textContent = 'body{margin:0} [data-aos]{opacity:1!important;transform:none!important}'
   doc.head.appendChild(style)
+}
+
+// MUI inserts rules during rendering, after the initial stylesheet copy.
+export function PreviewStyles({ body, children }: React.PropsWithChildren<{ body: HTMLElement }>) {
+  const cache = React.useMemo(() => createCache({
+    key: 'dt-preview', container: body.ownerDocument.head,
+  }), [body])
+  return <CacheProvider value={cache}>{children}</CacheProvider>
 }

@@ -204,7 +204,7 @@ function PageSelector({ canManage, token, onSelect, logout }: { canManage: boole
         {canManage && <a style={{color:"#003c75",marginLeft:"auto"}} href="/editor/chatbot">Chatbot Studio ↗</a>}
         <button onClick={logout}>Sign out</button>
       </div>
-      <div>
+      <div className={ui.content}>
         <div className={ui.heading}>
           <div>
             <h1>Website pages</h1>
