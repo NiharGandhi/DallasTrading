@@ -21,15 +21,18 @@ interface Props {
 
 export default function HeroCarouselBlock({ slides = [] }: Props) {
   const [current, setCurrent] = useState(0);
+  const [hasNavigated, setHasNavigated] = useState(false);
   const [waitAgain, setWaitAgain] = useState(false);
 
   const next = useCallback(() => {
     if (!slides.length) return;
+    setHasNavigated(true);
     setCurrent((c) => (c === slides.length - 1 ? 0 : c + 1));
   }, [slides.length]);
 
   const prev = useCallback(() => {
     if (!slides.length) return;
+    setHasNavigated(true);
     setCurrent((c) => (c === 0 ? slides.length - 1 : c - 1));
   }, [slides.length]);
 
@@ -56,7 +59,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
   return (
     <div className={styles.parent}>
       <div className={styles.card}>
-        <div key={current} className={`${styles.slide} ${current ? styles.animatedSlide : ""}`}>
+        <div key={current} className={`${styles.slide} ${hasNavigated ? styles.animatedSlide : ""}`}>
           {/* Text side */}
           <div className={styles.textSide}>
             {slide.rank && <div className={styles.rank}>{slide.rank}</div>}
@@ -116,7 +119,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
             <button
               key={i}
               className={i === current ? styles.dotActive : styles.dot}
-              onClick={() => { setWaitAgain(true); setCurrent(i); }}
+              onClick={() => { setWaitAgain(true); if (i !== current) setHasNavigated(true); setCurrent(i); }}
               aria-current={current === i ? "true" : undefined}
               aria-label={`Go to slide ${i + 1}`}
             />
