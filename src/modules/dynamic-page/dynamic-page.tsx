@@ -1,3 +1,4 @@
+import NotFound from "./NotFound";
 import { Component, ReactNode } from "react";
 import React from "react";
 import { connect } from "react-redux";
@@ -70,6 +71,8 @@ class DynamicPage extends Component<IProps> {
       return <>{fallback}</>;
     }
 
+    if (!loading && !page?.sections?.length) return <NotFound />;
+
     // CMS sections exist — show standard chrome + sections
     return (
       <div className={styles.dynamicPage}>
@@ -90,13 +93,9 @@ class DynamicPage extends Component<IProps> {
         )}
         {loading ? (
           <div className={styles.loader}><CustomLoader /></div>
-        ) : page?.sections?.length ? (
-          <div className={styles.content}>
-            {page.sections.map((section, i) => this.renderSection(section, i))}
-          </div>
         ) : (
-          <div className={styles.notFound}>
-            <p>Page not found.</p>
+          <div className={styles.content}>
+            {page?.sections?.map((section, i) => this.renderSection(section, i))}
           </div>
         )}
       </div>
@@ -109,7 +108,7 @@ export default connect(
     const key = ownProps.preview ? `${ownProps.slug}__preview` : ownProps.slug;
     return {
       page: state.pages.pages[key] ?? null,
-      loading: state.pages.loading[key] ?? false,
+      loading: state.pages.loading[key] ?? !state.pages.pages[key],
     };
   },
   { fetchAsyncPage }

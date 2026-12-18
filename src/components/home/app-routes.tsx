@@ -1,3 +1,4 @@
+import NotFound from "../../modules/dynamic-page/NotFound";
 import { Component, ReactNode } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import HomePage from "../../modules/home-page/home-page";
@@ -90,6 +91,7 @@ class AppRoutes extends Component {
   render(): ReactNode {
     return (
       <Routes>
+        <Route path="*" element={<NotFound />} />
         <Route path="/about-us" element={<Navigate replace to="/about" />} />
         <Route path="/products" element={<Navigate replace to="/our-products" />} />
         <Route path="/our-products/industrial-cable-glands" element={<Navigate replace to="/our-products/industrial_cable_glands" />} />
