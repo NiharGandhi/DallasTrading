@@ -1,15 +1,14 @@
 import { getContactUsData } from "../../store/contact-us/contactUsSlice";
 import { officeFor, menuLinks } from "../../store/site-settings/chrome";
 import { Link, NavLink } from "react-router-dom";
-import { Component, Fragment, ReactNode } from "react";
+import { Component, Fragment, ReactNode, lazy, Suspense } from "react";
 import { IHeaderProps, IHeaderStates } from "./header.constants";
 import styles from "./header.module.scss";
 import headerLogo from "./../../images/Dallas_logo_2.png";
 import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
-import Menu from "../menu/menu";
-import SearchModal from "../common/searchModal";
+
 import withRouter from "../common/withRouterComponent/withRouter";
 import { connect } from "react-redux";
 import { handleSearchValueChange, setSearchResultsDataToInitial, fetchAsyncSearchResultsData } from "../../store/searchResults/searchResultsSlice";
@@ -17,6 +16,9 @@ import { IStore } from "../../utils/models/store.model";
 import { getSearchValue, getSearchResultsFilterData, getSearchResultsLoader } from "../../store/searchResults/searchResultsActions";
 import clipboardCopy from "clipboard-copy";
 import { Tooltip } from "@mui/material";
+
+const Menu = lazy(() => import("../menu/menu"));
+const SearchModal = lazy(() => import("../common/searchModal"));
 
 class Header extends Component<IHeaderProps, IHeaderStates> {
   constructor(props: IHeaderProps) {
@@ -78,11 +80,11 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
 
     return (
       <Fragment>
-        <Menu menuItems={links} logo={settings?.headerLogo}
+        {this.state.openMenu && <Suspense fallback={null}><Menu menuItems={links} logo={settings?.headerLogo}
           open={this.state.openMenu}
           onClose={() => this.setState({ openMenu: false })}
-        />
-        <SearchModal
+        /></Suspense>}
+        {this.state.openSearchModal && <Suspense fallback={null}><SearchModal
           open={this.state.openSearchModal}
           onClose={() => this.setState({ openSearchModal: false })}
           searchVal={this.props.searchVal}
@@ -93,7 +95,7 @@ class Header extends Component<IHeaderProps, IHeaderStates> {
           setSearchResultsDataToInitial={this.props.setSearchResultsDataToInitial}
           fetchAsyncSearchResultsData={this.props.fetchAsyncSearchResultsData}
           router={this.props.router}
-        />
+        /></Suspense>}
         <div className={styles.header}>
           <Link to="/home"><img className={styles.logo} src={settings?.headerLogo || headerLogo} alt="Dallas logo" /></Link>
           {this.state.isLargeDevice && (

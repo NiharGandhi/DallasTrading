@@ -10,16 +10,17 @@ class ShadowHeading extends Component<
   IShadowHeadingStates
 > {
   render(): ReactNode {
+    const Heading = this.props.section ? "h2" : "h1";
     return (
       <div className={styles.headingBox}>
-        <h1 className={styles.heading}>
+        <Heading className={styles.heading}>
           <span className={styles.headingText1}>{this.props.headingText1}</span>{" "}
           <span className={styles.headingText2}>{this.props.headingText2}</span>
-        </h1>
+        </Heading>
         {this.props.backShadowHeading === false ? null : (
-          <h1 className={styles.shadowHeading}>
+          <div aria-hidden="true" className={styles.shadowHeading}>
             {this.props.headingText1} {this.props.headingText2}
-          </h1>
+          </div>
         )}
       </div>
     );

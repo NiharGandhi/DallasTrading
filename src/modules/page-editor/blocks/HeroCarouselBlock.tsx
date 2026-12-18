@@ -93,10 +93,10 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
         >
           {/* Text side */}
           <div className={styles.textSide}>
-            {slide.rank && <h1 className={styles.rank}>{slide.rank}</h1>}
-            <h3 className={styles.company}>{slide.company}</h3>
-            <h4 className={styles.info}>{slide.info}</h4>
-            {slide.extraText && <h5 className={styles.extraText}>{slide.extraText}</h5>}
+            {slide.rank && <div className={styles.rank}>{slide.rank}</div>}
+            <h1 className={styles.company}>{slide.company}</h1>
+            <p className={styles.info}>{slide.info}</p>
+            {slide.extraText && <p className={styles.extraText}>{slide.extraText}</p>}
             <div className={styles.ctaButtons}>
               <button
                 className={styles.primaryCta}
@@ -145,6 +145,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
               key={i}
               className={i === current ? styles.dotActive : styles.dot}
               onClick={() => { setWaitAgain(true); setCurrent(i); }}
+              aria-current={current === i ? "true" : undefined}
               aria-label={`Go to slide ${i + 1}`}
             />
           ))}

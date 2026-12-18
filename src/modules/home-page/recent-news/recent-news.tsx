@@ -88,7 +88,7 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
       <section className={styles.recentNews} style={{ backgroundColor: this.props.backgroundColor }}>
         <div className={styles.container}>
           <div className={styles.header}>
-            <ShadowHeading headingText1={this.props.heading1 ?? "Recent"} headingText2={this.props.heading2 ?? "News"} />
+            <ShadowHeading section headingText1={this.props.heading1 ?? "Recent"} headingText2={this.props.heading2 ?? "News"} />
             <p className={styles.subtitle}>
               {this.props.subtitle ?? "Stay Updated with Our Latest Announcements and Partnerships"}
             </p>
@@ -101,6 +101,8 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
                 <div key={news.id} className={styles.newsCard}>
                   <div className={styles.carouselContainer}>
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={news.images[currentImageIndex]}
                       alt={news.title}
                       className={styles.carouselImage}
@@ -109,12 +111,14 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
                       <>
                         <button
                           className={`${styles.carouselButton} ${styles.prev}`}
+                          aria-label={`Previous image for ${news.title}`}
                           onClick={() => this.prevImage(news.id)}
                         >
                           <ChevronLeft />
                         </button>
                         <button
                           className={`${styles.carouselButton} ${styles.next}`}
+                          aria-label={`Next image for ${news.title}`}
                           onClick={() => this.nextImage(news.id)}
                         >
                           <ChevronRight />
@@ -142,7 +146,7 @@ class RecentNews extends Component<IRecentNewsProps, IRecentNewsStates> {
                       })}
                     </p>
                     <Link to={`/news/${news.id}`} className={styles.readMoreBtn}>
-                      Read More
+                      Read about {news.title || news.id}
                     </Link>
                   </div>
                 </div>

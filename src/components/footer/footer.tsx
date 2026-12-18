@@ -65,7 +65,7 @@ class Footer extends Component<IFooterProps, IFooterStates> {
       <div className={styles.footer}>
         <div className={styles.infoList}>
           <div className={styles.contacts}>
-            <h3 className={styles.heading}>{settings?.contactsHeading || "Contacts"}</h3>
+            <h2 className={styles.heading}>{settings?.contactsHeading || "Contacts"}</h2>
             <table className={styles.table}>
               <tbody>
                 {contacts.filter(item => item.infoText).map((contact, ind) => (
@@ -78,7 +78,7 @@ class Footer extends Component<IFooterProps, IFooterStates> {
             </table>
           </div>
           {socials.length > 0 && <div className={styles.socials}>
-            <h3 className={styles.heading}>{settings?.socialsHeading || "Socials"}</h3>
+            <h2 className={styles.heading}>{settings?.socialsHeading || "Socials"}</h2>
             <table className={styles.table}>
               <tbody>
                 {socials.map((contact, ind) => (
@@ -100,7 +100,7 @@ class Footer extends Component<IFooterProps, IFooterStates> {
             </table>
           </div>}
           {office?.location && <div className={styles.locate}>
-            <h3 className={styles.heading}>{settings?.mapHeading || "Locate Us"}</h3>
+            <h2 className={styles.heading}>{settings?.mapHeading || "Locate Us"}</h2>
             <OfficeMap title={office.name} url={office.location} />
           </div>}
         </div>

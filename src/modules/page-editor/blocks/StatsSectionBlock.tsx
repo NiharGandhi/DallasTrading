@@ -23,22 +23,22 @@ export default function StatsSectionBlock({ heading = "About Us", stats = [] }: 
         <div className={styles.col1}>
           {col1.map((s, i) => (
             <div key={i} className={styles.data}>
-              <h1 className={styles.numbers}>
+              <div className={styles.numbers}>
                 <CountUp enableScrollSpy scrollSpyOnce end={s.count} duration={5} />
                 {s.suffix}
-              </h1>
-              <h3 className={styles.info}>{s.label}</h3>
+              </div>
+              <div className={styles.info}>{s.label}</div>
             </div>
           ))}
         </div>
         <div className={styles.col2}>
           {col2.map((s, i) => (
             <div key={i} className={styles.data}>
-              <h1 className={styles.numbers}>
+              <div className={styles.numbers}>
                 <CountUp enableScrollSpy scrollSpyOnce end={s.count} duration={5} />
                 {s.suffix}
-              </h1>
-              <h3 className={styles.info}>{s.label}</h3>
+              </div>
+              <div className={styles.info}>{s.label}</div>
             </div>
           ))}
         </div>

@@ -21,8 +21,8 @@ class SearchModal extends Component<ISearchModalProps, ISearchModalStates> {
     this.inputRef = React.createRef();
   }
 
-  componentDidUpdate(prevProps: Readonly<ISearchModalProps>): void {
-    if (!prevProps.open && this.props.open) {
+  componentDidMount(): void {
+    if (this.props.open) {
       this.props.fetchAsyncSearchResultsData();
       // Focus input when modal opens
       setTimeout(() => {

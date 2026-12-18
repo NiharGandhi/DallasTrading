@@ -36,7 +36,7 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
     <div className={styles.ourProducts}>
       <div className={styles.heading}>
         <div className={styles.headingText}>
-          <ShadowHeading headingText1="Our" headingText2="Products" />
+          <ShadowHeading section headingText1="Our" headingText2="Products" />
         </div>
         <button className={styles.viewAllBtn} onClick={() => navigate("/our-products")}>
           {buttonLabel}

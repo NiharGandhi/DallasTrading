@@ -55,7 +55,7 @@ class OurPartners extends Component<IOurPartnersProps, IOurPartnersStates> {
       >
         <div className={styles.container}>
           <div className={styles.header}>
-            <ShadowHeading headingText1={this.props.heading1 ?? "Our"} headingText2={this.props.heading2 ?? "Partners"} />
+            <ShadowHeading section headingText1={this.props.heading1 ?? "Our"} headingText2={this.props.heading2 ?? "Partners"} />
             <p className={styles.subtitle}>
               {this.props.subtitle ?? "Authorized Distributors of Leading Global Brands"}
             </p>
