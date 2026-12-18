@@ -27,3 +27,10 @@ yarn-error.log*
 
 dallas-trading.tar.gz
 /vps_config
+
+# Runtime uploads are backed up separately from Git
+/payload/media/
+
+# Local browser audit reports
+/performance-audit/
+/visual-audit.html

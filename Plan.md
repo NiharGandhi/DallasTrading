@@ -1,3 +1,31 @@
+# Dallas Trading website | Production handover
+
+## Production baseline · 18 December 2026
+
+Release `1a76ce7` is live on Hostinger. Nginx serves the React build and routes requests to Express on port 3001 and Payload on port 3002. Payload uses PostgreSQL database `dallas_payload` and stores uploaded files in `payload/media/`.
+
+- [x] Move the product catalogue, news, partners, team and page content to Payload.
+- [x] Deliver the visual Page Editor, Chatbot Studio and branded CMS dashboard.
+- [x] Generate search metadata, social previews and the sitemap from CMS defaults and optional overrides.
+- [x] Verify database restoration, media comparison and certificate renewal simulations.
+- [x] Archive the legacy Strapi files and database dump and remove the application from the live checkout.
+- [x] Verify the production homepage, catalogue, news, About page, editor sign-in and 18 partner logos.
+
+## Operations and release checks
+
+- Build with `REACT_APP_CMS_URL=https://cms.dallastrading.net npm run build`. The previous environment variable remains supported.
+- Keep the homepage, SEO and backup timers active. Git ignores runtime media. Never clean the live checkout with `git clean -fdx`.
+- [ ] Verify a fresh post-migration snapshot and retain the previous frontend and CMS rollback builds.
+- [ ] Review old staging directories for active references before retiring them.
+- [ ] Confirm encrypted off-site backup coverage and review the release for merging into main.
+
+See the [operations guide](ops/README.md) and [client manual](docs/Dallas-Trading-Website-Manual.pdf).
+
+---
+
+<details>
+<summary>Archived Strapi proposal · obsolete deployment instructions</summary>
+
 # CMS Integration Plan — Dallas Trading Website
 **Stack:** Strapi v5 (self-hosted) + React (CRA) + Express
 **Server:** Hostinger VPS — Ubuntu 20.04 LTS
@@ -291,3 +319,6 @@ sudo apt install nginx
 | VPS disk fills up with media uploads | Set up disk usage alert; Hostinger VPS plans can be upgraded |
 | React fetches slow on first load (Strapi cold start) | PM2 keeps Strapi warm; add API response caching in Express proxy if needed |
 | Non-technical editors accidentally delete content | Enable Strapi draft/publish workflow so deletions require publish action; set up daily DB backup |
+
+
+</details>
