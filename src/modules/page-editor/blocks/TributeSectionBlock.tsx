@@ -1,3 +1,4 @@
+import { responsiveImage } from "./responsiveImage";
 import React from "react";
 import styles from "./TributeSectionBlock.module.scss";
 
@@ -20,7 +21,7 @@ export default function TributeSectionBlock({
     <div className={styles.tributeContainer}>
       <div className={styles.inner}>
         {photoUrl ? (
-          <img loading="lazy" decoding="async" className={styles.photo} src={photoUrl} alt={photoAlt} />
+          <img {...responsiveImage(photoUrl)} loading="lazy" decoding="async" className={styles.photo} src={photoUrl} alt={photoAlt} />
         ) : (
           <div className={styles.photoPlaceholder}>Add photo URL in editor</div>
         )}

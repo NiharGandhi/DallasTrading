@@ -1,3 +1,4 @@
+import { responsiveImage } from "./responsiveImage";
 import BrochureButton from "../../../components/common/BrochureButton";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -111,7 +112,7 @@ export default function HeroCarouselBlock({ slides = [] }: Props) {
           <div className={styles.imageWrapper}>
             {slide.imageUrl ? (
               current === 0 ? (
-                <img className={styles.imageSide} src={slide.imageUrl} alt={slide.company}
+                <img {...responsiveImage(slide.imageUrl, true)} className={styles.imageSide} src={slide.imageUrl} alt={slide.company}
                   {...{ fetchpriority: "high" }} />
               ) : <SlideImage src={slide.imageUrl} alt={slide.company} />
             ) : (

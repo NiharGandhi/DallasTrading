@@ -1,3 +1,4 @@
+import { responsiveImage } from "./responsiveImage";
 import React from "react";
 import { useCategories } from "./CategoryPicker";
 import { useNavigate } from "react-router-dom";
@@ -51,7 +52,7 @@ export default function ProductsPreviewBlock({ buttonLabel = "View All Products"
           >
             {product.imageUrl && (
               <div className={styles.cardLeft}>
-                <img loading="lazy" decoding="async" src={product.imageUrl} alt={product.altText || product.info} />
+                <img {...responsiveImage(product.imageUrl)} loading="lazy" decoding="async" src={product.imageUrl} alt={product.altText || product.info} />
               </div>
             )}
             <div className={styles.cardRight} style={product.imageUrl ? undefined : { width: "100%" }}>
