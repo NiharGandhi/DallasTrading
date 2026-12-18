@@ -1,0 +1,12 @@
+[Unit]
+Description=Dallas Trading PostgreSQL and Payload media snapshot
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dallas-backup
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/dallas-trading
+NoNewPrivileges=true

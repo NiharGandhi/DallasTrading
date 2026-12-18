@@ -322,7 +322,8 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
-if (require.main === module) app.listen(PORT, () => {
+const host = process.env.DALLAS_LOOPBACK_ONLY === 'true' ? '127.0.0.1' : undefined;
+if (require.main === module) app.listen(PORT, host, () => {
   console.log(`✉️  Email service running on http://localhost:${PORT}`);
   console.log(`📧 Resend API Key configured: ${!!process.env.RESEND_API_KEY}`);
 });
