@@ -171,7 +171,7 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
                     <>
                       <img
                         src={currentNews.images[this.state.currentImageIndex]}
-                        alt={`${currentNews.title} ${this.state.currentImageIndex + 1}`}
+                        alt={currentNews.imageAlts?.[this.state.currentImageIndex] || `${currentNews.title} ${this.state.currentImageIndex + 1}`}
                         className={styles.mainImage}
                       />
                       {currentNews.images.length > 1 && (
@@ -197,7 +197,9 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
                 <div className={styles.thumbnailGrid}>
                   {currentNews.images &&
                     currentNews.images.map((image, index) => (
-                      <div
+                      <button type="button"
+                        aria-label={currentNews.imageAlts?.[index] || `Show photo ${index + 1}`}
+                        aria-pressed={this.state.currentImageIndex === index}
                         key={index}
                         className={`${styles.thumbnail} ${
                           this.state.currentImageIndex === index ? styles.active : ""
@@ -210,8 +212,8 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
                           }
                         }}
                       >
-                        <img src={image} alt={`Thumbnail ${index + 1}`} />
-                      </div>
+                        <img src={image} alt="" />
+                      </button>
                     ))}
                 </div>
               </div>
@@ -225,7 +227,7 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
             </div>
 
             <aside className={styles.sidebar}>
-              <h3 className={styles.sidebarTitle}>Other News</h3>
+              <h2 className={styles.sidebarTitle}>Other News</h2>
               <div className={styles.newsList}>
                 {otherNews.map((news) => (
                   <Link
@@ -235,7 +237,7 @@ class NewsDetail extends Component<INewsDetailProps, INewsDetailStates> {
                   >
                     <img
                       src={news.mainImage}
-                      alt={news.title}
+                      alt={news.mainImageAlt || news.title}
                       className={styles.newsCardImage}
                     />
                     <div className={styles.newsCardContent}>

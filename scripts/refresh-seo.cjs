@@ -3,6 +3,8 @@ const path = require('node:path')
 const {metadata,inject,escape,site} = require('./seo.cjs')
 
 
+const {content,renderPages} = require('./public-content.cjs')
+
 async function generate(root, request = fetch) {
   const html = fs.readFileSync(path.join(root,'index.html'),'utf8')
   const cms = html.match(/data-cms="(https:\/\/[^"]+)"/)?.[1]
@@ -34,8 +36,9 @@ async function generate(root, request = fetch) {
   function add(kind, doc, route) {
     if (entries.has(route)) throw Error('Duplicate route: '+route)
     const meta = metadata(kind,doc,route,settings,cms)
-    entries.set(route,{meta})
-    if (!doc.seoNoindex && meta.canonical === site+route)
+    const listed = !doc.seoNoindex && meta.canonical === site+route
+    entries.set(route,{meta,listed,...content(kind,doc,route,settings)})
+    if (listed)
       urls.push('<url><loc>'+escape(site+route)+'</loc></url>')
   }
   for (const p of pages) if (p.slug !== 'editor') add('WebPage',p,p.slug==='home'?'/':'/'+segment(p.slug))
@@ -43,19 +46,21 @@ async function generate(root, request = fetch) {
   for (const p of await all('products')) if (!p.archived && p.category?.slug)
     add('Product',p,'/our-products/'+segment(p.category.slug)+'/'+segment(p.slug))
   for (const n of await all('news-articles')) add('NewsArticle',n,'/news/'+segment(n.slug))
+  renderPages(entries)
   // Stage only derived public HTML. Never write raw CMS records to the web root.
   const link = path.join(root,'seo-current')
   const fingerprint = require('node:crypto').createHash('sha256')
-    .update(html).update(JSON.stringify([...entries].map(([route,{meta}])=>[route,meta])))
+    .update(html).update(JSON.stringify([...entries].map(([route,{meta,html}])=>[route,meta,html])))
     .update(JSON.stringify(urls)).digest('hex')
   const stamp = path.join(link,'.fingerprint')
   if (fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8') === fingerprint) return
   const staging = fs.mkdtempSync(path.join(root,'.seo-'))
   try {
-    for (const [route,{meta}] of entries) {
+    for (const [route,{meta,html:body}] of entries) {
       const filename = path.join(staging,route==='/'?'home.html':decodeURIComponent(route)+'.html')
       fs.mkdirSync(path.dirname(filename),{recursive:true})
-      fs.writeFileSync(filename,inject(html,meta,route))
+      fs.writeFileSync(filename,inject(html,meta,route).replace('<div id="root"></div>', () =>
+        '<div id="root"><noscript>'+body+'</noscript></div>'))
       fs.writeFileSync(filename.slice(0,-5)+'.json',JSON.stringify({route,...meta}))
     }
     fs.writeFileSync(path.join(staging,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>')

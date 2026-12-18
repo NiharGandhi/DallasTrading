@@ -58,7 +58,7 @@ export default function ProductContent({ product: p, base, media = [] }: {
     return path?.startsWith('/') ? base + path : webLink(path)
   }
   const picture = ({photo,caption}: Picture, showCaption = true) => source(photo) && <figure>
-    <img src={source(photo)} alt={caption || (typeof photo === 'object' && photo.alt) || p.name} />
+    <img src={source(photo)} alt={(typeof photo === 'object' && photo?.alt) || caption || p.name} />
     {showCaption && caption && <figcaption>{caption}</figcaption>}
   </figure>
   const download = (url?: string, label?: string) => url && <a className={styles.download}
@@ -85,7 +85,7 @@ export default function ProductContent({ product: p, base, media = [] }: {
   }
   return <article className={styles.page}>
     <div className={styles.top}>
-      {source(p.image) && <img className={styles.main} src={source(p.image)} alt={p.name} />}
+      {source(p.image) && <img className={styles.main} src={source(p.image)} alt={(typeof p.image === 'object' && p.image?.alt) || p.name} />}
       <div className={styles.intro}>
         <h2>{p.name || 'Product name'}</h2>
         {p.category?.title && <small>{p.category.title}</small>}

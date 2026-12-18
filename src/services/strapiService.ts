@@ -305,6 +305,8 @@ export async function getNewsArticles(): Promise<INewsArticle[]> {
     tagline: n.tagline ?? "",
     date: n.date ?? "",
     content: n.content ?? "",
+    mainImageAlt: n.mainImage?.alt?.trim(),
+    imageAlts: (n.images ?? []).filter((i: any) => imageUrl(i.image)).map((i: any) => i.image.alt?.trim() || ""),
     images: (n.images ?? []).map((i: any) =>
       imageUrl(i.image) ?? ""
     ).filter(Boolean),

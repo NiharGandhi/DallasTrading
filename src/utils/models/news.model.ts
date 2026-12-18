@@ -4,6 +4,8 @@ export interface INewsArticle {
   tagline: string;
   date: string;
   content: string | { root?: object };
+  mainImageAlt?: string;
+  imageAlts?: string[];
   images: string[];
   mainImage: string;
 }

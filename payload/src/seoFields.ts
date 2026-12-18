@@ -15,7 +15,8 @@ export function seoFields(): Field {
       { name: 'seoKeywords', type: 'text', label: 'Keywords (optional, comma separated)' },
       { name: 'seoCanonical', type: 'text', label: 'Canonical URL override', admin: { description: 'Normally automatic. Enter an absolute HTTPS URL only for duplicate content.' },
         validate: (value: string | null | undefined) => {
-          if (!value) return true
+          if (!value?.trim()) return true
+          if (!/^https:\/\/[^/]/i.test(value) || /[\s\\#]/.test(value)) return 'Enter a complete HTTPS address without spaces or fragments.'
           try {
             const url = new URL(value)
             if (url.protocol === 'https:' && !url.username && !url.password && !url.hash) return true
@@ -25,9 +26,9 @@ export function seoFields(): Field {
       { name: 'seoSocialTitle', type: 'text', label: 'Sharing title (defaults to SEO title)' },
       { name: 'seoSocialDescription', type: 'textarea', label: 'Sharing description (defaults to meta description)' },
       { ...image },
-      { name: 'seoNoindex', type: 'checkbox', label: 'Exclude from search results and sitemap', defaultValue: false },
-      { name: 'seoNofollow', type: 'checkbox', label: 'Ask crawlers not to follow links on this page', defaultValue: false },
-      { name: 'seoDisableSchema', type: 'checkbox', label: 'Disable automatic structured data on this page', defaultValue: false },
+      { name: 'seoNoindex', type: 'checkbox', admin: { description: 'Leave unchecked for public pages. This does not make content private.' }, label: 'Exclude from search results and sitemap', defaultValue: false },
+      { name: 'seoNofollow', type: 'checkbox', admin: { description: 'Normally leave unchecked so crawlers can follow links on this page.' }, label: 'Ask crawlers not to follow links on this page', defaultValue: false },
+      { name: 'seoDisableSchema', type: 'checkbox', admin: { description: 'Normally leave unchecked to keep the automatic machine-readable page details.' }, label: 'Disable automatic structured data on this page', defaultValue: false },
     ],
   }
 }

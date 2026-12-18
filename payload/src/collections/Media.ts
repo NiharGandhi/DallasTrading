@@ -8,6 +8,7 @@ export const Media: CollectionConfig = {
   },
   access: { read: () => true, delete: managerOnly },
   fields: [
-    { name: 'alt', type: 'text' },
+    { name: 'alt', type: 'text', label: 'Image alternative text',
+      admin: { description: 'Describe what the picture shows for people who cannot see it. This description can be reused wherever the image appears.' } },
   ],
 }

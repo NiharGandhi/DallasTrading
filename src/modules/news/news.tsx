@@ -79,7 +79,7 @@ export function NewsGrid({articles,columns=3,editing=false}: {
             <div className={styles.imageContainer}>
               <img
                 src={news.mainImage}
-                alt={news.title}
+                alt={news.mainImageAlt || news.title}
                 className={styles.newsImage}
                 loading="lazy"
               />
