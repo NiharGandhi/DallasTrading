@@ -2,8 +2,10 @@
 
 import { useRowLabel } from '@payloadcms/ui'
 
-export const OfficeRowLabel = ({ data, rowNumber }: { data: any; rowNumber: number }) => {
-  return data?.name || `Office ${(rowNumber ?? 0) + 1}`
+export const OfficeRowLabel = () => {
+  const { data, rowNumber } = useRowLabel<{ officeName?: string; name?: string; phoneNumber?: string }>()
+  const office = data?.officeName?.trim() || data?.name?.trim()
+  return [office, data?.phoneNumber?.trim()].filter(Boolean).join(' · ') || `Office ${(rowNumber ?? 0) + 1}`
 }
 
 export const StatRowLabel = ({ data, rowNumber }: { data: any; rowNumber: number }) => {

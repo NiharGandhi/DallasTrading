@@ -26,7 +26,10 @@ export const SiteSettings: GlobalConfig = {
       name: 'phoneNumbers',
       type: 'array',
       label: 'Offices & phone numbers',
-      admin: { description: 'Add or reorder branches here. The first branch opens by default on Contact Us.' },
+      admin: {
+        description: 'Add or reorder branches here. The first branch opens by default on Contact Us.',
+        components: { RowLabel: '/components/RowLabels#OfficeRowLabel' },
+      },
       fields: [
         {
           name: 'officeName',
